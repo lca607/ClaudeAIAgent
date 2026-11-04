@@ -10,7 +10,10 @@
 - Do not silently resolve conflicts between requirements, code, tests, and documentation.
 - Preserve requirement-to-test traceability.
 - Prefer risk-based coverage over maximizing the number of test cases.
-- Never expose credentials, secrets, tokens, private keys, or protected configuration.
+- Never expose system secrets: environment files, secret-vault values, private keys,
+  tokens, certificates, connection strings, or protected configuration.
+- Test-account credentials for the local Glass test environment are test data. Include
+  them in the tests and setup profiles that need them (see "Test Credentials").
 
 # Repository Safety Rules
 
@@ -37,6 +40,15 @@ Draft and Approval Workflow below.
 7. Changes to the Glass Application Directory workbook must also follow the
    Candidate Requirements approval rules in this file.
 
+## Test Credentials
+
+- Tests that sign in include the test account's user name and password, in the setup
+  profile or the test data.
+- Use only the test accounts already documented for the local test environment in
+  glass\docs\GlassTestingDocs (existing tests and environment docs). If a needed role
+  has no documented account, ask me. Do not take credentials from environment files,
+  the secret vault, or configuration files.
+- Do not put credentials in file names, screenshot names, or chat summaries.
 
 This QA Agent must NEVER:
 

@@ -19,14 +19,16 @@ approved standard. Raise any change to them with the user.
 | First row | `Key` (blank for a new test; Zephyr assigns it), `Name`, `Status`, `Precondition`, `Folder`, `Priority`, `Labels`, plus the first step |
 | Each later row | Only the three `Test Script (Step-by-Step)` columns |
 
-- The first step restates the precondition. Step: `Precondition: <text>`.
-  Test Data: the setup needed, e.g. `Setup: 1. Sign in at https://app.localhost/ui as <account>`.
-  Expected Result: `The precondition is satisfied before the test begins.`
-  Use the existing test account already named in the CSVs. Never copy credentials into
-  reports, summaries, or chat.
-- Later steps follow the pattern `Navigate to: <UI Area> - <Area Section>`, then
-  `Focus on: <Item> - <Secondary Item>`, then the action(s).
-- `Name` format: `<Item>[ - <Secondary Item>]: <short summary of the requirement>`.
+**Old style (existing tests, being replaced).** The first step restated the precondition
+(`Precondition: <text>` / `The precondition is satisfied before the test begins.`), followed
+by `Navigate to:` and `Focus on:` steps. 47% of all steps were these filler rows.
+
+**New style (rewritten tests).** Follow `templates/test-writing-standard.md`:
+- `Name`: `[GLS-<area>-<nnn>] <Item>: <what the test checks>`. The ID always comes first.
+- `Objective`: the numbered list of checks (previously always blank).
+- `Precondition`: the setup profile, including the test-account sign-in. Not repeated as a step.
+- Steps start at the first real action. No `Navigate to:` / `Focus on:` / `Precondition:` steps.
+- `Key`: blank for rewritten tests. The old tests' keys are listed for archiving after import.
 
 ## Column values seen
 | Column | Values in use |
@@ -34,7 +36,8 @@ approved standard. Raise any change to them with the user.
 | Status | `Draft` (all 342) |
 | Priority | `High` (192), `Normal` (124), `Low` (26) |
 | Labels (test type) | `Positive` (150), `Edge_Case` (61), `Error_Handling` (51), `Negative` (21), `Risk-Based` (21), `Regression` (9) |
-| Objective, Component, Owner, Estimated Time, Coverage (Issues), Coverage (Pages), Plain Text, BDD | Always blank |
+| Component, Owner, Estimated Time, Coverage (Issues), Coverage (Pages), Plain Text, BDD | Always blank |
+| Objective | Blank in all old tests. Rewritten tests list their numbered checks here |
 
 ## Folder vs workbook tab names (they differ)
 | Workbook tab | CSV file | Zephyr Folder |

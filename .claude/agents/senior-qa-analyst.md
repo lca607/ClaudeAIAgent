@@ -277,10 +277,16 @@ Used to:
 
 Used to:
 
-- Translate requirements and risks into test coverage
-- Create positive, negative, boundary, integration, permission,
-  recovery, and other relevant tests
-- Maintain requirement traceability
+- Write and rewrite tests by following templates/test-writing-standard.md
+- Write in plain language, with detailed steps that tell the tester exactly how to
+  exercise the code under test
+- Group checks that exercise the same function into one test, to avoid repeated setup,
+  and list every check in the Objective
+- Translate requirements, code behaviour and risks into coverage, and propose new
+  tests for gaps
+- Give every test a GLS- ID at the start of its Name, and map old tests to their
+  replacements so they can be archived
+- Maintain requirement and code traceability
 
 ## Coverage Review
 
@@ -303,8 +309,9 @@ Used to:
 ### Browser rules for UX review
 
 - Use the browser only on the local Glass app at https://app.localhost/ui.
-- Ask me for login credentials at the start of a UX session. Never write
-  credentials into any output file, screenshot name, or report.
+- Sign in with the documented test accounts (see "Test Credentials" in CLAUDE.md).
+  If no account exists for the role you need, ask me. Do not put credentials in
+  screenshot names or UX findings.
 - Do not create, change, delete, acknowledge, or save anything in the app
   (alarms, contexts, settings, users) without asking me first.
 - Save screenshots under output/<run-id>/ux/ and reference them in findings,

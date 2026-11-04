@@ -72,7 +72,8 @@ Use the risk-based-planning skill. Write `risk-register.md` (R-n IDs, C/H/M/L pr
 Include the risks from open discrepancies and deferred candidates.
 
 ## Phase 3: Test cases
-Use the test-case-design skill and `templates/zephyr-import-notes.md`.
+Use the test-case-design skill, `templates/test-writing-standard.md` and
+`templates/zephyr-import-notes.md`.
 - Write new tests only to `test-cases/TestSuite_<Suite>.csv` (template header, UTF-8 with BOM).
 - Do not duplicate a test already in the existing CSV. Do not create excluded tests.
 - Tests that depend on an unapproved candidate go in `test-cases/provisional.md`,
@@ -87,7 +88,7 @@ coverage-review skill against `output/<run-id>/<area>/` without this run's reaso
 
 ## Phase 5: UX review in the browser
 Use the ux-analysis skill and follow "Browser rules for UX review" in the agent file.
-- Ask the user for login credentials. Never write them anywhere.
+- Sign in with the documented test account (CLAUDE.md, "Test Credentials").
 - Walk the area's items in the order of the workbook rows. Screenshot each finding to
   `output/<run-id>/<area>/ux/`.
 - Do not create, change, delete, acknowledge or save anything without asking first.
