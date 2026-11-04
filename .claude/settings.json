@@ -1,0 +1,76 @@
+{
+  "permissions": {
+    "additionalDirectories": [
+      "//c/Users/lca/Repos/glass"
+    ],
+    
+    "allow": [
+      "Read(//c/Users/lca/Repos/glass/**)",
+      "Edit(//c/Users/lca/Repos/ClaudeAIAgent/output/**)"
+    ],
+
+    "ask": [
+      "Edit(//c/Users/lca/Repos/glass/docs/**)",
+      "Bash(python *)",
+      "PowerShell(python *)"
+    ],
+
+    "deny": [
+    "Edit(//c/Users/lca/Repos/glass/*)",
+    "Edit(//c/Users/lca/Repos/glass/.git/**)",
+    "Edit(//c/Users/lca/Repos/glass/.github/**)",
+    "Edit(//c/Users/lca/Repos/glass/.claude/**)",
+    "Edit(//c/Users/lca/Repos/glass/Applications/**)",
+    "Edit(//c/Users/lca/Repos/glass/AzurePipelineTemplates/**)",
+    "Edit(//c/Users/lca/Repos/glass/BuildProps/**)",
+    "Edit(//c/Users/lca/Repos/glass/Images/**)",
+    "Edit(//c/Users/lca/Repos/glass/Libraries/**)",
+    "Edit(//c/Users/lca/Repos/glass/Observability/**)",
+    "Edit(//c/Users/lca/Repos/glass/Scripts/**)",
+    "Edit(//c/Users/lca/Repos/glass/Services/**)",
+    "Edit(//c/Users/lca/Repos/glass/SharedComponents/**)",
+    "Edit(//c/Users/lca/Repos/glass/Tests/**)",
+    "Edit(//c/Users/lca/Repos/glass/Tools/**)",
+    "Edit(//c/Users/lca/Repos/glass/TranslatorSdk/**)",
+    "Edit(//c/Users/lca/Repos/glass/Translators/**)",
+    "Edit(//c/Users/lca/Repos/glass/WebClients/**)",
+    "Edit(//c/Users/lca/Repos/glass/environment/**)",
+    "Edit(//c/Users/lca/Repos/glass/external/**)",
+    "Edit(//c/Users/lca/Repos/glass/k8s/**)",
+    "Edit(//c/Users/lca/Repos/glass/npm-local-packages/**)",
+    "Edit(//c/Users/lca/Repos/glass/.config/**)",
+    "Edit(//c/Users/lca/Repos/glass/.devcontainer/**)",
+    "Edit(//c/Users/lca/Repos/glass/.sonarlint/**)",
+    "Edit(//c/Users/lca/Repos/glass/.vscode/**)",
+    "Edit(//c/Users/lca/Repos/ClaudeAIAgent/.claude/**)",
+    "Edit(//c/Users/lca/Repos/ClaudeAIAgent/CLAUDE.md)",
+
+    "Bash(git commit *)",
+    "Bash(git push *)",
+    "Bash(git reset *)",
+    "Bash(git checkout *)",
+    "Bash(git stash *)",
+    "Bash(git rebase *)",
+    "Bash(git merge *)",
+    "Bash(rm *)",
+    "Bash(mv *)",
+    "PowerShell(Remove-Item *)",
+    "PowerShell(Move-Item *)",
+    "PowerShell(Set-Content *)",
+    "PowerShell(Out-File *)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell|Edit|Write|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard_glass.py\""
+          }
+        ]
+      }
+    ]
+  }
+}
