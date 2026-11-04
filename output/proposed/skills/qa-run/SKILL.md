@@ -23,25 +23,41 @@ and wait for the user's reply. Do not continue on silence, general
 acknowledgement, or "looks good". Approval must name the specific items.
 
 ## Phase 0: Baseline and context
-1. Run `python tools/extract_workbook.py`. Note the run id it prints.
-2. Read `output/<run-id>/baseline/requirements.md` (your area's tab) and
+1. Run `python tools/extract_workbook.py`. Note the run id and any WARNING lines it prints.
+2. Read `output/<run-id>/baseline/branch_report.md`. Follow "Branch Awareness" in the
+   agent file.
+
+**STOP 0 (only if the branch report has warnings).** Before any analysis, tell the user:
+the branch checked out and how far it is from main, the last fetch time, how many files
+differ from main for this area (including `Services/*/WebComponents/` for this area), the
+earlier derivation claims for this area whose evidence differs, and any uncommitted
+workbook changes. Ask: continue on this branch, stop so the user can fetch or switch,
+or also check main read-only. Record the answer in `decisions.md`.
+
+3. Read `output/<run-id>/baseline/requirements.md` (your area's tab) and
    `changes_since_snapshot.md`.
-3. Read the prior-decision files listed in the agent's "Prior Decisions" section.
+4. Read the prior-decision files listed in the agent's "Prior Decisions" section.
    Collect every excluded, deferred or decided item for this area.
-4. Read the area's existing tests: `glass/docs/GlassTestingDocs/TestPlan/csv/TestSuite_<Suite>.csv`
+5. Read the area's existing tests: `glass/docs/GlassTestingDocs/TestPlan/csv/TestSuite_<Suite>.csv`
    (see `templates/zephyr-import-notes.md` for the name mapping).
-5. Read the area's claims in the latest `_req_derivation_*.json`. Run
+6. Read the area's claims in the latest `_req_derivation_*.json`. Run
    `git -C C:/Users/lca/Repos/glass diff --stat <codebase_basis> HEAD` to see which
    evidence files changed since that derivation.
-6. Write `run-manifest.md`: run id, Glass branch and HEAD, workbook SHA-256, files read,
-   and what was excluded and why.
+7. Write `run-manifest.md`: run id, Glass branch and HEAD, main commit compared, ahead and
+   behind counts, last fetch time, workbook SHA-256, files read, and what was excluded
+   and why.
 
 ## Phase 1: Requirements and discrepancy analysis
 Use the requirements-analysis and discrepancy-analysis skills.
-- Check every requirement row of this area against the code. The web UI is under
-  `Applications/glass-react/src/`, the services under `Services/`. Search with Grep/Glob.
+- Check every requirement row of this area against the code. UI code is in two places:
+  the shell app under `Applications/glass-react/src/`, and each service's own screens
+  under `Services/<Service>/WebComponents/src/` (for example
+  `Services/Glass.AlarmManager.Service/WebComponents/`). Search both with Grep/Glob.
 - Re-verify derivation claims whose evidence changed. Reuse unchanged CONFIRMED claims,
   saying that you reused them.
+- For every claim whose evidence file differs from main (see `branch_report.md`), also
+  check main's version read-only if the user chose that at STOP 0. Record any
+  difference as a Branch Discrepancy.
 - Write `requirements-analysis.md` (one line per requirement ID with classification and
   evidence `file:line`), `candidates.md` (CR-n format from the skill) and
   `discrepancies.md`.

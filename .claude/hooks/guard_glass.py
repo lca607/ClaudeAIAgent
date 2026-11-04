@@ -98,7 +98,10 @@ GLASS_REF = re.compile(
 # git verbs that never change the repo
 GIT_READ_VERBS = {"log", "diff", "show", "status", "blame", "rev-parse", "ls-files",
                   "ls-tree", "grep", "describe", "cat-file", "shortlog", "branch",
-                  "tag", "remote", "config", "reflog", "rev-list", "name-rev"}
+                  "tag", "remote", "config", "reflog", "rev-list", "name-rev",
+                  # branch-vs-main comparison (read-only)
+                  "merge-base", "for-each-ref", "show-ref", "show-branch", "cherry",
+                  "range-diff"}
 GIT_LIST_ONLY = {"branch", "tag", "remote", "config"}   # read-only only when listing
 
 WRITE_CMDS = re.compile(
@@ -113,8 +116,10 @@ API_WRITES = re.compile(
     r"\[(?:system\.)?io\.file\]::|writealltext|open\([^)]*['\"][wax+]|"
     r"\.save\(|to_excel|to_csv|write_text|write_bytes|shutil\.|os\.remove|os\.rename",
     re.I)
+_EXT = r"\.(?:py|js|mjs|ps1|sh)"
 SCRIPT_RUN = re.compile(r"(?:^|[\s;|&])(?:python3?|py|node|pwsh|powershell|bash|sh)"
-                        r"(?:\.exe)?\s+(?:-\S+\s+)*([^\s;|&'\"]+\.(?:py|js|mjs|ps1|sh))",
+                        r"(?:\.exe)?\s+(?:-\S+\s+)*"
+                        rf"(?:\"([^\"]+{_EXT})\"|'([^']+{_EXT})'|([^\s;|&'\"]+{_EXT}))",
                         re.I)
 AGENT_CFG_TOKEN = re.compile(r"[^\s'\";|&()<>]*(?:\.claude(?=/|$|[\s'\";|&)])|claude\.md)"
                              r"[^\s'\";|&()<>]*", re.I)
@@ -144,12 +149,23 @@ def check_shell(tin, cwd):
     text = cmd.replace("\\", "/")
 
     # include the contents of any script being run, so its paths are checked too
-    for m in SCRIPT_RUN.finditer(text):
+    uninspected = []
+    for m in list(SCRIPT_RUN.finditer(text)):
+        script = next(g for g in m.groups() if g)
         try:
-            with open(norm(m.group(1), cwd), encoding="utf-8", errors="ignore") as fh:
+            if "$" in script or "%" in script:
+                raise OSError("path uses a variable")
+            with open(norm(script, cwd), encoding="utf-8", errors="ignore") as fh:
                 text += "\n" + fh.read().replace("\\", "/")
         except OSError:
-            pass
+            uninspected.append(script)         # e.g. path built from a shell variable
+
+    def done():
+        """Allow, unless a script could not be inspected: then ask the user."""
+        if uninspected:
+            ask(f"the script '{uninspected[0]}' could not be inspected by the guard "
+                "(its path may use a variable). Approve only if you know what it does.")
+        sys.exit(0)
 
     cwd_n = norm(cwd)
     is_write = (has_redirect_write(text) or WRITE_CMDS.search(text)
@@ -164,12 +180,12 @@ def check_shell(tin, cwd):
 
     refs = [norm(m.group(0), cwd) for m in GLASS_REF.finditer(text)]
     if not refs and not in_glass(cwd_n):
-        sys.exit(0)                       # command doesn't involve Glass
+        done()                            # command doesn't involve Glass
 
     check_git(text)
 
     if not is_write:
-        sys.exit(0)                       # pure read: always allowed
+        done()                            # pure read: allowed
 
     locations = refs + ([cwd_n] if in_glass(cwd_n) else [])
     bad = [p for p in locations if not in_docs(p)]

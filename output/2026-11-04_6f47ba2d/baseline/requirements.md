@@ -4,7 +4,7 @@
 - Glass branch / HEAD: `Updates_2747` / `6f47ba2d2f9450ba61ec11f4cef24e59c2640058` (version.json: `0.1-main`)
 - Workbook SHA-256: `67bfdac7243d237b18c85bd4c897860ef3a565259d8c4030a21e09682f067eff` (modified 2026-10-12T09:25:41)
 - Workbook has uncommitted changes in Glass: **True**
-- Extracted: 2026-11-04T13:26:32
+- Extracted: 2026-11-04T14:12:19
 - Rows: 166 (Home page: 32, Glass Chat (Deferred): 11, Alarm Manager: 20, Context Viewer: 12, Object Navigator: 38, Settings: 53)
 
 IDs are positional (`<Tab>|<n>`). Inserting a row in the workbook renumbers the rows below it.

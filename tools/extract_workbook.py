@@ -8,6 +8,9 @@ the QA agent can read with ordinary text tools:
     output/<run-id>/baseline/changes_since_snapshot.md
                                                  rows added / removed / changed vs
                                                  TestPlan/_req_snapshot_latest.json
+    output/<run-id>/baseline/branch_report.md / .json
+                                                 how the checked-out Glass branch
+                                                 differs from main (tools/branch_report.py)
 
 <run-id> = YYYY-MM-DD_<Glass short HEAD sha>   (CLAUDE.md, Draft and Approval Workflow)
 
@@ -32,6 +35,9 @@ import sys
 from pathlib import Path
 
 import openpyxl
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))   # works under python -I too
+import branch_report  # noqa: E402
 
 DEFAULT_WORKBOOK = Path(r"C:\Users\lca\Repos\glass\docs\GlassTestingDocs\Glass Application Directory.xlsx")
 AGENT_ROOT = Path(__file__).resolve().parent.parent
@@ -195,9 +201,21 @@ def main():
                  ""] + diff_against_snapshot(tabs, snapshot)
         (out / "changes_since_snapshot.md").write_text("\n".join(lines), encoding="utf-8")
 
+    branch = None
+    if repo:
+        branch = branch_report.build(repo, wbp)
+        branch_report.write(branch, out)
+
     print(f"Run id: {run_id}")
     print(f"Rows extracted: {total}  " + ", ".join(f"{t}={len(v)}" for t, v in tabs.items()))
     print(f"Problems: {len(problems)}")
+    if branch:
+        print(f"Branch '{branch['branch']}' vs {branch.get('base_ref')}: "
+              f"{branch.get('ahead')} ahead, {branch.get('behind')} behind")
+        for w in branch["warnings"]:
+            print(f"WARNING: {w}")
+        if branch["warnings"]:
+            print("See branch_report.md. Tell the user about these warnings before analysing.")
     print(f"Written to: {out}")
 
 
