@@ -1,9 +1,9 @@
 {
   "permissions": {
     "additionalDirectories": [
-      "//c/Users/lca/Repos/glass"
+      "../glass"
     ],
-    
+
     "allow": [
       "Read(//c/Users/lca/Repos/glass/**)",
       "Edit(//c/Users/lca/Repos/ClaudeAIAgent/output/**)"
@@ -44,6 +44,11 @@
     "Edit(//c/Users/lca/Repos/glass/.vscode/**)",
     "Edit(//c/Users/lca/Repos/ClaudeAIAgent/.claude/**)",
     "Edit(//c/Users/lca/Repos/ClaudeAIAgent/CLAUDE.md)",
+    
+    "mcp__playwright__browser_evaluate",
+    "mcp__playwright__browser_run_code_unsafe",
+    "mcp__playwright__browser_file_upload",
+    "mcp__playwright__browser_drop",
 
     "Bash(git commit *)",
     "Bash(git push *)",
@@ -63,7 +68,7 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Bash|PowerShell|Edit|Write|NotebookEdit",
+        "matcher": "^(Bash|PowerShell|Edit|Write|NotebookEdit|mcp__playwright__.*)$",
         "hooks": [
           {
             "type": "command",

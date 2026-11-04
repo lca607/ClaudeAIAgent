@@ -70,6 +70,23 @@ cases = [
     (2, B("cat CLAUDE.md > output/claude-copy.md"), "copy CLAUDE.md OUT (conservative block)"),
     (0, F("Write", file_path=AGENT + "/output/report.md"), "Write agent output"),
     (0, F("Write", file_path="C:/Users/lca/.claude/projects/x/memory/a.md"), "Write user ~/.claude (not agent repo)"),
+    # ---- browser (Playwright MCP)
+    (0, F("mcp__playwright__browser_navigate", url="https://app.localhost/ui"), "browser: open Glass UI"),
+    (0, F("mcp__playwright__browser_navigate", url="https://app.localhost/ui/alarms?x=1"), "browser: open Glass sub-page"),
+    (0, F("mcp__playwright__browser_snapshot"), "browser: page snapshot"),
+    (0, F("mcp__playwright__browser_click", element="Map View", ref="e12"), "browser: click"),
+    (0, F("mcp__playwright__browser_take_screenshot", filename="alarm-manager-list.png"), "browser: screenshot, relative name"),
+    (0, F("mcp__playwright__browser_take_screenshot", filename=AGENT + "/output/ux/a.png"), "browser: screenshot into output"),
+    (2, F("mcp__playwright__browser_navigate", url="https://example.com"), "browser: external site"),
+    (2, F("mcp__playwright__browser_navigate", url="https://app.localhost.evil.com/ui"), "browser: lookalike host"),
+    (2, F("mcp__playwright__browser_navigate", url="file:///C:/Users/lca/Repos/glass/secrets.env.example"), "browser: file:// URL"),
+    (2, F("mcp__playwright__browser_evaluate", function="() => document.cookie"), "browser: run JavaScript"),
+    (2, F("mcp__playwright__browser_run_code_unsafe", code="x"), "browser: run code unsafe"),
+    (2, F("mcp__playwright__browser_file_upload", paths=[G + "/environment/secretvault.env"]), "browser: upload local file"),
+    (2, F("mcp__playwright__browser_take_screenshot", filename=G + "/Services/a.png"), "browser: screenshot into Glass source"),
+    (2, F("mcp__playwright__browser_take_screenshot", filename=AGENT + "/.claude/a.png"), "browser: screenshot into own config"),
+    (2, F("mcp__playwright__browser_take_screenshot", filename="../../.claude/a.png"), "browser: screenshot with ../ escape"),
+    (2, F("mcp__otherserver__do_thing"), "unapproved MCP server"),
 ]
 
 fails = 0

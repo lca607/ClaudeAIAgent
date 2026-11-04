@@ -8,6 +8,10 @@ Policy
     history/branches) may be changed by any tool.
   * SELF-PROTECTION: the agent may never change its own instructions, settings
     or hooks:  ClaudeAIAgent/.claude/**  and  ClaudeAIAgent/CLAUDE.md .
+  * BROWSER (Playwright MCP): the browser may only open the local Glass app
+    (https://app.localhost); files it saves (screenshots etc.) may only go
+    under ClaudeAIAgent/output/; tools that run arbitrary JavaScript or read
+    local files are blocked.
 
 Exit 0 = allow, exit 0 + "ask" JSON = prompt the user, exit 2 = block
 (stderr is shown to Claude).
@@ -179,12 +183,48 @@ def check_shell(tin, cwd):
         "the draft being copied.")
 
 
+# ---------------------------------------------------------------- browser (Playwright MCP)
+PW_PREFIX = "mcp__playwright__"
+OUTPUT = AGENT + "/output"
+ALLOWED_URL = re.compile(r"^(?:https?://app\.localhost(?::\d+)?(?:[/?#]|$)|about:blank$)", re.I)
+# run arbitrary JavaScript, or read files from the local disk into the browser
+PW_BLOCKED = {"browser_evaluate", "browser_run_code_unsafe", "browser_file_upload",
+              "browser_drop", "browser_set_storage_state", "browser_install"}
+PW_FILE_KEYS = ("filename", "path", "paths", "outputPath", "output_path", "file")
+
+
+def check_playwright(tool, tin, cwd):
+    name = tool[len(PW_PREFIX):]
+    if name in PW_BLOCKED:
+        block(f"browser tool '{name}' is not allowed for UX review (it runs arbitrary "
+              "code or reads local files).")
+    for key in ("url",):
+        url = tin.get(key)
+        if url and not ALLOWED_URL.match(str(url).strip()):
+            block(f"the browser may only open the local Glass app (https://app.localhost), "
+                  f"not '{url}'.")
+    for key in PW_FILE_KEYS:
+        vals = tin.get(key)
+        if not vals:
+            continue
+        for v in (vals if isinstance(vals, list) else [vals]):
+            s = str(v).replace("\\", "/")
+            absolute = re.match(r"^(?:[a-zA-Z]:/|/|~|\$|%)", s) is not None
+            if ".." in s.split("/") or (absolute and not norm(s, cwd).startswith(OUTPUT + "/")):
+                block(f"browser files may only be saved under ClaudeAIAgent/output, not '{v}'.")
+    sys.exit(0)
+
+
 def main():
     data = json.load(sys.stdin)
     tool = data.get("tool_name", "")
     tin = data.get("tool_input", {}) or {}
     cwd = data.get("cwd", "") or ""
-    if tool in ("Bash", "PowerShell"):
+    if tool.startswith(PW_PREFIX):
+        check_playwright(tool, tin, cwd)
+    elif tool.startswith("mcp__"):
+        block(f"MCP tool '{tool}' is not approved for this agent.")
+    elif tool in ("Bash", "PowerShell"):
         check_shell(tin, cwd)
     else:
         check_file_tool(tool, tin, cwd)
