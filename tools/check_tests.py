@@ -38,7 +38,7 @@ SECRET_PATTERNS = [
 ]
 MAX_STEPS = 12
 MAX_NAME = 90
-VALID_STATUS = {m.PENDING, m.PROVISIONAL, m.READY}
+VALID_STATUS = {m.PENDING, m.PROVISIONAL, m.READY, m.DEFERRED}
 
 
 def words_in(texts, words):
@@ -75,6 +75,9 @@ def check_test(t, require_ids):
         W.append("no precondition (setup profile) given")
     if t.get("status", m.PENDING) not in VALID_STATUS:
         E.append(f"status '{t.get('status')}' is not allowed in a change set")
+    if t.get("suite") in m.DEFERRED_SUITES and t.get("status") == m.READY:
+        E.append(f"suite '{t['suite']}' is deferred: an approved test gets status 'Deferred', "
+                 "not 'Ready for export'")
     steps = t.get("steps", [])
     if not steps:
         E.append("no steps")

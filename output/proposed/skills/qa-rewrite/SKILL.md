@@ -4,13 +4,19 @@ description: >
   Rewrite the existing tests of ONE Glass suite (for example "Context Viewer") to the
   approved test-writing standard, propose additional tests for uncovered code
   behaviour, check them in the browser, and prepare the master Test Plan and Zephyr
-  CSV drafts for approval. Old tests are retired and listed for archiving.
+  CSV drafts for approval. Every old test is rewritten, including Deferred ones, which
+  stay Deferred. Old tests are retired and listed for archiving.
 ---
 
 # Rewrite the tests of one suite
 
 The suite is the text given after `/qa-rewrite`: Home page, Alarm Manager, Context Viewer,
-Object Navigator or Settings. If it does not match, list the suites and stop.
+Object Navigator, Settings or Glass Chat. If it does not match, list the suites and stop.
+
+**Every old test is rewritten.** An old test is any test on the All Tests tab with a Legacy
+Ref that is not Retired, whatever its status: Legacy, Pending approval or Deferred.
+Deferred tests are rewritten in the new style like the others, and their rewrites stay
+Deferred: never exported. Every Glass Chat test is Deferred.
 
 Follow CLAUDE.md, the agent rules and `templates/test-writing-standard.md` (approved v1.1).
 The change-set format is in `tools/CHANGESET.md`. Write everything under
@@ -28,7 +34,8 @@ At each **STOP**, present the results and wait. Approval must name the specific 
      `migration-report.md`, and **STOP**: the migration must be approved and copied into
      glass/docs before any rewrite.
    - Otherwise the master is that workbook, or the newest approved draft named by the user.
-3. Read the suite's tests on the All Tests tab (status Legacy and Pending approval), the
+3. Read the suite's old tests on the All Tests tab (Legacy Ref, not Retired: status Legacy,
+   Pending approval or Deferred; a Deferred test's Notes say why it is deferred), the
    Setup tab, the prior-decision files, and the suite's requirement rows in
    `baseline/requirements.md`.
 
@@ -60,8 +67,11 @@ trigger method, and the old tests that cover it today.
    replaces. Old tests that no longer make sense go in `retire`, with the reason.
 4. Behaviours with no old test become **new** tests (`"new": true`), each with its risk ID
    and a short reason in `notes`.
-5. Every old test of the suite must end up either replaced or retired. List any that are not
-   in `open-items.md`, with the reason.
+5. Every old test of the suite (Legacy Ref, not Retired) must end up replaced by a GLS- test
+   or retired with a reason. None may be left. If one cannot be rewritten (for example
+   "Setup method needed"), present it at STOP 1 and ask: REWRITE AS PROVISIONAL / RETIRE /
+   LEAVE FOR NOW. Only the user may leave an old test un-rewritten; record that in
+   `decisions.md`.
 
 ## Phase 3: Check and walk through
 1. Run `python tools/check_tests.py output/<run-id>/<suite>/changes.json --report <suite folder>/check-report.md`.
@@ -82,6 +92,8 @@ trigger method, and the old tests that cover it today.
 ## Phase 5: Review (STOP 1)
 Present, for the suite:
 - counts: old tests, rewritten into N tests, new tests, retired, steps before and after
+- the "Rewrite progress" table from `zephyr/export-report.md`: "Left to rewrite" for the
+  suite must be 0, or list only the tests the user chose to leave for now
 - three old-vs-new examples, side by side
 - the coverage matrix: requirement -> behaviour -> test, and behaviours left uncovered (with reason)
 - the new tests and why each is needed
@@ -89,12 +101,15 @@ Present, for the suite:
 - the checker result and the browser-check results
 - open items: "Data needed" and "Setup method needed" flags, discrepancies
 
-Ask for approval per test or group: APPROVE / REJECT / REVISE / DEFER. Record the
-answers in `decisions.md`. Revise and re-run Phases 3 and 4 for anything revised.
+Ask for approval per test or group: APPROVE / REJECT / REVISE / DEFER (decide later; the
+test stays Pending approval - this is not the Deferred status). Record the answers in
+`decisions.md`. Revise and re-run Phases 3 and 4 for anything revised.
 
 ## Phase 6: Ready for export (STOP 2)
-1. In `changes.json`, set approved tests to `"status": "Ready for export"`. Leave rejected
-   ones out, keep deferred ones as `Pending approval`.
+1. In `changes.json`, set approved tests to `"status": "Ready for export"`, except approved
+   rewrites of Deferred tests and every Glass Chat test: set those to `"status": "Deferred"`
+   (the tools refuse "Ready for export" for them). Leave rejected tests out; keep tests whose
+   decision was put off (DEFER) as `Pending approval`.
 2. Re-run Phase 4. The import CSV now holds the approved tests; `archive-list.csv` holds
    the old Zephyr keys to archive.
 3. Present each file proposed for glass/docs (CLAUDE.md step 3): the master workbook, the

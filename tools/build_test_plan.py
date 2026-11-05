@@ -4,7 +4,8 @@ Two modes. Both read the current workbook and write a new draft under
 ClaudeAIAgent/output/<run-id>/testplan/ ; the workbook in glass/docs is never changed.
 
   --migrate
-      One-time conversion to the approved layout: the five suite tabs become one
+      One-time conversion to the approved layout: the five suite tabs and the three
+      deferred tabs (Glass Chat, Accessibility, API Tests; status Deferred) become one
       "All Tests" tab; a "Setup" tab lists the setups the old tests use; Summary counts
       are recalculated; a Revision History row is added. Old tests get a Legacy Ref
       (L-<area>-<nnn>) and status Legacy, or Pending approval if they are not yet in
@@ -84,11 +85,14 @@ def update_summary(ws, tests, basis):
     if m.text(ws.cell(r, 1).value) == "TOTAL":
         for i, v in enumerate(totals):
             ws.cell(r, 2 + i).value = str(v)
-    mentions = [f"row {rr}" for rr in range(1, ws.max_row + 1)
-                for c in range(1, 8) if "suite tab" in m.text(ws.cell(rr, c).value).lower()]
+    phrases = ["suite tab", "'glass chat' tab", "(deferred)' tab", "accessibility (deferred)",
+               "api tests (deferred)"]
+    mentions = sorted({rr for rr in range(1, ws.max_row + 1) for c in range(1, 8)
+                       if any(ph in m.text(ws.cell(rr, c).value).lower() for ph in phrases)})
     if mentions:
-        notes.append("Summary prose still mentions 'suite tabs' (" + ", ".join(sorted(set(mentions)))
-                     + "). The wording needs a manual update; the tool does not rewrite prose.")
+        notes.append("Summary prose still mentions tabs that no longer exist (suite tabs or deferred "
+                     "tabs) in rows " + ", ".join(map(str, mentions))
+                     + ". The wording needs a manual update; the tool does not rewrite prose.")
     return notes
 
 
@@ -124,11 +128,11 @@ def write_setup_tab(wb, tests, profiles=None):
         rows[p["id"]] = [p["id"], "Setup profile", p.get("setup", ""), "", p.get("notes", "")]
     # usage of SP- profiles by active tests
     for pid, r in rows.items():
-        r[3] = str(sum(1 for t in tests if t["status"] in m.ACTIVE and pid in t["precondition"]))
+        r[3] = str(sum(1 for t in tests if t["status"] in m.KEPT and pid in t["precondition"]))
         ws.append(r)
     # old-style setups (first-step Test Data of Legacy/Pending legacy tests)
     legacy = Counter(t["steps"][0]["data"] for t in tests
-                     if t.get("legacy_ref") and t["status"] in m.ACTIVE and t["steps"])
+                     if t.get("legacy_ref") and t["status"] in m.KEPT and t["steps"])
     for i, (s, c) in enumerate(legacy.most_common(), 1):
         ws.append([f"LS-{i:02d}", "Old-style setup", s, str(c),
                    "From existing tests. To be consolidated into SP- profiles when the tests are rewritten."])
@@ -142,7 +146,7 @@ def write_setup_tab(wb, tests, profiles=None):
 
 def csv_titles(csv_dir):
     out = {}
-    for suite in m.SUITE_NAMES:
+    for suite in m.EXPORT_SUITES:
         f = Path(csv_dir) / m.CSV_FILE[suite]
         out[suite] = set()
         if f.is_file():
@@ -154,40 +158,55 @@ def csv_titles(csv_dir):
 def migrate(source, out_dir):
     basis = m.repo_basis(Path(source).parent)
     wb = openpyxl.load_workbook(source)
-    missing = [s for s in m.SUITE_NAMES if s not in wb.sheetnames]
+    missing = [s for s in m.SUITE_TABS + m.DEFERRED_TABS if s not in wb.sheetnames]
     if missing:
-        sys.exit(f"Suite tabs missing: {missing}")
+        sys.exit(f"Tabs missing: {missing}")
     if m.ALL_TESTS_TAB in wb.sheetnames:
         sys.exit("This workbook already has an 'All Tests' tab: it has been migrated. Use --apply.")
     in_csv = csv_titles(Path(source).parent / "csv")
 
-    tests = []
-    for suite in m.SUITE_NAMES:
-        for n, t in enumerate(m.read_legacy_tab(wb[suite], suite), 1):
-            t["legacy_ref"] = f"L-{m.AREA_CODE[suite]}-{n:03d}"
+    tests, seq, from_tab = [], Counter(), Counter()
+
+    def next_ref(suite):
+        seq[suite] += 1
+        return f"L-{m.AREA_CODE[suite]}-{seq[suite]:03d}"
+
+    for suite in m.SUITE_TABS:
+        for t in m.read_legacy_tab(wb[suite], suite):
+            t["legacy_ref"] = next_ref(suite)
             t["status"] = m.LEGACY if t["name"] in in_csv[suite] else m.PENDING
             t["branch_basis"] = "not verified (legacy)"
             if t["status"] == m.PENDING:
                 t["notes"] = "Not yet in TestPlan/csv/ (pending csv_updates delta)."
             tests.append(t)
+    for tab in m.DEFERRED_TABS:
+        banner = m.tab_banner(wb[tab])
+        for t in m.read_legacy_tab(wb[tab], None, header_row=2):
+            t["legacy_ref"] = next_ref(t["suite"])
+            t["status"] = m.DEFERRED
+            t["branch_basis"] = "not verified (legacy)"
+            t["notes"] = f"Deferred (from the '{tab}' tab): {banner}"
+            tests.append(t)
+            from_tab[tab] += 1
     source_snapshot = [(t["suite"], t["name"], t["key"], t["test_type"], t["precondition"],
                         t["priority"], tuple((s["action"], s["data"], s["expected"]) for s in t["steps"]))
                        for t in tests]
 
-    pos = wb.sheetnames.index(m.SUITE_NAMES[0])
+    pos = wb.sheetnames.index(m.SUITE_TABS[0])
     ws = wb.create_sheet(m.ALL_TESTS_TAB, pos)
     m.write_all_tests(ws, tests)
     write_setup_tab(wb, tests)
     wb.move_sheet(m.SETUP_TAB, offset=(wb.sheetnames.index(m.ALL_TESTS_TAB) + 1) - wb.sheetnames.index(m.SETUP_TAB))
-    for suite in m.SUITE_NAMES:
-        del wb[suite]
+    for tab in m.SUITE_TABS + m.DEFERRED_TABS:
+        del wb[tab]
     notes = update_summary(wb["Summary"], tests, basis)
     counts = Counter(t["suite"] for t in tests)
     rev = add_revision(wb, tests, basis,
-                       "Migrated to the master-list layout: the five suite tabs were merged into one "
-                       "'All Tests' tab (" + ", ".join(f"{s} {counts[s]}" for s in m.SUITE_NAMES)
-                       + f"; total {len(tests)}). Added a 'Setup' tab. Old tests carry Legacy Refs. "
-                       "No test content was changed.",
+                       "Migrated to the master-list layout: the five suite tabs and the three deferred "
+                       "tabs were merged into one 'All Tests' tab (" + ", ".join(
+                           f"{s} {counts[s]}" for s in m.SUITE_NAMES)
+                       + f"; total {len(tests)}, of which {sum(from_tab.values())} Deferred). Added a "
+                       "'Setup' tab. Old tests carry Legacy Refs. No test content was changed.",
                        "tools/build_test_plan.py --migrate; migration-report.md")
 
     out = m.safe_out(out_dir)
@@ -227,17 +246,24 @@ def migrate(source, out_dir):
         f"**{'PASS' if not problems else 'FAIL'}**",
         *[f"  - {p}" for p in problems[:50]], "",
         "## Tests per suite",
-        "| Suite | Tests | Legacy (in csv/) | Pending approval (not in csv/) | With Zephyr Key |",
-        "|---|---|---|---|---|",
+        "| Suite | Tests | Legacy (in csv/) | Pending approval (not in csv/) | Deferred (not exported) | With Zephyr Key |",
+        "|---|---|---|---|---|---|",
         *[f"| {s} | {counts[s]} | {sum(1 for t in tests if t['suite'] == s and t['status'] == m.LEGACY)} | "
           f"{sum(1 for t in tests if t['suite'] == s and t['status'] == m.PENDING)} | "
+          f"{sum(1 for t in tests if t['suite'] == s and t['status'] == m.DEFERRED)} | "
           f"{sum(1 for t in tests if t['suite'] == s and t['key'])} |" for s in m.SUITE_NAMES],
-        f"| **Total** | {len(tests)} | {st[m.LEGACY]} | {st[m.PENDING]} | {sum(1 for t in tests if t['key'])} |", "",
+        f"| **Total** | {len(tests)} | {st[m.LEGACY]} | {st[m.PENDING]} | {st[m.DEFERRED]} | "
+        f"{sum(1 for t in tests if t['key'])} |", "",
+        "Deferred tests read per old tab: " + ", ".join(f"{k} {v}" for k, v in from_tab.items()) + ".",
+        "All tests above are old-style and wait for their rewrite (Legacy, Pending approval and Deferred).", "",
         "## Notes for the reviewer",
         *[f"- {n}" for n in notes],
         "- Earlier light-green highlighting (Rev 41 additions) is not carried over: highlighting now "
         "marks rows changed in the current revision, and this migration changes no test content.",
-        "- Glass Chat, Accessibility (Deferred) and API Tests (Deferred) tabs are unchanged.", "",
+        "- The Glass Chat, Accessibility (Deferred) and API Tests (Deferred) tabs were moved onto All Tests "
+        "with status Deferred; each test's Notes keep the tab's explanation line. Deferred tests are not "
+        "counted on the Summary suite table and are never exported.",
+        "- The Summary suite table has no Glass Chat row; Glass Chat tests are all Deferred.", "",
         "## Assumptions (please confirm)",
         *[f"- {a}" for a in ASSUMPTIONS],
     ]
@@ -264,6 +290,11 @@ def apply_changes(changes_path, master, out_dir):
     changed, added, updated, retired, errors = [], [], [], [], []
 
     for c in ch.get("tests", []):
+        deferred_old = [o for o in c.get("replaces", []) if by_ref.get(o, {}).get("status") == m.DEFERRED]
+        if c.get("status") in (m.READY, m.EXPORTED) and (deferred_old or c["suite"] in m.DEFERRED_SUITES):
+            errors.append(f"{c['id']}: replaces a Deferred test or is in a deferred suite, so its status "
+                          f"must be 'Deferred' (or Pending approval / Provisional), not '{c['status']}'.")
+            continue
         t = by_ref.get(c["id"]) or m.blank_test()
         is_new = c["id"] not in by_ref
         t.update(id=c["id"], suite=c["suite"], status=c.get("status", m.PENDING),

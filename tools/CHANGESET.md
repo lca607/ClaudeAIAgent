@@ -62,6 +62,6 @@ Schema id: `glass-testplan-changes/1`. Rules for the content: `templates/test-wr
 | `steps` / `cleanup` | Each has `action`, `data` and `expected`. Cleanup steps are added after the steps. |
 | `replaces` | Legacy Refs (`L-CV-001`) or GLS ids of tests this one replaces. Those become *Retired*. |
 | `new` | `true` for a test that adds coverage, not a rewrite. |
-| `status` | `Pending approval` (default), `Provisional` (depends on an unapproved candidate requirement), or `Ready for export` (only after the user approves). |
+| `status` | `Pending approval` (default), `Provisional` (depends on an unapproved candidate requirement), `Ready for export` (only after the user approves), or `Deferred` (approved, but held back from export: every rewrite of a Deferred test and every Glass Chat test; the tools refuse `Ready for export` for these). |
 | `browser_check` | `yes`, `partial`, `no`, or `manual` (steps that change data, not walked). |
 | `retire` | Tests dropped without a replacement, each with a reason. |

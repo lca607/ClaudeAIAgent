@@ -144,6 +144,36 @@ def main():
     keyed = sum(1 for k in ("L-CV-001", "L-CV-002", "L-CV-003") if tests[k]["key"])
     expect(len(arch) == keyed, f"archive list holds the {keyed} retired test(s) that have a Zephyr Key")
 
+    # 5. deferred tests: on All Tests, never exported, counted in the rewrite progress
+    deferred = [t for t in tests.values() if t["status"] == m.DEFERRED]
+    expect(len(deferred) > 0 and all(m.not_rewritten(t) for t in deferred),
+           f"deferred tests are on All Tests and count as not rewritten ({len(deferred)})")
+    expect(not (work / "zephyr" / "sections" / "TestSuite_Glass_Chat.csv").exists()
+           and not (work / "zephyr" / "import" / "TestSuite_Glass_Chat.csv").exists(),
+           "no Glass Chat CSV is written")
+    exported_names = set()
+    for f in (work / "zephyr" / "sections").glob("*.csv"):
+        with open(f, encoding="utf-8-sig", newline="") as fh:
+            exported_names |= {r["Name"] for r in csv.DictReader(fh) if r["Name"]}
+    expect(not any(t["name"] in exported_names for t in deferred), "no Deferred test is in a section CSV")
+    report = (work / "zephyr" / "export-report.md").read_text(encoding="utf-8")
+    cv_old = sum(1 for t in tests.values() if t["suite"] == "Context Viewer" and t.get("legacy_ref"))
+    expect(f"| Context Viewer | {cv_old} | 3 | {cv_old - 3} |" in report,
+           "export report shows Context Viewer rewrite progress (3 rewritten or retired)")
+
+    # 6. a rewrite of a Deferred test cannot be made Ready for export
+    d_old = next(t for t in deferred if t["suite"] == "Context Viewer")
+    bad_d = {"schema": m.CHANGESET_SCHEMA, "area": "selftest deferred", "branch_basis": "selftest",
+             "tests": [dict(good_test("Sample item: rewrite of a deferred test", [d_old["legacy_ref"]]),
+                            id="GLS-CV-099", status=m.READY)]}
+    code, out = run([str(TOOLS / "build_test_plan.py"), "--apply", str(m.write_json(work / "bad-deferred.json", bad_d)),
+                     "--master", str(master2), "--out", str(work / "testplan-bad")])
+    expect(code != 0 and "must be 'Deferred'" in out, "apply refuses 'Ready for export' for a rewrite of a Deferred test")
+    gc = {"schema": m.CHANGESET_SCHEMA, "area": "selftest gc",
+          "tests": [dict(good_test("Sample item: glass chat", [], new=True), suite="Glass Chat", status=m.READY)]}
+    _, res = check_tests.check_changeset(gc)
+    expect(any("is deferred" in e for _, E, _ in res for e in E), "checker refuses 'Ready for export' in the Glass Chat suite")
+
     print(f"\n{'ALL PASSED' if not failures else f'{len(failures)} FAILED'}")
     sys.exit(1 if failures else 0)
 

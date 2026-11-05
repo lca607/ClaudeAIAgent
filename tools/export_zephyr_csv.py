@@ -6,7 +6,8 @@ Writes DRAFTS under ClaudeAIAgent/output/<run-id>/zephyr/ :
   import/TestSuite_<Suite>.csv     only tests to import next (status Ready for export,
                                    Key blank); written only for sections that have any
   archive-list.csv                 old Zephyr keys to archive after the import
-  export-report.md                 per-section comparison with the current TestPlan/csv/
+  export-report.md                 per-section comparison with the current TestPlan/csv/,
+                                   and the rewrite progress (old-style tests left per suite)
 
 Format matches the existing exports: 18 columns, UTF-8 with BOM, LF line endings,
 one row per step, test-level fields on the first row only.
@@ -117,6 +118,27 @@ def compare(current, draft):
     return added, removed, changed
 
 
+def progress_lines(tests):
+    """Rewrite progress: every old test (Legacy Ref) must be rewritten in the new style."""
+    out = ["## Rewrite progress (every old-style test must be rewritten)", "",
+           "| Suite | Old tests | Rewritten or retired | Left to rewrite | of which Deferred | New-style tests (GLS) |",
+           "|---|---|---|---|---|---|"]
+    tot = [0] * 5
+    for suite in m.SUITE_NAMES:
+        st = [t for t in tests if t["suite"] == suite]
+        old = [t for t in st if t.get("legacy_ref")]
+        left = [t for t in old if m.not_rewritten(t)]
+        vals = [len(old), len(old) - len(left), len(left),
+                sum(1 for t in left if t["status"] == m.DEFERRED),
+                sum(1 for t in st if t.get("id") and t["status"] != m.RETIRED)]
+        tot = [a + b for a, b in zip(tot, vals)]
+        out.append(f"| {suite} | " + " | ".join(map(str, vals)) + " |")
+    out.append("| **Total** | " + " | ".join(map(str, tot)) + " |")
+    out += ["", f"Old-style tests left to rewrite: {tot[2]}"
+            + (" - rewrite complete." if tot[2] == 0 else "."), ""]
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--master", type=Path, required=True)
@@ -139,7 +161,7 @@ def main():
              "| Section | In section CSV | To import | Added vs current | Removed vs current | Changed vs current |",
              "|---|---|---|---|---|---|"]
     detail, problems = [], []
-    for suite in m.SUITE_NAMES:
+    for suite in m.EXPORT_SUITES:
         st = [t for t in tests if t["suite"] == suite]
         sec = [t for t in st if t["status"] in m.IN_SECTION_CSV]
         imp = [t for t in st if t["status"] in m.IN_IMPORT_CSV]
@@ -167,10 +189,13 @@ def main():
             w.writerow([t["key"], t["name"], t["suite"], " ".join(t["replaced_by"]), t["notes"]])
     lines += ["", f"Old Zephyr keys to archive after import: {len(archive)} (archive-list.csv)", ""]
     lines += [f"- PROBLEM: {x}" for x in problems] + detail
-    lines += ["Not exported: Pending approval, Provisional and Retired tests, and the Glass Chat / "
-              "Deferred tabs."]
+    lines += ["Not exported: Pending approval, Provisional, Retired and Deferred tests, and the "
+              "Glass Chat suite (deferred).", ""]
+    progress = progress_lines(tests)
+    lines += progress
     m.write_textfile(out / "export-report.md", "\n".join(lines) + "\n")
-    print("\n".join(lines[:6 + len(m.SUITE_NAMES) + 3]))
+    print("\n".join(lines[:6 + len(m.EXPORT_SUITES) + 3]))
+    print("\n".join(progress))
     sys.exit(1 if problems else 0)
 
 

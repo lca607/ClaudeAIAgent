@@ -25,12 +25,18 @@ SUITES = [
     ("Context Viewer", "CV", "TestSuite_Context_Viewer.csv", "/Glass/Context Viewer"),
     ("Object Navigator", "ON", "TestSuite_Object_Navigator.csv", "/Glass/Object Navigator"),
     ("Settings", "ST", "TestSuite_Settings.csv", "/Glass/Settings Page"),
+    ("Glass Chat", "GC", None, "/Glass/Glass Chat"),   # deferred suite: no CSV, never exported
 ]
 SUITE_NAMES = [s[0] for s in SUITES]
 AREA_CODE = {s[0]: s[1] for s in SUITES}
 CSV_FILE = {s[0]: s[2] for s in SUITES}
 FOLDER = {s[0]: s[3] for s in SUITES}
-GLASS_CHAT_CODE = "GC"   # deferred suite; kept on its own tab, never exported
+EXPORT_SUITES = [s[0] for s in SUITES if s[2]]          # suites with a Zephyr CSV
+SUITE_TABS = EXPORT_SUITES                               # old per-suite tabs (pre-migration)
+DEFERRED_SUITES = {s[0] for s in SUITES if not s[2]}    # every test in these stays Deferred
+# Old deferred tabs (banner in row 1, header in row 2). Each test's suite comes from its
+# "Navigate to: <Suite> - ..." step. Migrated into All Tests with status Deferred.
+DEFERRED_TABS = ["Glass Chat", "Accessibility (Deferred)", "API Tests (Deferred)"]
 
 LEGACY_TAB_COLUMNS = ["Key", "Title", "Test Type", "Preconditions", "Test Steps",
                       "Test Data", "Expected Result", "Priority"]
@@ -61,10 +67,17 @@ READY = "Ready for export"           # approved, not yet imported into Zephyr
 EXPORTED = "Exported"                # imported into Zephyr (has a Key)
 PROVISIONAL = "Provisional"          # depends on an unapproved candidate requirement
 RETIRED = "Retired"                  # replaced or dropped; old Zephyr key to archive
-STATUSES = [LEGACY, PENDING, READY, EXPORTED, PROVISIONAL, RETIRED]
+DEFERRED = "Deferred"                # kept but held back from export (old, or rewritten and approved)
+STATUSES = [LEGACY, PENDING, READY, EXPORTED, PROVISIONAL, RETIRED, DEFERRED]
 IN_SECTION_CSV = {LEGACY, READY, EXPORTED}   # full per-section mirror
 IN_IMPORT_CSV = {READY}                       # what to import into Zephyr next
-ACTIVE = {LEGACY, PENDING, READY, EXPORTED, PROVISIONAL}
+ACTIVE = {LEGACY, PENDING, READY, EXPORTED, PROVISIONAL}   # counted on the Summary (not Deferred)
+KEPT = ACTIVE | {DEFERRED}                                  # every test not Retired
+
+
+def not_rewritten(t):
+    """An old-style test still waiting for its rewrite: has a Legacy Ref, no GLS id, not Retired."""
+    return bool(t.get("legacy_ref")) and not t.get("id") and t.get("status") != RETIRED
 
 TEST_TYPES = ["Positive", "Negative", "Edge_Case", "Error_Handling", "Risk-Based",
               "Regression", "Accessibility", "Setup"]
@@ -188,14 +201,33 @@ def test_ref(t):
     return t.get("id") or t.get("legacy_ref")
 
 
-def read_legacy_tab(ws, suite):
-    """Read an old per-suite tab (header in row 1, one row per step)."""
+def read_legacy_tab(ws, suite, header_row=1):
+    """Read an old per-suite tab (header in `header_row`, one row per step).
+    suite=None: take each test's suite from its 'Navigate to: <Suite> - ...' step."""
     rows = list(ws.iter_rows(values_only=True))
-    header = [text(c) for c in rows[0]]
+    header = [text(c) for c in rows[header_row - 1]]
     if header[:len(LEGACY_TAB_COLUMNS)] != LEGACY_TAB_COLUMNS:
         raise SystemExit(f"Tab '{ws.title}': unexpected header {header}")
+    tests = _read_legacy_rows(ws, rows, suite, header_row)
+    if suite is None:
+        for t in tests:
+            nav = next((s["action"] for s in t["steps"] if s["action"].startswith("Navigate to:")), "")
+            area = nav[len("Navigate to:"):].split(" - ")[0].strip()
+            if area not in SUITE_NAMES:
+                raise SystemExit(f"Tab '{ws.title}' row {t['source_row']}: cannot tell the suite of "
+                                 f"'{t['name'][:60]}' (Navigate to: '{area}')")
+            t["suite"] = area
+    return tests
+
+
+def tab_banner(ws):
+    """Text of cell A1 (the deferred tabs' explanation line)."""
+    return text(next(ws.iter_rows(min_row=1, max_row=1, values_only=True))[0])
+
+
+def _read_legacy_rows(ws, rows, suite, header_row):
     tests, cur = [], None
-    for excel_row, r in enumerate(rows[1:], start=2):
+    for excel_row, r in enumerate(rows[header_row:], start=header_row + 1):
         vals = dict(zip(LEGACY_TAB_COLUMNS, [text(c) for c in r] + [""] * 8))
         if not any(vals.values()):
             continue

@@ -1,6 +1,6 @@
 # Glass test-writing standard
 
-**Status:** APPROVED v1.1 by the user on 2026-11-05 (v1.0 approved 2026-11-04).
+**Status:** APPROVED v1.2 by the user on 2026-11-05 (v1.1 2026-11-05, v1.0 2026-11-04).
 Any change to this file needs the user's approval again.
 
 Key decisions (user, 2026-11-04):
@@ -18,6 +18,8 @@ Key decisions (user, 2026-11-05, v1.1):
 - No internal references (discrepancy, candidate or risk IDs, branch names) in tester text.
 - The tester exercises Glass as an end user. Developer tools may verify, validate or simulate
   data, and may perform the action under test, but a manual user action is preferred.
+- v1.2: every old test is rewritten in the new style, including Deferred tests, which stay
+  Deferred.
 
 ---
 
@@ -177,8 +179,13 @@ approval like any other change.
 | Test ID, Name, Objective (checks), Precondition, Steps, Test Data, Expected Results, Priority, Test Type | Yes |
 | Suite, Export Status, Requirement IDs, Code exercised (`file:function`), Risk IDs, Replaces (old Zephyr keys), Branch basis, Notes | No (master only) |
 
-## 11. Archiving old tests
+## 11. Rewriting and archiving old tests
 
+- **Every old test is rewritten to this standard**: every test with a Legacy Ref that is not
+  Retired, whatever its status (Legacy, Pending approval or Deferred).
+- **Deferred tests** (Glass Chat, accessibility, and tests that need a direct API call) are
+  rewritten like the others. Their rewrites keep the status *Deferred*: they are not exported
+  until the user lifts the deferral.
 - Every old test maps to the new test(s) that replace it, or is marked *Dropped*, with the reason.
 - After the new tests are imported, the old Zephyr keys in the mapping are listed for archiving.
 - The mapping is kept with the Test Plan so the history can always be traced.
