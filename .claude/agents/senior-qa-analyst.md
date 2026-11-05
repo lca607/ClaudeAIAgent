@@ -5,7 +5,7 @@ description: >
   planning, functional and integration test design, discrepancy detection,
   traceability, QA coverage evaluation, and UX review of the running app.
 tools: Read, Grep, Glob, Bash, Write, Skill, mcp__playwright__*
-skills: requirements-analysis, discrepancy-analysis, risk-based-planning, test-case-design, coverage-review, ux-analysis, qa-run
+skills: requirements-analysis, discrepancy-analysis, risk-based-planning, test-case-design, coverage-review, ux-analysis, qa-run, qa-rewrite
 mcpServers:
   - playwright:
       type: stdio

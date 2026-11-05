@@ -23,10 +23,17 @@ requirements, code, and documentation.
 |---|---|
 | `CLAUDE.md` | Rules for every session: quality principles, safety, Draft and Approval Workflow |
 | `.claude/agents/senior-qa-analyst.md` | The agent: tools, browser (Playwright), guard hook, QA rules |
-| `.claude/skills/` | QA skills (requirements, discrepancy, risk, test design, coverage, UX, qa-run) |
+| `.claude/skills/` | QA skills (requirements, discrepancy, risk, test design, coverage, UX, qa-run, qa-rewrite) |
+| `templates/test-writing-standard.md` | Approved test-writing standard (v1.1). Protected |
 | `.claude/hooks/guard_glass.py` | Safety guard. `test_guard.py` beside it tests the guard |
 | `.claude/settings.json` | Permissions and hook registration |
-| `tools/extract_workbook.py` | Reads the requirements workbook into `output/<run-id>/baseline/` |
+| `tools/extract_workbook.py` | Reads the requirements workbook into `output/<run-id>/baseline/`, with a branch-vs-main report |
+| `tools/build_test_plan.py` | `--migrate`: converts the Test Plan to the master layout (All Tests + Setup tabs). `--apply`: applies an approved change set |
+| `tools/test_ids.py` | `assign`: issues GLS- IDs. `mapping`: old-to-new mapping and the Zephyr archive list |
+| `tools/check_tests.py` | Checks a change set against `templates/test-writing-standard.md` |
+| `tools/export_zephyr_csv.py` | Section CSVs, import CSV and archive list from the master, compared with the current CSVs |
+| `tools/selftest_testplan.py` | End-to-end self-test of the four tools above |
+| `tools/CHANGESET.md` | Format of the `changes.json` the agent writes |
 | `templates/` | Zephyr CSV header and the conventions seen in existing test suites |
 | `output/` | All drafts. Nothing reaches `glass/docs` without approval |
 

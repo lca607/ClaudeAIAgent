@@ -1,6 +1,6 @@
 # Glass test-writing standard
 
-**Status:** APPROVED v1.0 by the user on 2026-11-04 (approved wording = draft v0.1, unchanged).
+**Status:** APPROVED v1.1 by the user on 2026-11-05 (v1.0 approved 2026-11-04).
 Any change to this file needs the user's approval again.
 
 Key decisions (user, 2026-11-04):
@@ -10,6 +10,14 @@ Key decisions (user, 2026-11-04):
 - A test may check several things if they exercise the same function.
 - Tests are written in plain language.
 - Steps give detailed instructions for how to exercise the code under test.
+
+Key decisions (user, 2026-11-05, v1.1):
+- Each suite has a one-time setup test, labelled `Setup`; preconditions stay short.
+- Steps are short commands; explanations go in Notes.
+- Expected results are declarative statements that prove the objectives and reveal defects.
+- No internal references (discrepancy, candidate or risk IDs, branch names) in tester text.
+- The tester exercises Glass as an end user. Developer tools may verify, validate or simulate
+  data, and may perform the action under test, but a manual user action is preferred.
 
 ---
 
@@ -36,12 +44,35 @@ Key decisions (user, 2026-11-04):
 Write for a tester who knows how to use Glass but has never seen its code.
 
 - Use short sentences, active voice, present tense: "Click 'Map View'." not "The Map View button should be clicked."
+- **Short over explanatory.** Steps are short commands: "Click 'Door'." No reasons, background
+  or "because" clauses in steps or results. Explanations, code references and caveats go in
+  **Notes**, not in what the tester reads.
+- One control per sentence. Name the control, not where to look for it, unless it is hard to find.
+  Common units are fine: "Wait 10 s."
 - Use the exact on-screen labels, in quotes, taken from the code: `'Toggle Split Map'`.
 - No code words in steps or expected results: no component names, no "SignalR", "state", "prop",
   "render", "API" or "backend". Describe what the user does and sees.
   Code references go only in the master workbook's *Code exercised* column.
+- **No internal references in tester text.** Titles, objectives, steps and results contain no
+  discrepancy, candidate, risk or open-item IDs (D-n, CR-n, RS-n, O-n), no branch names, and no
+  web addresses or technical names. Put them in Notes. Write a known failure as an instruction:
+  "If the button is not shown, record a defect and go to step 5."
 - One idea per sentence. Avoid "verify that it works", "as expected", "correctly", "properly".
 - If a technical term cannot be avoided (for example a sub-system type), use the name shown on screen.
+
+### End user first; developer tools
+
+- **The tester exercises Glass as an end user, not a developer.** Manual user actions in the
+  Glass UI (clicks, typing, navigation) are preferred for every action under test.
+- **Developer tools may be used to verify, validate or simulate data**: for example, to confirm
+  that a connection closed, to read a value the UI does not show, or to create a condition
+  (offline, slow network, a specific response) that cannot be produced through the UI.
+- **Developer tools may also perform the action under test**, but only when a manual user
+  action cannot do it, or cannot do it reliably. Say why in Notes.
+- A test that uses developer tools says so in Notes: "Developer tools: verify / validate /
+  simulate data / perform <action> - <what for, and why no manual action>". Steps name the
+  panel in plain words; identifying details (for example the name a connection starts with)
+  go in Test Data.
 
 ## 3. What one test covers
 
@@ -77,7 +108,7 @@ Each step states:
    - which role or permission to sign in with
 
    If the condition cannot be produced through the UI, give the exact setup method (command,
-   simulator setting, configuration change). If no method is known, write
+   simulator setting, configuration change, developer tools). If no method is known, write
    **"Setup method needed: <what is missing>"**. Never guess.
 
 Every branch the code has for the function (each state, each validation rule, each error
@@ -88,8 +119,17 @@ listed as *not covered*, with the reason.
 
 - Every step that checks something has an expected result. Steps that only set something up
   may say "(setup step)".
+- **Results are declarative statements**: full sentences that state an observable fact, wherever
+  possible. "'Door' is highlighted. No camera tiles are shown." Not fragments ("Only doors."),
+  not instructions, not "should".
 - Expected results are observable and exact: the text shown, which element, what changes, and
   what must not change.
+- **The results prove the objective.** Together, the results for Check n prove every part of
+  objective n. If the objective says "only", the results name what must not appear.
+- **Write results to reveal defects.** Assert what must not happen as well as what must: other
+  types are absent, the old state is gone, no spinner or error message is shown, exactly N
+  items are present. Include the counts, labels and states that a defect would change.
+- Shortening never removes an assertion; it removes explanation only.
 - Number the expected results to match the checks in the Objective: "Check 2: …".
 - Not allowed: "works", "completes without error", "is displayed and available", "as expected",
   unless that exact thing is the check, stated precisely.
@@ -97,25 +137,32 @@ listed as *not covered*, with the reason.
 ## 6. Preconditions and setup
 
 - Preconditions go in the **Precondition** field, never as a step.
-- Common setups are defined once as **setup profiles** on the master workbook's *Setup* tab
-  and referenced by name, for example:
-  - `SP-01`: signed in as the administrator test account; one System Simulator sub-system connected.
-- A setup profile lists the sign-in account (user name and password), the sub-systems, and the
-  data that must exist.
+- Each suite has a **one-time setup test**, labelled `Setup`, titled
+  `<Suite> setup: <what it creates> (run once)`. It holds the step-by-step instructions that
+  create the shared data: sub-systems, contexts, activities, objects. Its own precondition is
+  sign-in only. Run it once per environment, before the suite's other tests.
+- Common preconditions are defined once as **setup profiles** on the master workbook's *Setup*
+  tab and referenced by name. A setup profile is short: the sign-in account (user name and
+  password), the browser, and which setup test has been run. It holds no how-to. For example:
+  - `SP-01`: Sign in as the administrator test account. Chrome or Edge. The setup test
+    [GLS-CV-006] 'Context Viewer setup' has been run once: 'Context A' (7 objects), 'Context B' (empty).
+- The Precondition field in Zephyr carries the setup profile text in full (the exporter writes it out).
 - A test that changes data ends with **Cleanup** steps that restore the starting state.
 
 ## 7. Test data and credentials
 
 - Use concrete values. If a value is not known, write **"Data needed: <what>"**. Never invent data.
 - Test-account credentials for the local test environment are included where a test needs
-  them: in the setup profile, or in the test's Test Data for a role-specific test.
+  them: in the setup profile, in the setup test's Test Data, or in the test's Test Data for a
+  role-specific test.
 - System secrets are never included: environment files, secret-vault values, keys, tokens,
   certificates, connection strings.
 
 ## 8. Test types (Labels)
 
 Use the existing values: `Positive`, `Negative`, `Edge_Case`, `Error_Handling`,
-`Risk-Based`, `Regression`. A test that checks several things gets the label of its main check.
+`Risk-Based`, `Regression`, `Setup`. A test that checks several things gets the label of its
+main check. One-time setup tests are labelled `Setup`.
 
 ## 9. Additional tests
 
@@ -128,7 +175,7 @@ approval like any other change.
 | Column | In Zephyr CSV |
 |---|---|
 | Test ID, Name, Objective (checks), Precondition, Steps, Test Data, Expected Results, Priority, Test Type | Yes |
-| Suite, Export Status, Requirement IDs, Code exercised (`file:function`), Risk IDs, Replaces (old Zephyr keys), Branch basis | No (master only) |
+| Suite, Export Status, Requirement IDs, Code exercised (`file:function`), Risk IDs, Replaces (old Zephyr keys), Branch basis, Notes | No (master only) |
 
 ## 11. Archiving old tests
 
@@ -138,19 +185,21 @@ approval like any other change.
 
 ---
 
-## Example (format only, not yet checked against the code or the app)
+## Example (approved style: Context Viewer sample, 2026-11-05)
 
-**Name:** `[GLS-ON-014] Object details: layout and copying property values`
-**Objective:** Checks: 1. Every object type opens in the same details layout. 2. A type with no
-special view uses the standard layout. 3. A property value can be copied.
-**Precondition:** SP-02 (signed in as the administrator test account; a sub-system with objects of
-at least two types).
-**Test data:** Object types: *Data needed: the current test does not name them; take them from the code.*
+Full sample: `output/2026-11-04_6f47ba2d/sample-context-viewer/changes.json`.
+
+**Name:** `[GLS-CV-002] Any Context: filter the view by object type and return to All`
+**Label:** Positive. **Precondition:** SP-01.
+**Objective:** Checks: 1. The filter starts on 'All'. 2. A type without video shows only that
+type, with commands and properties; no camera tiles. 3. 'Camera' or another single type shows
+only that type. 4. 'All' shows every object again, with the cameras first.
 
 | # | Step | Expected result |
 |---|---|---|
-| 1 | In Object Navigator › Sub-Systems, click an object of the first type. | Check 1: the right side shows a commands tab and a properties tab. |
-| 2 | Click an object of the second type. | Check 1: the same two tabs, in the same layout. |
-| 3 | Click an object of a type that has no special view. | Check 2: the same standard layout; the pane is not blank and no "unsupported view" message appears. |
-| 4 | On the properties tab, point at any property row. | Check 3: a "Copy" tooltip appears. |
-| 5 | Click the copy button on that row, then paste into any text box. | Check 3: the tooltip changes to "Copied!" and the pasted text is the property's value. |
+| 1 | In Context Viewer, click 'Context A'. | Check 1: 'All' is highlighted. No other filter button is highlighted. The camera tiles and the right pane are shown. |
+| 2 | Click 'Door'. | Check 2: 'Door' is highlighted; 'All' is not. No camera tiles are shown. Only the 'Door' group is shown, with the 2 doors. Each door row is open and shows 'Unlock' and 'Lock'. No 'Alarm', 'Camera' or 'Credential Holder' group is shown. |
+| 3 | On the first door, click 'Properties'. | Check 2: The first door shows its properties. The second door still shows 'Unlock' and 'Lock'. |
+| 4 | Click 'Camera'. | Check 3: 'Camera' is highlighted. The 2 XProtect A tiles are shown. The right pane shows only the 'Camera' group, with the Simulator A camera. No door, alarm or credential holder is shown. |
+| 5 | Click 'Credential Holder'. | Check 3: 'Credential Holder' is highlighted. Only the 'Credential Holder' group is shown, with 1 credential holder. No camera tiles, doors or alarm are shown. |
+| 6 | Click 'All'. | Check 4: 'All' is highlighted. The 2 camera tiles are back in the main area. The right pane lists the 'Alarm', 'Camera', 'Credential Holder' and 'Door' groups, with all 5 objects that have no video. |
