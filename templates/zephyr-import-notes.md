@@ -9,9 +9,11 @@ approved standard. Raise any change to them with the user.
 - Header: exactly the 18 columns in `zephyr-import.csv`, in that order.
 - Encoding: UTF-8 **with BOM** (the existing files start with a BOM).
 - One file per Test Suite: `TestSuite_<Suite>.csv`, one tab only.
-- New tests for export go in a dated delta folder (`csv_updates_<yyyyMMdd-HHmmss>/`)
-  that contains **only** tests not already in `TestPlan/csv/`.
-  Per CLAUDE.md, draft it under `output/<run-id>/` first.
+- The master is the Test Plan workbook's All Tests tab. The CSVs are generated from it by
+  `tools/export_zephyr_csv.py`: `sections/` (full list per suite) and `import/` (only the
+  tests to import next). Never edit a CSV by hand. Drafts go under `output/<run-id>/` first.
+- The older practice was a dated delta folder (`csv_updates_<yyyyMMdd-HHmmss>/`) holding
+  only tests not yet in `TestPlan/csv/`; the `import/` CSV replaces it.
 
 ## One test = several rows
 | Row | Filled columns |
@@ -26,7 +28,9 @@ by `Navigate to:` and `Focus on:` steps. 47% of all steps were these filler rows
 **New style (rewritten tests).** Follow `templates/test-writing-standard.md`:
 - `Name`: `[GLS-<area>-<nnn>] <Item>: <what the test checks>`. The ID always comes first.
 - `Objective`: the numbered list of checks (previously always blank).
-- `Precondition`: the setup profile, including the test-account sign-in. Not repeated as a step.
+- `Precondition`: the setup profile, written out in full by the exporter (sign-in, browser, and
+  which one-time setup test has been run). Not repeated as a step.
+- Each suite has a one-time setup test, Label `Setup`.
 - Steps start at the first real action. No `Navigate to:` / `Focus on:` / `Precondition:` steps.
 - `Key`: blank for rewritten tests. The old tests' keys are listed for archiving after import.
 
@@ -39,19 +43,21 @@ by `Navigate to:` and `Focus on:` steps. 47% of all steps were these filler rows
 | Component, Owner, Estimated Time, Coverage (Issues), Coverage (Pages), Plain Text, BDD | Always blank |
 | Objective | Blank in all old tests. Rewritten tests list their numbered checks here |
 
-## Folder vs workbook tab names (they differ)
-| Workbook tab | CSV file | Zephyr Folder |
+## Suite, CSV file and Zephyr folder (they differ)
+| Suite (All Tests tab) | CSV file | Zephyr Folder |
 |---|---|---|
 | Home page | TestSuite_Home_page.csv | `/Glass/Home Page` |
 | Alarm Manager | TestSuite_Alarm_Manager.csv | `/Glass/Alarm Manager` |
 | Context Viewer | TestSuite_Context_Viewer.csv | `/Glass/Context Viewer` |
 | Object Navigator | TestSuite_Object_Navigator.csv | `/Glass/Object Navigator` |
 | Settings | TestSuite_Settings.csv | `/Glass/Settings Page` |
-| Glass Chat (Deferred) | TestSuite_Glass_Chat.csv: **deleted in the Glass working tree** | Open question, see below |
+| Glass Chat | none: deferred, never exported | none |
 
 ## Open questions (do not resolve without the user)
-- `_excluded_test_cases.json` says `TestSuite_Glass_Chat.csv` is RETAINED so the Zephyr
-  record survives, but the file shows as deleted (uncommitted) in the Glass working tree.
+- (Resolved) `TestSuite_Glass_Chat.csv`: `_excluded_test_cases.json` was updated on 2026-10-12
+  (Rev 38): the file was removed from `TestPlan/csv/` at the reviewer's direction. The deletion
+  is still uncommitted in the Glass working tree. Deferred tests (Glass Chat, accessibility,
+  API) are never exported.
 - 152 of the 342 tests have no `Key`. It is unknown whether they were never imported or
   were imported and the keys were not copied back.
 - Requirement IDs are not stored in the CSVs. Traceability to `<Tab>|<n>` ids must be

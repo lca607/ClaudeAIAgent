@@ -58,8 +58,18 @@ them. Edit them yourself in VS Code.
    Use the senior-qa-analyst agent to run /qa-run Alarm Manager
    ```
 
+   To rewrite one suite's existing tests in the new style (one suite at a time: Home page,
+   Alarm Manager, Context Viewer, Object Navigator, Settings, Glass Chat):
+
+   ```
+   Use the senior-qa-analyst agent to run /qa-rewrite Context Viewer
+   ```
+
 4. Answer each approval request (APPROVE / REJECT / REVISE / DEFER), and approve or
    deny each permission prompt for copies into `glass/docs`.
+
+Progress of the rewrite (old-style tests left per suite) is at the end of every
+`zephyr/export-report.md`.
 
 Only the baseline extraction, on its own:
 
