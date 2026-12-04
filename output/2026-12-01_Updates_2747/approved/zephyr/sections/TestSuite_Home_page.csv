@@ -1,0 +1,635 @@
+﻿Key,Name,Status,Precondition,Objective,Folder,Priority,Component,Labels,Owner,Estimated Time,Coverage (Issues),Coverage (Pages),Test Script (Step-by-Step) - Step,Test Script (Step-by-Step) - Test Data,Test Script (Step-by-Step) - Expected Result,Test Script (Plain Text),Test Script (BDD)
+,"[GLASS-HP-001] Home page setup: sub-systems, context, rule and open Activities (run once)",Draft,"Glass running at https://app.localhost/ui. Sign in as glass / Firewall1 (administrator). Chrome or Edge, maximized window.","Objectives:
+1. 'Alarm', 'Context Viewer' and 'Object Navigator' are in the left navigation bar, in that order.
+2. Sub-systems 'Simulator A', 'XProtect A' and 'OnGuard A' are added and connected.
+3. 'HP Context' is added with one Simulator A door.
+4. 'HP Rule' creates the alarm 'HP Alarm' when that door is forced open.",/Glass/Home Page,High,,Setup,,,,,Check the left navigation bar. Add any missing Activity with 'Add Activities'. Drag the icons into the order of the data.,"Alarm
+Context Viewer
+Object Navigator","Objective 1: The left navigation bar shows 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.",,
+,,,,,,,,,,,,,"Go to Settings > Sub-Systems. If 'Simulator A' is already in the sub-system list, keep it. Otherwise click 'Add Sub-System', enter the data and save.","Name: Simulator A
+Gateway: System Simulator
+Hostname: systemsimulator (default)
+Port: 10443 (default)
+Username: admin (default)
+Password: admin","Objective 2: 'Simulator A' is in the sub-system list and its status shows it is connected.
+If it does not connect, record an environment defect; the Home page tests cannot run until it does.",,
+,,,,,,,,,,,,,"If 'XProtect A' is already in the sub-system list, keep it. Otherwise click 'Add Sub-System', enter the data and save.","Name: XProtect A
+Gateway: Milestone XProtect
+Hostname: 192.168.111.53
+Port: 443
+Use HTTPS (recommended): checked
+Username: TEST
+Password: Firewall1@","Objective 2: 'XProtect A' is in the sub-system list and its status shows it is connected.
+If 'SSL Error' is shown or it does not connect, record an environment defect; for 'SSL Error', uncheck 'Validate SSL certificates (recommended)', save again and record that the server's certificate is not trusted.",,
+,,,,,,,,,,,,,"If 'OnGuard A' is already in the sub-system list, keep it. Otherwise click 'Add Sub-System', enter the data and save.","Name: OnGuard A
+Gateway: LenelS2 OnGuard
+Hostname: 192.168.111.54
+Port: 8080
+Username: SA
+Password: Firewall1@","Objective 2: 'OnGuard A' is in the sub-system list and its status shows it is connected.
+If 'SSL Error' is shown or it does not connect, record an environment defect; for 'SSL Error', uncheck 'Validate SSL certificates (recommended)', save again and record that the server's certificate is not trusted.",,
+,,,,,,,,,,,,,"Go to Settings > Contexts. Click 'Add Context'. Enter the Name. Under 'Entities', pick 'Simulator A' and 'Door', then click the first door in 'Available Objects'. Click 'Add Context'.","Name: HP Context
+Simulator A: the first Door listed in 'Available Objects' (record its name)","Objective 3: 'HP Context' is in the context list and its entry shows 1 object, the door in the data.",,
+,,,,,,,,,,,,,Go to Settings > Rules. Click 'Add Rule'. Enter the data. Click 'Save'.,"Name: HP Rule
+Event type: click 'Select…', pick Simulator A and 'Door Forced', click OK
+Context: click 'Select…', pick 'HP Context', click OK
+Action Create Alarm: Name HP Alarm, Severity High",Objective 4: 'HP Rule' is in the rule list.,,
+,,,,,,,,,,,,,"Open the System Simulator web page. On the 'Live' tab, simulate the door of 'HP Context' forced open. Click 'Alarm' in the left bar.","System Simulator: https://app.localhost/systemsimulator/
+Door: the door recorded in step 5
+Data needed: whether the door must be closed between two forced-open events for each to raise an alarm",Objective 4: The 'Alarm' activity lists 'HP Alarm'. Record how many alarms are listed and how many show 'Active'.,,
+,"[GLASS-HP-002] Sub-System Status icon: no sub-systems, gray icon and empty drop-down",Draft,"Sign in at https://app.localhost/ui as glass / Firewall1 (administrator). Chrome or Edge, maximized window. No sub-system has been added in this environment: run this test before the setup test [GLASS-HP-001] 'Home page setup: sub-systems, context, rule and open Activities (run once)'.","Objectives:
+1. With no sub-systems added, the Sub-System Status icon is gray, has no count and its tooltip reads 'Sub-System Status'.
+2. The drop-down reads 'No Sub-Systems configured' and ends with 'Manage Sub-Systems →'.",/Glass/Home Page,High,,Positive,,,,,Go to Settings > Sub-Systems. Look at the list.,"This test needs an environment with no sub-systems. If any is listed, stop and record it.",Setup step: Settings > Sub-Systems lists no sub-system.,,
+,,,,,,,,,,,,,"In the top bar, look at the Sub-System Status icon, then hover it.",,Objective 1: The icon is gray and shows no count. The tooltip reads 'Sub-System Status' with no count after it.,,
+,,,,,,,,,,,,,Click the Sub-System Status icon.,,"Objective 2: The drop-down is titled 'Sub-System Status', reads 'No Sub-Systems configured' and ends with 'Manage Sub-Systems →'.",,
+,"[GLASS-HP-003] Sub-System Status icon: all connected, neutral color, 3/3 and one row each",Draft,"The setup test [GLASS-HP-001] 'Home page setup: sub-systems, context, rule and open Activities (run once)' has been run once. The left bar holds 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.
+
+From the setup test: 'Simulator A', 'XProtect A' and 'OnGuard A'.","Objectives:
+1. With every sub-system connected, the icon and its count use the neutral text color, not green, and the count next to the icon reads 3/3.
+2. The tooltip reads 'Sub-System Status: 3/3 connected'.
+3. The drop-down lists 'Simulator A', 'XProtect A' and 'OnGuard A', each with its gateway name and 'Connected' in the neutral color.
+4. The drop-down ends with 'Manage Sub-Systems →'.",/Glass/Home Page,High,,Positive,,,,,Go to Settings > Sub-Systems. Look at the status label on each entry. Click 'Alarm' in the left bar.,,Setup step: the three status labels read 'Connected'.,,
+,,,,,,,,,,,,,"In the top bar, look at the Sub-System Status icon and its count.",,"Objective 1: The icon and the count '3/3' are drawn in the same neutral color as the other top bar text, not in green.",,
+,,,,,,,,,,,,,Hover the Sub-System Status icon.,,Objective 2: The tooltip reads 'Sub-System Status: 3/3 connected'.,,
+,,,,,,,,,,,,,Click the Sub-System Status icon. Read each row.,,"Objective 3: There are 3 rows. 'Simulator A' shows the gateway 'System Simulator', 'XProtect A' shows 'Milestone XProtect' and 'OnGuard A' shows 'LenelS2 OnGuard'. Each row reads 'Connected' with a dot in the neutral color.
+Objective 4: The last line of the drop-down reads 'Manage Sub-Systems →'.",,
+,"[GLASS-HP-004] Sub-System Status icon: amber with some connected, red with none connected",Draft,"The setup test [GLASS-HP-001] 'Home page setup: sub-systems, context, rule and open Activities (run once)' has been run once. The left bar holds 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.
+
+From the setup test: 'Simulator A', 'XProtect A' and 'OnGuard A'.
+
+Also needed:
+- A PowerShell window is open on the Glass host, in the Glass folder that holds docker-compose.yml and devcompose.ps1. If Glass was started with devcompose.ps1, use '.\devcompose.ps1 stop <service>' and '.\devcompose.ps1 start <service>' in place of 'docker compose stop <service>' and 'docker compose start <service>'.","Objectives:
+1. With 2 of 3 sub-systems connected, the icon and count are amber, the count next to the icon reads 2/3, the tooltip reads 'Sub-System Status: 2/3 connected' and the failed row reads 'Connection Failed' in amber.
+2. With none connected, the icon and count are red, the count next to the icon reads 0/3 and the tooltip reads 'Sub-System Status: 0/3 connected'.
+3. With none connected, every row reads 'Connection Failed' in amber, so the row color and the count color differ.",/Glass/Home Page,High,,Positive,,,,,"At the command prompt, stop the System Simulator. Click 'Alarm' in the left bar.",docker compose stop systemsimulator,Setup step: the System Simulator is stopped.,,
+,,,,,,,,,,,,,Do not refresh the page. Watch the Sub-System Status icon until the count changes. Click the icon.,,"Objective 1: The count next to the icon reads 2/3 and the icon and count are amber. The tooltip reads 'Sub-System Status: 2/3 connected'. The 'Simulator A' row reads 'Connection Failed' in amber; 'XProtect A' and 'OnGuard A' read 'Connected'. Record how long the count took to change.
+If nothing changes until the page is refreshed, record a defect (silent failure).",,
+,,,,,,,,,,,,,"At the command prompt, stop the XProtect and OnGuard translators. Keep the System Simulator stopped. Do not refresh the page. Watch the Sub-System Status icon until the count changes. Hover the icon.","docker compose stop translator-xprotect translator-onguard
+No access to the XProtect and OnGuard servers is recorded for the test environment, so their translators are stopped instead. Record that the translators, not the servers, were stopped.","Objective 2: The count next to the icon reads 0/3 and the icon and count are red. The tooltip reads 'Sub-System Status: 0/3 connected'. Record how long the count took to change.
+If it still reads 2/3 after 10 minutes, record a defect (silent failure).",,
+,,,,,,,,,,,,,Click the Sub-System Status icon.,,"Objective 3: 'Simulator A', 'XProtect A' and 'OnGuard A' each read 'Connection Failed' in amber, while the icon and count are red.",,
+,,,,,,,,,,,,,"At the command prompt, start the System Simulator and both translators. Watch the count.",docker compose start systemsimulator translator-xprotect translator-onguard,The count next to the icon reads 3/3 again and the three rows read 'Connected'. Record how long it took.,,
+,[GLASS-HP-005] Sub-System Status icon: a sub-system that never connects shows as failed,Draft,"The setup test [GLASS-HP-001] 'Home page setup: sub-systems, context, rule and open Activities (run once)' has been run once. The left bar holds 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.
+
+From the setup test: 'Simulator A', 'XProtect A' and 'OnGuard A'.","Objectives:
+1. A sub-system that never connects reads a failure label in amber in the drop-down, and the count treats it as not connected: 3/4 in amber.
+2. The same failure label shows on the sub-system's status label in Settings > Sub-Systems.",/Glass/Home Page,Normal,,Edge_Case,,,,,"Go to Settings > Sub-Systems. Click 'Add Sub-System'. Enter the data. Click 'Add Sub-System'. When the connection test fails, click 'Save Anyway'.","Name: OnGuard Unreachable
+Gateway: LenelS2 OnGuard
+Hostname: no-such-host.qa.invalid
+Port: 8080
+Username: SA
+Password: Firewall1@",Setup step: 'OnGuard Unreachable' is in the sub-system list.,,
+,,,,,,,,,,,,,Click 'Alarm' in the left bar. Click the Sub-System Status icon. Watch the 'OnGuard Unreachable' row until it no longer reads 'Unknown'.,,"Objective 1: The count next to the icon reads 3/4 in amber. The 'OnGuard Unreachable' row reads a failure label in amber: 'Connection Failed', 'SSL Error' or 'Connection Error'. Record the label and how long the row read 'Unknown'. The other 3 rows read 'Connected'.",,
+,,,,,,,,,,,,,"Go to Settings > Sub-Systems. Look at the status label on the 'OnGuard Unreachable' entry, then hover it.",,Objective 2: The status label reads the label recorded in step 2 and its tooltip starts with that label and 'OnGuard Unreachable'.,,
+,,,,,,,,,,,,,Go to Settings > Sub-Systems. Delete 'OnGuard Unreachable' and confirm.,,'OnGuard Unreachable' is no longer listed and the count next to the icon reads 3/3.,,
+,[GLASS-HP-006] Sub-System Status icon: Invalid Credentials in red with the suspension text,Draft,"The setup test [GLASS-HP-001] 'Home page setup: sub-systems, context, rule and open Activities (run once)' has been run once. The left bar holds 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.
+
+From the setup test: 'XProtect A'.
+
+Also needed:
+- A PowerShell window is open on the Glass host, in the Glass folder that holds docker-compose.yml and devcompose.ps1. If Glass was started with devcompose.ps1, use '.\devcompose.ps1 stop <service>' and '.\devcompose.ps1 start <service>' in place of 'docker compose stop <service>' and 'docker compose start <service>'.","Objectives:
+1. After a sub-system is saved with a wrong password and its translator restarts, its row reads 'Invalid Credentials' in red and the count treats it as not connected.
+2. Its status label in Settings > Sub-Systems reads 'Invalid Credentials' and its tooltip explains that the connection is suspended.
+3. After the correct password is saved, the row reads 'Connected' again.",/Glass/Home Page,High,,Negative,,,,,"Go to Settings > Sub-Systems. Click the edit button on the 'XProtect A' entry. Enter the data and click 'Save'. When the connection test fails, click 'Save Anyway'.",Password: deliberately-wrong,Setup step: 'XProtect A' is saved with the wrong password.,,
+,,,,,,,,,,,,,"At the command prompt, restart the XProtect translator.",docker compose restart translator-xprotect,Setup step: the XProtect translator is restarted.,,
+,,,,,,,,,,,,,Click 'Alarm' in the left bar. Click the Sub-System Status icon. Watch the 'XProtect A' row until it no longer reads 'Unknown'.,,Objective 1: The 'XProtect A' row reads 'Invalid Credentials' in red. The count next to the icon reads 2/3 and is amber. Record how long the row took to leave 'Unknown'.,,
+,,,,,,,,,,,,,Go to Settings > Sub-Systems. Hover the status label on the 'XProtect A' entry.,,"Objective 2: The status label reads 'Invalid Credentials'. The tooltip starts 'Invalid Credentials — XProtect A' and continues 'Connection is suspended. Glass has stopped reconnecting because the credentials were rejected.' followed by what lifts the suspension.
+If the status label gives no reason for the red state, record a user-confusion issue.",,
+,,,,,,,,,,,,,"Edit 'XProtect A', enter the correct password and save. Click the Sub-System Status icon.",Password: Firewall1@,Objective 3: The 'XProtect A' row reads 'Connected' and the count next to the icon reads 3/3. Record how long the row took to read 'Connected'.,,
+,[GLASS-HP-007] Sub-System Status icon: Account Locked in red and SSL Error in amber,Draft,"The setup test [GLASS-HP-001] 'Home page setup: sub-systems, context, rule and open Activities (run once)' has been run once. The left bar holds 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.
+
+From the setup test: 'OnGuard A'.","Objectives:
+1. A sub-system whose account is locked reads 'Account Locked' in red in the drop-down and on its status label.
+2. A sub-system whose server certificate is not trusted reads 'SSL Error' in amber in the drop-down and on its status label.",/Glass/Home Page,Normal,,Negative,,,,,"Lock the account that 'OnGuard A' signs in with: edit 'OnGuard A', enter the account and a wrong password, and save with 'Save Anyway' until the OnGuard server locks the account.","Setup method needed: an OnGuard account that can be locked, and the number of wrong passwords that locks it
+Data needed: the account name and its correct password",Setup step: the OnGuard account is locked.,,
+,,,,,,,,,,,,,Click the Sub-System Status icon. Go to Settings > Sub-Systems and hover the 'OnGuard A' status label.,,Objective 1: The 'OnGuard A' row reads 'Account Locked' in red. The status label reads 'Account Locked' and its tooltip explains that the connection is suspended.,,
+,,,,,,,,,,,,,"Edit 'XProtect A', check 'Validate SSL certificates (recommended)' and save. Click the Sub-System Status icon. Go to Settings > Sub-Systems and hover the 'XProtect A' status label.","XProtect A: Validate SSL certificates (recommended) checked
+Data needed: whether the certificate of 192.168.111.53 is untrusted (the setup test records whether 'SSL Error' was shown)",Objective 2: The 'XProtect A' row reads 'SSL Error' in amber. The status label reads 'SSL Error'.,,
+,,,,,,,,,,,,,"Edit 'OnGuard A', enter the account and password of the setup test and save. Edit 'XProtect A', set 'Validate SSL certificates (recommended)' back to the setting of the setup test and save.","OnGuard A: Username SA, Password Firewall1@",The 'OnGuard A' and 'XProtect A' rows read 'Connected' and the count next to the icon reads 3/3.,,
+,[GLASS-HP-008] Sub-System Status icon: updates by itself when a host drops and recovers,Draft,"The setup test [GLASS-HP-001] 'Home page setup: sub-systems, context, rule and open Activities (run once)' has been run once. The left bar holds 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.
+
+From the setup test: 'Simulator A'.
+
+Also needed:
+- A PowerShell window is open on the Glass host, in the Glass folder that holds docker-compose.yml and devcompose.ps1. If Glass was started with devcompose.ps1, use '.\devcompose.ps1 stop <service>' and '.\devcompose.ps1 start <service>' in place of 'docker compose stop <service>' and 'docker compose start <service>'.","Objectives:
+1. When a sub-system's host stops, the icon, count and row update by themselves, without a page refresh.
+2. While the host is down, Object Navigator, Context Viewer and Settings still open and respond for the other sub-systems.
+3. When the host starts again, the icon, count and row return to connected by themselves.
+4. While nothing changes, the count and rows stay steady for 3 minutes.",/Glass/Home Page,Normal,,Risk-Based,,,,,"Click 'Alarm' in the left bar. At the command prompt, stop the System Simulator. Do not refresh the page and do not click in the browser. Record how long until the count changes.","docker compose stop systemsimulator
+The translator checks its sub-systems every 15 seconds and allows each check 15 seconds; about 30 seconds is expected.","Objective 1: Within about 30 seconds, the count next to the icon reads 2/3 and turns amber without any click. Record how long it took.
+If it takes longer than about 30 seconds, or nothing changes until the page is refreshed, record a defect (silent failure).",,
+,,,,,,,,,,,,,Click the Sub-System Status icon.,,Objective 1: The 'Simulator A' row reads 'Connection Failed' in amber; 'XProtect A' and 'OnGuard A' read 'Connected'.,,
+,,,,,,,,,,,,,"Click 'Object Navigator', then 'Context Viewer', then go to Settings > Sub-Systems. Record how long each view took to show its content.",,"Objective 2: Each view opens and shows its content for the other sub-systems without waiting for 'Simulator A'.
+If a view stays on a loading indicator while 'Simulator A' is down, record a defect (silent failure).",,
+,,,,,,,,,,,,,"At the command prompt, start the System Simulator. Do not refresh the page. Click the Sub-System Status icon. Record how long until the count next to the icon reads 3/3.",docker compose start systemsimulator,"Objective 3: The count next to the icon reads 3/3 in the neutral color and the 'Simulator A' row reads 'Connected', without refreshing the page. Record how long it took.",,
+,,,,,,,,,,,,,Leave the page as it is for 3 minutes. Watch the icon and the open drop-down.,,"Objective 4: The count keeps reading 3/3 and the three rows keep reading 'Connected' for 3 minutes.
+If the count or rows flicker, change color or change order with nothing changing in the system, record a user-confusion issue.",,
+,"[GLASS-HP-009] Sub-System Status icon: stopped translator, refresh and restart",Draft,"The setup test [GLASS-HP-001] 'Home page setup: sub-systems, context, rule and open Activities (run once)' has been run once. The left bar holds 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.
+
+From the setup test: 'XProtect A'.
+
+Also needed:
+- A PowerShell window is open on the Glass host, in the Glass folder that holds docker-compose.yml and devcompose.ps1. If Glass was started with devcompose.ps1, use '.\devcompose.ps1 stop <service>' and '.\devcompose.ps1 start <service>' in place of 'docker compose stop <service>' and 'docker compose start <service>'.","Objectives:
+1. When the XProtect translator stops, the 'XProtect A' row changes to 'Connection Failed' in amber and the count next to the icon reads 2/3, without a page refresh.
+2. After refreshing the page while it is stopped, the row still reads 'Connection Failed' and the status label in Settings > Sub-Systems reads 'Connection Failed'.
+3. After the translator starts, the 'XProtect A' row reads 'Unknown' in gray until the translator reports, then 'Connected', and its status label in Settings reads 'Testing…' meanwhile.",/Glass/Home Page,High,,Risk-Based,,,,,"Click 'Alarm' in the left bar. At the command prompt, stop the XProtect translator. Click the Sub-System Status icon and watch the 'XProtect A' row for 5 minutes. Do not refresh the page.",docker compose stop translator-xprotect,"Objective 1: The row changes from 'Connected' to 'Connection Failed' in amber and the count next to the icon reads 2/3, without refreshing the page. Record how long it took.
+If the row still reads 'Connected' after 5 minutes, record a defect (silent failure).",,
+,,,,,,,,,,,,,Press F5. Click the Sub-System Status icon.,,"Objective 2: The 'XProtect A' row reads 'Connection Failed' in amber and the count next to the icon reads 2/3.
+If the row's second line is empty and its icon is a generic server icon, record a user-confusion issue: the row cannot name its gateway.",,
+,,,,,,,,,,,,,Go to Settings > Sub-Systems. Look at the 'XProtect A' status label.,,Objective 2: The status label reads 'Connection Failed'.,,
+,,,,,,,,,,,,,"At the command prompt, start the XProtect translator. At once, go to Settings > Sub-Systems and hover the 'XProtect A' status label. Then click the Sub-System Status icon.","docker compose start translator-xprotect
+Record how long the status label and the row stay in these states.","Objective 3: While no result is reported, the status label reads 'Testing…' with a loading circle and its tooltip reads 'Testing connection to XProtect A…'. The row reads 'Unknown' in gray and the count next to the icon reads 2/3.
+If the row already reads 'Connected' at the first look, record the time between the start and the first look.",,
+,,,,,,,,,,,,,Keep the drop-down open. Do not refresh the page. Wait until the row changes.,,"Objective 3: The row reads 'Connected' in the neutral color and the count next to the icon reads 3/3, without refreshing the page. Record how long after the start.
+If it takes longer than about 1 minute, or stays 'Connection Failed' until the page is refreshed, record a defect (silent failure).",,
+,[GLASS-HP-011] Sub-System Status icon: dropped XProtect A connection and recovery,Draft,"The setup test [GLASS-HP-001] 'Home page setup: sub-systems, context, rule and open Activities (run once)' has been run once. The left bar holds 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.
+
+From the setup test: 'XProtect A'.","Objectives:
+1. When traffic from the Glass host to the XProtect server is blocked, the 'XProtect A' row and its status label read 'Connection Failed' in amber within about 30 seconds.
+2. When the block is removed, the row reads 'Connected' again within about 1 minute, without refreshing the page.
+3. An event raised on the XProtect server after recovery creates an alarm in the Alarm activity.",/Glass/Home Page,Normal,,Error_Handling,,,,,Go to Settings > Contexts. Click 'Add Context'. Enter the data. Click 'Add Context'.,"Name: HP XProtect Context
+XProtect A: Data needed: the XProtect A object that will be the source of the event",Setup step: 'HP XProtect Context' is in the context list.,,
+,,,,,,,,,,,,,Go to Settings > Rules. Click 'Add Rule'. Enter the data. Click 'Save'.,"Name: HP XProtect Rule
+Event type: click 'Select…', pick XProtect A and Data needed: the event type raised by that object, click OK
+Context: click 'Select…', pick 'HP XProtect Context', click OK
+Action Create Alarm: Name HP XProtect Alarm, Severity High",Setup step: 'HP XProtect Rule' is in the rule list.,,
+,,,,,,,,,,,,,Block all traffic from the Glass host on the XProtect server. Click the Sub-System Status icon and go to Settings > Sub-Systems. Do not refresh the page. Record how long until the row changes.,Setup method needed: firewall access on the XProtect server 192.168.111.53 to block and unblock the Glass host,"Objective 1: The 'XProtect A' row and its status label read 'Connection Failed' in amber within about 30 seconds. Record how long it took.
+If it takes longer than about 30 seconds, or nothing changes until the page is refreshed, record a defect (silent failure).",,
+,,,,,,,,,,,,,"While the block is on, raise the event on the XProtect server.",Setup method needed: a way to raise the XProtect event for the object chosen in step 1,Objective 3: Record whether 'HP XProtect Alarm' appears in the Alarm activity while the block is on and after recovery.,,
+,,,,,,,,,,,,,Remove the block. Do not refresh the page. Watch the 'XProtect A' row. Record how long until it changes.,,"Objective 2: The row reads 'Connected' within about 1 minute, without refreshing the page. Record how long it took.",,
+,,,,,,,,,,,,,Raise the event on the XProtect server again. Click 'Alarm' in the left bar.,Setup method needed: a way to raise the XProtect event for the object chosen in step 1,Objective 3: 'HP XProtect Alarm' is listed in the Alarm activity.,,
+,,,,,,,,,,,,,Go to Settings > Rules and delete 'HP XProtect Rule'. Go to Settings > Contexts and delete 'HP XProtect Context'.,,Neither is listed.,,
+,[GLASS-HP-012] Sub-System Status icon: dropped OnGuard A connection and recovery,Draft,"The setup test [GLASS-HP-001] 'Home page setup: sub-systems, context, rule and open Activities (run once)' has been run once. The left bar holds 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.
+
+From the setup test: 'OnGuard A'.","Objectives:
+1. When traffic from the Glass host to the OnGuard server is blocked, the 'OnGuard A' row and its status label read 'Connection Failed' in amber within about 30 seconds.
+2. When the block is removed, the row reads 'Connected' again within about 1 minute, without refreshing the page.
+3. An access event raised on the OnGuard server after recovery creates an alarm in the Alarm activity.",/Glass/Home Page,Normal,,Error_Handling,,,,,Go to Settings > Contexts. Click 'Add Context'. Enter the data. Click 'Add Context'.,"Name: HP OnGuard Context
+OnGuard A: Data needed: the OnGuard A object that will be the source of the access event",Setup step: 'HP OnGuard Context' is in the context list.,,
+,,,,,,,,,,,,,Go to Settings > Rules. Click 'Add Rule'. Enter the data. Click 'Save'.,"Name: HP OnGuard Rule
+Event type: click 'Select…', pick OnGuard A and Data needed: the event type of the access event, click OK
+Context: click 'Select…', pick 'HP OnGuard Context', click OK
+Action Create Alarm: Name HP OnGuard Alarm, Severity High",Setup step: 'HP OnGuard Rule' is in the rule list.,,
+,,,,,,,,,,,,,Block all traffic from the Glass host on the OnGuard server. Click the Sub-System Status icon and go to Settings > Sub-Systems. Do not refresh the page. Record how long until the row changes.,Setup method needed: firewall access on the OnGuard server 192.168.111.54 to block and unblock the Glass host,"Objective 1: The 'OnGuard A' row and its status label read 'Connection Failed' in amber within about 30 seconds. Record how long it took.
+If it takes longer than about 30 seconds, or nothing changes until the page is refreshed, record a defect (silent failure).",,
+,,,,,,,,,,,,,"While the block is on, raise the access event on the OnGuard server.",Setup method needed: a way to raise the OnGuard access event for the object chosen in step 1,Objective 3: Record whether 'HP OnGuard Alarm' appears in the Alarm activity while the block is on and after recovery.,,
+,,,,,,,,,,,,,Remove the block. Do not refresh the page. Watch the 'OnGuard A' row. Record how long until it changes.,,"Objective 2: The row reads 'Connected' within about 1 minute, without refreshing the page. Record how long it took.",,
+,,,,,,,,,,,,,Raise the access event on the OnGuard server again. Click 'Alarm' in the left bar.,Setup method needed: a way to raise the OnGuard access event for the object chosen in step 1,Objective 3: 'HP OnGuard Alarm' is listed in the Alarm activity.,,
+,,,,,,,,,,,,,Go to Settings > Rules and delete 'HP OnGuard Rule'. Go to Settings > Contexts and delete 'HP OnGuard Context'.,,Neither is listed.,,
+,[GLASS-HP-013] Sub-System Status icon: a hanging connection does not hide other failures,Draft,"The setup test [GLASS-HP-001] 'Home page setup: sub-systems, context, rule and open Activities (run once)' has been run once. The left bar holds 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.
+
+From the setup test: 'OnGuard A'.","Objectives:
+1. While the check of 'OnGuard A' hangs because its server silently drops traffic, the three sub-systems on a second OnGuard server read 'Connection Failed' in amber within about 1 minute of that server stopping.
+2. When the rule is removed and the second server starts, all four rows read 'Connected' again without refreshing the page.",/Glass/Home Page,Low,,Risk-Based,,,,,Go to Settings > Sub-Systems. Click 'Add Sub-System' for each of the three accounts of the data. Enter the data and save.,"Name: OnGuard B1
+Gateway: LenelS2 OnGuard
+Hostname: <server B hostname>
+Port: <server B port>
+Username: <B1 user name>
+Password: <B1 password>
+Name: OnGuard B2
+Gateway: LenelS2 OnGuard
+Hostname: <server B hostname>
+Port: <server B port>
+Username: <B2 user name>
+Password: <B2 password>
+Name: OnGuard B3
+Gateway: LenelS2 OnGuard
+Hostname: <server B hostname>
+Port: <server B port>
+Username: <B3 user name>
+Password: <B3 password>
+Data needed: a second OnGuard server B and three accounts on it, one per sub-system","Setup step: 'OnGuard B1', 'OnGuard B2' and 'OnGuard B3' are in the list and read 'Connected'.",,
+,,,,,,,,,,,,,"Make 'OnGuard A' stop answering and, at the same moment, stop server B. Click the Sub-System Status icon. Record how long until 'OnGuard B1' to 'OnGuard B3' change.","Server A: a firewall rule that silently drops traffic from the Glass host (not a reject rule)
+Server B: stop its OpenAccess service
+Setup method needed: firewall access on 192.168.111.54 and the right to stop the OpenAccess service on server B","Objective 1: 'OnGuard B1', 'OnGuard B2' and 'OnGuard B3' read 'Connection Failed' in amber within about 1 minute while the 'OnGuard A' check hangs. Record the time.",,
+,,,,,,,,,,,,,Remove the rule on server A and start server B again. Watch the four rows.,,Objective 2: All four rows read 'Connected' again without refreshing the page. Record how long it took.,,
+,,,,,,,,,,,,,Repeat with server B only: stop server B while server A answers. Record how long until 'OnGuard B1' to 'OnGuard B3' change. Start server B again.,,Objective 1: Record the time and compare it with step 2.,,
+,,,,,,,,,,,,,"Go to Settings > Sub-Systems. Delete 'OnGuard B1', 'OnGuard B2' and 'OnGuard B3' and confirm each.",,"Only 'Simulator A', 'XProtect A' and 'OnGuard A' are listed.",,
+,[GLASS-HP-014] 'Manage Sub-Systems' link: opens Settings on the Sub-Systems tab,Draft,"The setup test [GLASS-HP-001] 'Home page setup: sub-systems, context, rule and open Activities (run once)' has been run once. The left bar holds 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.
+
+From the setup test: 'Simulator A', 'XProtect A' and 'OnGuard A'.","Objectives:
+1. Clicking 'Manage Sub-Systems →' closes the drop-down and opens the full-page Settings view on the 'Sub-Systems' tab, even when Settings was last left on another tab.",/Glass/Home Page,High,,Positive,,,,,Click Settings in the left bar. Click the 'Contexts' tab. Click 'Alarm' in the left bar.,,Setup step: the 'Alarm' activity is shown and Settings was last left on the 'Contexts' tab.,,
+,,,,,,,,,,,,,Click the Sub-System Status icon. Click 'Manage Sub-Systems →'.,,"Objective 1: The drop-down closes. The full-page Settings view opens with the 'Sub-Systems' tab selected, listing 'Simulator A', 'XProtect A' and 'OnGuard A'.
+If another tab is selected, record a user-confusion issue.",,
+,[GLASS-HP-015] 'Manage Sub-Systems' link: disabled for a non-administrator,Draft,"Sign in at https://app.localhost/ui as operator / Firewall1 (not an administrator). The setup test [GLASS-HP-001] 'Home page setup: sub-systems, context, rule and open Activities (run once)' has been run once, as the administrator.
+
+From the setup test: 'Simulator A', 'XProtect A' and 'OnGuard A'.","Objectives:
+1. A non-administrator can open the Sub-System Status drop-down and read each sub-system with its status.
+2. 'Manage Sub-Systems →' is disabled and its tooltip reads 'Administrator access required.'.
+3. Clicking the disabled link does nothing: Settings does not open and the drop-down stays open.",/Glass/Home Page,High,,Negative,,,,,Click the Sub-System Status icon.,,"Objective 1: The drop-down lists 'Simulator A', 'XProtect A' and 'OnGuard A', each with its status.",,
+,,,,,,,,,,,,,Look at 'Manage Sub-Systems →' at the foot of the drop-down. Hover it.,,Objective 2: The link is grayed out and the tooltip reads 'Administrator access required.'.,,
+,,,,,,,,,,,,,Click 'Manage Sub-Systems →'.,,"Objective 3: The Settings view does not open, the current Activity stays on screen and the drop-down stays open.",,
+,[GLASS-HP-016] Active Alarms count: matches the Active alarms on every Activity,Draft,"The setup test [GLASS-HP-001] 'Home page setup: sub-systems, context, rule and open Activities (run once)' has been run once. The left bar holds 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.
+
+From the setup test: 'HP Context', 'HP Rule' and 'HP Alarm'.","Objectives:
+1. The top bar reads 'Active Alarms: n', where n is the number of alarms with the status 'Active' in the Alarm activity.
+2. The count stays visible and unchanged on every Activity.
+3. Resolving or dismissing an Active alarm lowers the count by one within a few seconds, without a page refresh; alarms that are not Active are not counted.
+4. With no Active alarm, the top bar reads 'Active Alarms: 0'.",/Glass/Home Page,High,,Positive,,,,,"Open the System Simulator web page. On the 'Live' tab, simulate the door of 'HP Context' forced open 3 times, closing it between each.","System Simulator: https://app.localhost/systemsimulator/
+Door: the door of 'HP Context'",Setup step: the 'Alarm' activity lists 3 more 'HP Alarm' alarms.,,
+,,,,,,,,,,,,,Click 'Alarm' in the left bar. Read the 'Active' status button and the top bar.,Record the number on the 'Active' button as n. Clear all filters first.,"Objective 1: The top bar reads 'Active Alarms: n', the same number as the 'Active' button.",,
+,,,,,,,,,,,,,"Click 'Object Navigator', then 'Context Viewer'. Read the top bar on each.",,Objective 2: The top bar reads 'Active Alarms: n' on both Activities.,,
+,,,,,,,,,,,,,Click 'Alarm'. Open an Active alarm. Click 'Resolve'. Do not refresh the page. Watch the top bar.,"If a confirmation or reason is asked, complete it and record what was asked.","Objective 3: The top bar reads 'Active Alarms: n-1' within a few seconds, without refreshing the page. The 'Active' button reads the same.
+If the top bar keeps reading n, record a defect (silent failure).",,
+,,,,,,,,,,,,,Open another Active alarm. Click 'Dismiss'. Do not refresh the page. Watch the top bar.,,Objective 3: The top bar reads 'Active Alarms: n-2'. The resolved and the dismissed alarm are not counted.,,
+,,,,,,,,,,,,,Resolve or dismiss every other Active alarm until the 'Active' button reads 0.,,Objective 4: The top bar reads 'Active Alarms: 0'.,,
+,[GLASS-HP-017] Active Alarms count: Alarm activity filters and search do not change it,Draft,"The setup test [GLASS-HP-001] 'Home page setup: sub-systems, context, rule and open Activities (run once)' has been run once. The left bar holds 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.
+
+From the setup test: 'HP Context', 'HP Rule' and 'HP Alarm'.","Objectives:
+1. Applying a status filter in the Alarm activity shortens the list but the top bar count does not change.
+2. A search that matches no alarm shows the empty list, and the top bar count does not change.
+3. After the filters and the search are cleared, the list is back and the count has not changed.",/Glass/Home Page,High,,Edge_Case,,,,,"Open the System Simulator web page. On the 'Live' tab, simulate the door of 'HP Context' forced open 3 times, closing it between each. Click 'Alarm' in the left bar. Open one Active alarm and click 'Dismiss'.","System Simulator: https://app.localhost/systemsimulator/
+Door: the door of 'HP Context'",Setup step: the Alarm activity lists at least 1 dismissed alarm and at least 2 Active alarms.,,
+,,,,,,,,,,,,,Clear all filters. Read the 'Active' button and the top bar.,Record the number as n.,Objective 1: The top bar reads 'Active Alarms: n'.,,
+,,,,,,,,,,,,,Click the 'Dismissed' status button.,,Objective 1: The list shows only the dismissed alarms. The top bar still reads 'Active Alarms: n'.,,
+,,,,,,,,,,,,,"Click 'Dismissed' again to clear it. In the search box, type a term that matches no alarm.",zzqx9,Objective 2: The list shows its empty state. The top bar still reads 'Active Alarms: n'.,,
+,,,,,,,,,,,,,Clear the search box.,,Objective 3: The full list is back and the top bar reads 'Active Alarms: n'.,,
+,[GLASS-HP-018] Active Alarms count: a counts request that fails is reported to the user,Draft,"The setup test [GLASS-HP-001] 'Home page setup: sub-systems, context, rule and open Activities (run once)' has been run once. The left bar holds 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.
+
+From the setup test: 'HP Context', 'HP Rule' and 'HP Alarm'.
+
+Also needed:
+- A PowerShell window is open on the Glass host, in the Glass folder that holds docker-compose.yml and devcompose.ps1. If Glass was started with devcompose.ps1, use '.\devcompose.ps1 stop <service>' and '.\devcompose.ps1 start <service>' in place of 'docker compose stop <service>' and 'docker compose start <service>'.","Objectives:
+1. When the alarm counts cannot be read at load, the top bar says so instead of showing nothing.
+2. When the count was showing and a later read fails, the top bar does not present the old figure as current.
+3. When the counts can be read again, the count catches up with every Active alarm without a page refresh.",/Glass/Home Page,High,,Error_Handling,,,,,"At the command prompt, stop the Alarm Manager service. Press F5. Look at the top bar. Open the browser console.",docker compose stop alarm-manager,"Objective 1: The top bar says that the Active Alarms count could not be read.
+If the top bar shows nothing and nothing on screen says why, record a defect (silent failure). Record that the console shows '[ActiveAlarmCount] Failed to fetch alarm counts:'.",,
+,,,,,,,,,,,,,"At the command prompt, start the Alarm Manager service. Do not refresh the page. Open the System Simulator web page. On the 'Live' tab, simulate the door of 'HP Context' forced open.","docker compose start alarm-manager
+System Simulator: https://app.localhost/systemsimulator/","Objective 3: The top bar reads 'Active Alarms: n' with n equal to the 'Active' button of the Alarm activity, without refreshing the page.",,
+,,,,,,,,,,,,,"In the browser developer tools, open 'Network request blocking'. Add the pattern and turn blocking on. On the 'Live' tab, simulate the door forced open again, closing it first.","Pattern: */api/Alarms/Count*
+System Simulator: https://app.localhost/systemsimulator/","Objective 2: The new alarm is listed in the Alarm activity. The top bar tells the user that its figure may be out of date.
+If the top bar keeps the old figure with no indication, record a defect (silent failure).",,
+,,,,,,,,,,,,,"Turn blocking off. On the 'Live' tab, simulate the door forced open once more, closing it first.",,"Objective 3: The top bar reads the number of Active alarms in the Alarm activity, without refreshing the page.",,
+,,,,,,,,,,,,,"At the command prompt, stop the Alarm Manager service. Watch the top bar for 3 minutes. Then start the service again.",docker compose stop alarm-manager (start it again with docker compose start alarm-manager),"Objective 2: The top bar tells the user that the count cannot be read while the service is down.
+If the top bar keeps the last figure with no indication, record a defect (silent failure).",,
+,[GLASS-HP-020] Active Alarms count: signing out in the refresh delay leaves no warning,Draft,"The setup test [GLASS-HP-001] 'Home page setup: sub-systems, context, rule and open Activities (run once)' has been run once. The left bar holds 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.
+
+From the setup test: 'HP Context', 'HP Rule' and 'HP Alarm'.","Objectives:
+1. Signing out right after an alarm change raises no warning in the browser console.
+2. After signing in again, the top bar count equals the number of Active alarms.",/Glass/Home Page,Normal,,Edge_Case,,,,,"Click 'Alarm' in the left bar. Open the browser console. Open an Active alarm. Click 'Resolve' and, within 500 ms, sign out with the user icon > 'Log out'.","The refresh delay is 500 ms. If the sign-out takes longer, repeat with a second alarm and record how long the sign-out took.",Objective 1: No warning about updating a screen that has been removed is shown in the console.,,
+,,,,,,,,,,,,,Sign in again as the administrator. Click 'Alarm'. Read the 'Active' button and the top bar.,Sign in at https://app.localhost/ui as glass / Firewall1 (administrator),Objective 2: The top bar reads the same number as the 'Active' button. The figure is not the one from the previous session.,,
+,"[GLASS-HP-021] Left navigation: Glass icon, expand and collapse the bar",Draft,"The setup test [GLASS-HP-001] 'Home page setup: sub-systems, context, rule and open Activities (run once)' has been run once. The left bar holds 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.","Objectives:
+1. The bar starts collapsed, showing icons only, with a sidebar-expand icon whose tooltip reads 'Expand'.
+2. While collapsed, the Glass icon at the top shows the tooltip 'Glass', and clicking it selects the first Activity.
+3. After expanding, the bar shows the Activity names and a collapse icon whose tooltip reads 'Collapse'; clicking the Glass logo selects the first Activity.
+4. The bar stays expanded when another Activity or Settings is selected.
+5. Clicking the collapse icon collapses the bar again.
+6. A page refresh returns the bar to collapsed.",/Glass/Home Page,Normal,,Positive,,,,,"Click 'Object Navigator' in the left bar. Hover the last icon of the bar, below Settings.",,Objective 1: The bar shows icons only. The last icon is a sidebar-expand icon and its tooltip reads 'Expand'.,,
+,,,,,,,,,,,,,Hover the Glass icon at the top of the bar. Click it.,,"Objective 2: The tooltip reads 'Glass'. 'Alarm', the first Activity, is selected and its content is shown.",,
+,,,,,,,,,,,,,Click the sidebar-expand icon. Hover it.,,"Objective 3: The bar widens and shows the names 'Alarm', 'Context Viewer', 'Object Navigator', 'Add Activities' and 'Settings'. A 'Glass' logo with text replaces the Glass icon. The last icon is a sidebar-collapse icon and its tooltip reads 'Collapse'.",,
+,,,,,,,,,,,,,Click 'Object Navigator'. Click the 'Glass' logo.,,"Objective 3: 'Alarm', the first Activity, is selected and its content is shown.",,
+,,,,,,,,,,,,,"Click 'Context Viewer', then 'Settings', then 'Alarm'.",,"Objective 4: The bar stays expanded, with the names shown, after each click.",,
+,,,,,,,,,,,,,Click the sidebar-collapse icon.,,Objective 5: The bar collapses to icons only and the last icon is the sidebar-expand icon.,,
+,,,,,,,,,,,,,Click the sidebar-expand icon. Press F5.,,"Objective 6: After refreshing the page the bar is collapsed, with icons only.",,
+,"[GLASS-HP-022] Activity icons: hover name, select, reorder and remove down to the last one",Draft,"The setup test [GLASS-HP-001] 'Home page setup: sub-systems, context, rule and open Activities (run once)' has been run once. The left bar holds 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.","Objectives:
+1. Hovering an Activity icon shows its name and a small 'x'; the icons can be dragged into a different order.
+2. Clicking an Activity icon shows that Activity.
+3. Clicking the 'x' removes that Activity from the bar.
+4. With one Activity left, hovering shows its name and no 'x', and it cannot be removed.",/Glass/Home Page,High,,Positive,,,,,Hover the 'Object Navigator' icon in the left bar.,,Objective 1: A tooltip reads 'Object Navigator' and a small 'x' is shown on the icon.,,
+,,,,,,,,,,,,,Drag 'Object Navigator' above 'Alarm'.,"Order before: Alarm, Context Viewer, Object Navigator","Objective 1: The order is Object Navigator, Alarm, Context Viewer.",,
+,,,,,,,,,,,,,Click each Activity icon in turn.,,"Objective 2: Each click highlights that icon and shows its Activity: 'Object Navigator', 'Alarm' and 'Context Viewer'.",,
+,,,,,,,,,,,,,Hover 'Context Viewer'. Click its 'x'.,,Objective 3: 'Context Viewer' is gone from the bar. 'Object Navigator' and 'Alarm' remain.,,
+,,,,,,,,,,,,,"Click the 'x' of 'Alarm'. Hover 'Object Navigator', the last Activity.",,Objective 4: Only 'Object Navigator' is in the bar. Its tooltip reads 'Object Navigator' and no 'x' is shown.,,
+,,,,,,,,,,,,,Try to remove 'Object Navigator': click where the 'x' was.,,Objective 4: 'Object Navigator' stays in the bar and the bar is not empty.,,
+,,,,,,,,,,,,,"Click '+' in the left bar. Select 'Alarm' and 'Context Viewer'. Click 'Add 2 Activities'. Drag the icons into the order Alarm, Context Viewer, Object Navigator.",,"The bar shows 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.",,
+,[GLASS-HP-023] Activity icons: close the selected one; selection kept after a page refresh,Draft,"The setup test [GLASS-HP-001] 'Home page setup: sub-systems, context, rule and open Activities (run once)' has been run once. The left bar holds 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.","Objectives:
+1. Closing the selected Activity selects the Activity above it, or the one below it when it was first.
+2. After refreshing the page, the Activity that was selected is selected again.",/Glass/Home Page,Normal,,Positive,,,,,"Click 'Alarm', the first icon. Click its 'x'.","Order before: Alarm, Context Viewer, Object Navigator","Objective 1: 'Alarm' is removed and 'Context Viewer', the icon below it, is selected and shown.",,
+,,,,,,,,,,,,,"Click 'Object Navigator', the last icon. Click its 'x'.",,"Objective 1: 'Object Navigator' is removed and 'Context Viewer', the icon above it, is selected and shown.",,
+,,,,,,,,,,,,,Click '+'. Select 'Alarm' and 'Object Navigator'. Click 'Add 2 Activities'. Click 'Object Navigator'. Press F5.,,"Objective 2: After refreshing the page, 'Object Navigator' is selected and its content is shown.",,
+,,,,,,,,,,,,,"Click '+' in the left bar. Select 'Alarm'. Click 'Add 1 Activity'. Drag the icons into the order Alarm, Context Viewer, Object Navigator.",,"The bar shows 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.",,
+,[GLASS-HP-024] Activity icons: open Activities and order kept after refresh and sign-in,Draft,"The setup test [GLASS-HP-001] 'Home page setup: sub-systems, context, rule and open Activities (run once)' has been run once. The left bar holds 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.","Objectives:
+1. After refreshing the page, the same Activities are open in the same order.
+2. After signing out and in as the same user, the same Activities are open in the same order.",/Glass/Home Page,Normal,,Edge_Case,,,,,Drag 'Context Viewer' to the top of the bar. Record the order.,"Order to set: Context Viewer, Object Navigator, Alarm","Setup step: the bar shows Context Viewer, Object Navigator, Alarm.",,
+,,,,,,,,,,,,,Press F5.,,"Objective 1: The bar shows Context Viewer, Object Navigator, Alarm, in that order.",,
+,,,,,,,,,,,,,Sign out with the user icon > 'Log out'. Sign in again as the same user.,Sign in at https://app.localhost/ui as glass / Firewall1 (administrator),"Objective 2: The bar shows Context Viewer, Object Navigator, Alarm, in that order.",,
+,,,,,,,,,,,,,"Drag the icons into the order Alarm, Context Viewer, Object Navigator.",,"The bar shows 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.",,
+,[GLASS-HP-025] Activity icons: a change that cannot be saved is reported to the user,Draft,"The setup test [GLASS-HP-001] 'Home page setup: sub-systems, context, rule and open Activities (run once)' has been run once. The left bar holds 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.","Objectives:
+1. When a change to the open Activities cannot be saved, the user is told.
+2. When the saved Activities cannot be read at load, Glass opens the default 'Alarm' Activity.
+3. After the problem is removed, the Activities saved before the problem are open again.",/Glass/Home Page,High,,Error_Handling,,,,,"Click the 'x' of 'Context Viewer' so that 'Alarm' and 'Object Navigator' remain, in that order. Press F5.",,"Setup step: after refreshing the page, the bar shows 'Alarm' and 'Object Navigator' in that order.",,
+,,,,,,,,,,,,,"In the browser developer tools, open 'Network request blocking'. Add the pattern and turn blocking on. Keep 'Network' open.",Pattern: */api/UserApplicationState*,Setup step: blocking is on.,,
+,,,,,,,,,,,,,Click '+'. Select 'Context Viewer'. Click 'Add 1 Activity'. Drag 'Context Viewer' to the top. Click the 'x' of 'Object Navigator'.,,"Objective 1: The bar shows Context Viewer, Alarm. A message tells the user that the changes were not saved.
+If nothing on screen says so, record a defect (silent failure). Record that the Network tab shows failed requests.",,
+,,,,,,,,,,,,,Press F5 with blocking still on.,,"Objective 2: The bar shows only 'Alarm', the default Activity.
+If nothing says that the saved Activities could not be read, record a user-confusion issue.",,
+,,,,,,,,,,,,,Turn blocking off. Press F5.,,"Objective 3: The bar shows 'Alarm' and 'Object Navigator' in that order, as saved in step 1.",,
+,,,,,,,,,,,,,"Click '+'. Select 'Context Viewer'. Click 'Add 1 Activity'. Drag the icons into the order Alarm, Context Viewer, Object Navigator.",,"The bar shows 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.",,
+,[GLASS-HP-026] Add Activities: the Activities offered and those already open,Draft,"The setup test [GLASS-HP-001] 'Home page setup: sub-systems, context, rule and open Activities (run once)' has been run once. The left bar holds 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.","Objectives:
+1. Hovering the '+' icon of the collapsed bar shows 'Add Activities'; clicking it opens a pop-up window titled 'Add Activities' with a close button, a search box reading 'Search activities…', Cancel and a disabled 'Add Activities' button.
+2. The pop-up window offers only 'Alarm', 'Object Navigator' and 'Context Viewer'.
+3. An Activity that is already open is listed with a ticked, disabled checkbox and the 'Already Added' badge; clicking it changes nothing.",/Glass/Home Page,High,,Positive,,,,,"Click the sidebar-collapse icon if the bar is expanded. Click the 'x' of 'Context Viewer' and of 'Object Navigator' so that only 'Alarm' is open. Hover the '+' icon, then click it.",,"Objective 1: The tooltip reads 'Add Activities'. A pop-up window titled 'Add Activities' opens with a close button labeled 'Close Add Activities dialog', the search box reading 'Search activities…', 'Cancel' and a disabled 'Add Activities' button.",,
+,,,,,,,,,,,,,Read the list of Activities in the pop-up window.,,"Objective 2: Only 'Alarm', 'Object Navigator' and 'Context Viewer' are offered.
+If another Activity is offered, record a defect.",,
+,,,,,,,,,,,,,Look at the 'Alarm' row. Click it.,,"Objective 3: The 'Alarm' row shows a ticked, disabled checkbox, the highlighted background of an open Activity and the badge 'Already Added'. Clicking it changes nothing and the 'Add Activities' button stays disabled.",,
+,,,,,,,,,,,,,"Click 'Cancel'. Click '+'. Select 'Context Viewer' and 'Object Navigator'. Click 'Add 2 Activities'. Drag the icons into the order Alarm, Context Viewer, Object Navigator.",,"The bar shows 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.",,
+,[GLASS-HP-027] Add Activities: select one or several Activities and add them,Draft,"The setup test [GLASS-HP-001] 'Home page setup: sub-systems, context, rule and open Activities (run once)' has been run once. The left bar holds 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.","Objectives:
+1. A selected row shows an accent ring, and the button reads 'Add 1 Activity' for one selection and 'Add <n> Activities' for more.
+2. Adding one Activity closes the pop-up window and adds its icon to the bar.
+3. Adding several Activities closes the pop-up window and adds an icon for each.",/Glass/Home Page,Normal,,Positive,,,,,Click the 'x' of 'Context Viewer' and of 'Object Navigator'. Click '+'. Click the 'Context Viewer' row and the 'Object Navigator' row.,,Objective 1: Both rows show an accent ring and a ticked checkbox. The button reads 'Add 2 Activities' and is enabled.,,
+,,,,,,,,,,,,,Click 'Add 2 Activities'.,,"Objective 3: The pop-up window closes. Icons for 'Context Viewer' and 'Object Navigator' are added to the bar, which now shows 3 Activities.",,
+,,,,,,,,,,,,,Click the 'x' of 'Object Navigator'. Click '+'. Click the 'Object Navigator' row.,,Objective 1: The row shows an accent ring and a ticked checkbox. The button reads 'Add 1 Activity' and is enabled.,,
+,,,,,,,,,,,,,Click 'Add 1 Activity'.,,Objective 2: The pop-up window closes and the 'Object Navigator' icon is added to the bar after 'Context Viewer'.,,
+,,,,,,,,,,,,,"Drag the icons into the order Alarm, Context Viewer, Object Navigator.",,"The bar shows 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.",,
+,"[GLASS-HP-028] Add Activities: Cancel, close, Escape and outside click discard it",Draft,"The setup test [GLASS-HP-001] 'Home page setup: sub-systems, context, rule and open Activities (run once)' has been run once. The left bar holds 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.","Objectives:
+1. Cancel, the close button, Escape and a click outside the pop-up window each close it without adding an Activity.
+2. The Activities that were open are unchanged.",/Glass/Home Page,Normal,,Negative,,,,,Click the 'x' of 'Context Viewer' and 'Object Navigator'. Click '+'. Click the 'Context Viewer' row.,,Setup step: the 'Context Viewer' row is selected and the button reads 'Add 1 Activity'.,,
+,,,,,,,,,,,,,Click 'Cancel'.,,Objective 1: The pop-up window closes and no new icon is in the bar.,,
+,,,,,,,,,,,,,"Click '+'. Click the 'Context Viewer' row. Click the close button, labeled 'Close Add Activities dialog'.",,Objective 1: The pop-up window closes and no new icon is in the bar.,,
+,,,,,,,,,,,,,Click '+'. Click the 'Context Viewer' row. Press Escape.,,Objective 1: The pop-up window closes and no new icon is in the bar.,,
+,,,,,,,,,,,,,Click '+'. Click the 'Context Viewer' row. Click outside the pop-up window.,,"Objective 1: The pop-up window closes and no new icon is in the bar.
+Objective 2: The bar still shows only 'Alarm'.",,
+,,,,,,,,,,,,,Click '+'.,,Objective 2: The 'Context Viewer' row is not selected and the 'Add Activities' button is disabled.,,
+,,,,,,,,,,,,,"Click 'Cancel'. Click '+'. Select 'Context Viewer' and 'Object Navigator'. Click 'Add 2 Activities'. Drag the icons into the order Alarm, Context Viewer, Object Navigator.",,"The bar shows 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.",,
+,[GLASS-HP-029] Add Activities: search by name or description and the no-match message,Draft,"The setup test [GLASS-HP-001] 'Home page setup: sub-systems, context, rule and open Activities (run once)' has been run once. The left bar holds 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.","Objectives:
+1. Searching for 'Object' lists the matches under a single 'Results' heading.
+2. A search that matches nothing shows 'No activities match ""zzz""'; spaces around the term are ignored.
+3. A search of only spaces shows the full list under its group headings.",/Glass/Home Page,Normal,,Positive,,,,,Click '+'. Type the term in the search box.,Object,"Objective 1: The list shows a single heading 'Results' with the matching Activities, including 'Object Navigator'.",,
+,,,,,,,,,,,,,Clear the box. Type the term.,zzz,"Objective 2: The pop-up window reads 'No activities match ""zzz""'.",,
+,,,,,,,,,,,,,"Clear the box. Type two spaces, zzz and two spaces.",'  zzz  ',"Objective 2: The pop-up window reads 'No activities match ""zzz""', without the spaces.",,
+,,,,,,,,,,,,,Clear the box. Type only spaces.,'   ',"Objective 3: The full list is shown under its group headings, not under 'Results'.",,
+,[GLASS-HP-030] Add Activities: the search box has focus when the pop-up window opens,Draft,"The setup test [GLASS-HP-001] 'Home page setup: sub-systems, context, rule and open Activities (run once)' has been run once. The left bar holds 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.","Objectives:
+1. Text typed straight after the pop-up window opens lands in the search box and filters the list.",/Glass/Home Page,Low,,Edge_Case,,,,,"Press F5. Wait for the page to load. Click '+'. Without clicking anywhere, type the term.",Object,Objective 1: 'Object' is in the search box and the list shows the 'Results' heading with the matches.,,
+,,,,,,,,,,,,,"Click 'Cancel'. Click '+' again without refreshing the page. Without clicking anywhere, type the term.",Alarm,Objective 1: 'Alarm' is in the search box and the list shows the 'Results' heading with the matches.,,
+,[GLASS-HP-031] Add Activities: the pop-up window opened before the Activities are loaded,Draft,"The setup test [GLASS-HP-001] 'Home page setup: sub-systems, context, rule and open Activities (run once)' has been run once. The left bar holds 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.","Objectives:
+1. Opened straight after refreshing the page on a slow network, the pop-up window shows a title and a close button but no search box.
+2. The body shows a loading circle and 'Loading available activities…'.
+3. No Cancel or Add button is shown until the list is loaded.",/Glass/Home Page,Low,,Edge_Case,,,,,"Open the browser developer tools. In 'Network', set throttling to 'Slow 3G'. Press F5. Click '+' as soon as it is shown.",Slow 3G. Record how long the pop-up window showed the loading state.,"Objective 1: The header shows the title 'Add Activities' and the close button, and no search box.
+Objective 2: The body shows a loading circle and 'Loading available activities…'.
+Objective 3: No 'Cancel' or 'Add Activities' button is shown.",,
+,,,,,,,,,,,,,Wait until the list is loaded.,,"Objective 3: The search box, 'Cancel' and the disabled 'Add Activities' button appear.",,
+,[GLASS-HP-032] Add Activities: a user with no saved Activities starts with Alarm,Draft,"Glass running at https://app.localhost/ui. Sign in as glass / Firewall1 (administrator). Chrome or Edge, maximized window.","Objectives:
+1. A user who has never saved Activities lands on the 'Alarm' Activity, not an empty shell.
+2. The left navigation bar shows 'Alarm' only.",/Glass/Home Page,Normal,,Edge_Case,,,,,Sign out. Sign in as a user who has never saved an Activity layout.,"Setup method needed: a user, or a way to clear one user's saved Activities, so that the user has no saved Activity layout. Only 'glass' and 'operator' exist, and both have signed in.","Objective 1: The 'Alarm' Activity is shown with its content.
+Objective 2: The left navigation bar shows only 'Alarm'.",,
+,"[GLASS-HP-033] Settings icon: hover label, full-page Settings view and alphabetical tabs",Draft,"The setup test [GLASS-HP-001] 'Home page setup: sub-systems, context, rule and open Activities (run once)' has been run once. The left bar holds 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.","Objectives:
+1. Hovering the Settings icon of the collapsed bar shows 'Settings'.
+2. Clicking it opens a full-page Settings view, not a fly-out menu.
+3. The Settings tabs are listed alphabetically: 'Alarms', 'Contexts', 'Logging', 'Rules', 'Streaming', 'Sub-Systems'.",/Glass/Home Page,High,,Positive,,,,,Click the sidebar-collapse icon if the bar is expanded. Hover the Settings icon.,,Objective 1: The tooltip reads 'Settings'.,,
+,,,,,,,,,,,,,Click the Settings icon.,,Objective 2: A full-page Settings view replaces the Activity. No fly-out menu opens. The Settings icon is highlighted.,,
+,,,,,,,,,,,,,Read the list of Settings tabs.,,"Objective 3: The tabs are 'Alarms', 'Contexts', 'Logging', 'Rules', 'Streaming' and 'Sub-Systems', in that order.",,
+,[GLASS-HP-034] Settings icon: grayed out and inert for a non-administrator,Draft,"Sign in at https://app.localhost/ui as operator / Firewall1 (not an administrator). The setup test [GLASS-HP-001] 'Home page setup: sub-systems, context, rule and open Activities (run once)' has been run once, as the administrator.","Objectives:
+1. For a non-administrator, the Settings row is drawn faded and shows the 'not-allowed' cursor.
+2. Hovering it shows 'Administrator access required.' while the bar is collapsed and while it is expanded.
+3. Clicking it does nothing: Settings does not open and the current Activity stays on screen.",/Glass/Home Page,High,,Negative,,,,,Click the sidebar-collapse icon if the bar is expanded. Look at the Settings icon. Move the pointer over it.,,"Objective 1: The Settings row is faded, and the pointer shows the 'not-allowed' cursor.",,
+,,,,,,,,,,,,,Hover the Settings icon.,,Objective 2: The tooltip reads 'Administrator access required.'.,,
+,,,,,,,,,,,,,Click the sidebar-expand icon. Hover the 'Settings' row.,,Objective 2: The tooltip reads 'Administrator access required.' although the name 'Settings' is visible.,,
+,,,,,,,,,,,,,Click the 'Settings' row.,,Objective 3: Settings does not open and the current Activity stays on screen.,,
+,[GLASS-HP-035] Settings icon: disabled in the side menu for a non-administrator,Draft,"Sign in at https://app.localhost/ui as operator / Firewall1 (not an administrator). The setup test [GLASS-HP-001] 'Home page setup: sub-systems, context, rule and open Activities (run once)' has been run once, as the administrator.
+
+The setup test [GLASS-HP-001] 'Home page setup: sub-systems, context, rule and open Activities (run once)' has been run once. The left bar holds 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.
+
+Also needed:
+- Window width matters in this test: maximized window unless a step narrows it. To read a window width, open the developer tools in a separate window (Dock side: undock), open 'Elements' and hover the 'html' element. Widths in steps are approximate.","Objectives:
+1. In a narrow window the left bar is replaced by an 'Open navigation' button in the top bar, whose tooltip reads 'Navigation'.
+2. For a non-administrator, the 'Settings' row of the side menu is grayed out, shows 'Administrator access required.' on hover and does nothing when clicked.
+3. For an administrator at the same width, the 'Settings' row is enabled and opens Settings.",/Glass/Home Page,Normal,,Negative,,,,,Make the browser window narrower than about 600 pixels by dragging its edge. Hover the 'Open navigation' button in the top bar.,"Width: about 500 pixels. To read a width, open the developer tools in a separate window (Dock side: undock), open 'Elements' and hover the 'html' element.",Objective 1: The left bar is not shown. The top bar has an 'Open navigation' button and its tooltip reads 'Navigation'.,,
+,,,,,,,,,,,,,Click 'Open navigation'.,,"Objective 1: A side menu opens with the title 'Glass', the Activities, 'Add Activities', 'Settings' and a 'Close' button.",,
+,,,,,,,,,,,,,Look at the 'Settings' row of the side menu. Hover it. Click it.,,Objective 2: The 'Settings' row is grayed out and its tooltip reads 'Administrator access required.'. Clicking it does nothing: Settings does not open and the side menu stays open.,,
+,,,,,,,,,,,,,Click 'Close'. Sign out. Sign in as the administrator at the same window width. Click 'Open navigation'. Click 'Settings'.,Sign in at https://app.localhost/ui as glass / Firewall1 (administrator),Objective 3: The 'Settings' row is not grayed out. Clicking it closes the side menu and opens the Settings view.,,
+,"[GLASS-HP-036] Settings view: reached another way, it shows an 'unavailable' message",Draft,"Sign in at https://app.localhost/ui as operator / Firewall1 (not an administrator). The setup test [GLASS-HP-001] 'Home page setup: sub-systems, context, rule and open Activities (run once)' has been run once, as the administrator.","Objectives:
+1. When a non-administrator's screen is made to show the Settings view, it shows the message 'Settings are unavailable for this account.' instead of the tabs.
+2. No Settings tab, form or value is shown behind the message.
+3. For an administrator the full Settings view shows its tabs.",/Glass/Home Page,High,,Negative,,,,,Make the Settings view show for the non-administrator.,"Setup method needed: a way to make the Settings view show for a non-administrator. No route does it: the Settings icon, the side menu row and the 'Manage Sub-Systems →' link are all disabled for this account, and the open-Settings state is not kept across a page refresh.",Objective 1: The Settings view shows the message 'Settings are unavailable for this account.' and no tab list.,,
+,,,,,,,,,,,,,Look at the rest of the Settings view.,,"Objective 2: No Settings tab, form or value is shown. The message replaces the whole view.",,
+,,,,,,,,,,,,,Sign out. Sign in as the administrator. Click Settings in the left bar.,Sign in at https://app.localhost/ui as glass / Firewall1 (administrator),"Objective 3: The Settings view shows its tabs, so the message was caused by the account and not by a broken view.",,
+,[GLASS-HP-037] Settings: a window-level request to open a Settings page is refused,Draft,"Sign in at https://app.localhost/ui as operator / Firewall1 (not an administrator). The setup test [GLASS-HP-001] 'Home page setup: sub-systems, context, rule and open Activities (run once)' has been run once, as the administrator.","Objectives:
+1. For a non-administrator, a window-level request to open a Settings page is ignored: no Settings Activity is created or focused and the current Activity is unchanged.
+2. The same kind of request for a page that is not a Settings page, 'Context Viewer', opens it as normal.
+3. For an administrator, the request for a Settings page opens it.",/Glass/Home Page,High,,Negative,,,,,Open the browser console. Click 'Alarm'. Run the command.,"window.dispatchEvent(new CustomEvent('glass:activity:open-by-component-id', { detail: { componentId: 'SubSystemSettingsView' } }))","Objective 1: Nothing happens. No Settings Activity is added to the bar, none is selected and 'Alarm' stays on screen.",,
+,,,,,,,,,,,,,Click the 'x' of 'Context Viewer'. Run the command.,"window.dispatchEvent(new CustomEvent('glass:activity:open-by-component-id', { detail: { componentId: 'ContextViewerActivity' } }))","Objective 2: 'Context Viewer' is added to the bar and is selected, and its content is shown.",,
+,,,,,,,,,,,,,Sign out. Sign in as the administrator. Open the browser console. Run the first command again.,"Sign in at https://app.localhost/ui as glass / Firewall1 (administrator)
+Command of step 1",Objective 3: The Sub-Systems settings open.,,
+,,,,,,,,,,,,,"Drag the icons into the order Alarm, Context Viewer, Object Navigator. Remove any Settings Activity from the bar.",,"The bar shows 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.",,
+,"[GLASS-HP-038] Settings view: loading, 'No settings are available' and Retry",Draft,"The setup test [GLASS-HP-001] 'Home page setup: sub-systems, context, rule and open Activities (run once)' has been run once. The left bar holds 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.
+
+Also needed:
+- A PowerShell window is open on the Glass host, in the Glass folder that holds docker-compose.yml and devcompose.ps1. If Glass was started with devcompose.ps1, use '.\devcompose.ps1 stop <service>' and '.\devcompose.ps1 start <service>' in place of 'docker compose stop <service>' and 'docker compose start <service>'.","Objectives:
+1. While Settings loads on a slow network, it reads 'Loading settings…' until the tabs are ready.
+2. When no component is discovered, Settings reads 'No settings are available' and 'No components were discovered for this environment.' with 'Retry' and 'Reload page'.
+3. After the services start again, 'Retry' reads 'Retrying...' and the Settings tabs appear without a page refresh.
+4. With no component discovered, the 'Add Activities' pop-up window reads 'No activities available'.",/Glass/Home Page,Normal,,Error_Handling,,,,,"Open the browser developer tools. In 'Network', set throttling to 'Slow 3G'. Click Settings.",Slow 3G,Objective 1: 'Loading settings…' is shown until the tabs are ready.,,
+,,,,,,,,,,,,,"Turn throttling off. At the command prompt, stop the services that provide the Settings tabs and the Activities. Press F5. Click Settings.","docker compose stop webcomponents alarm-manager rule-engine
+Data needed: whether these three services provide every Activity and Settings tab; if another service provides one, stop it too",Objective 2: Settings reads 'No settings are available' and 'No components were discovered for this environment.' with the buttons 'Retry' and 'Reload page'.,,
+,,,,,,,,,,,,,Click '+' in the left bar.,,Objective 4: The pop-up window reads 'No activities available'.,,
+,,,,,,,,,,,,,"Click 'Cancel'. At the command prompt, start the services. Click 'Retry'.",docker compose start webcomponents alarm-manager rule-engine,"Objective 3: The button reads 'Retrying...' and then the Settings tabs appear, without a page refresh.",,
+,"[GLASS-HP-039] Narrow window: the side menu opens, lists the Activities and closes",Draft,"The setup test [GLASS-HP-001] 'Home page setup: sub-systems, context, rule and open Activities (run once)' has been run once. The left bar holds 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.
+
+Also needed:
+- Window width matters in this test: maximized window unless a step narrows it. To read a window width, open the developer tools in a separate window (Dock side: undock), open 'Elements' and hover the 'html' element. Widths in steps are approximate.","Objectives:
+1. In a narrow window, 'Open navigation' opens a side menu that lists 'Alarm', 'Context Viewer' and 'Object Navigator', then 'Add Activities' and 'Settings'.
+2. Clicking an Activity shows it and closes the side menu; 'Close' closes the side menu.
+3. The 'Remove <name>' button removes an Activity and leaves the side menu open.
+4. 'Add Activities' closes the side menu and opens the Add Activities pop-up window.",/Glass/Home Page,Normal,,Positive,,,,,Make the browser window narrower than about 600 pixels by dragging its edge. Click 'Open navigation'.,Width: about 500 pixels,"Objective 1: A side menu opens with 'Alarm', 'Context Viewer' and 'Object Navigator' in the list, then 'Add Activities' and 'Settings'. The selected Activity is highlighted.",,
+,,,,,,,,,,,,,Click 'Object Navigator'.,,Objective 2: The side menu closes and 'Object Navigator' is shown.,,
+,,,,,,,,,,,,,Click 'Open navigation'. Click 'Close'.,,Objective 2: The side menu closes and 'Object Navigator' stays shown.,,
+,,,,,,,,,,,,,Click 'Open navigation'. Click the 'Remove Context Viewer' button.,,Objective 3: 'Context Viewer' is removed from the list and the side menu stays open.,,
+,,,,,,,,,,,,,Click 'Add Activities'.,,Objective 4: The side menu closes and the 'Add Activities' pop-up window opens.,,
+,,,,,,,,,,,,,"Click 'Cancel'. Click '+'. Select 'Context Viewer'. Click 'Add 1 Activity'. Drag the icons into the order Alarm, Context Viewer, Object Navigator.",,"The bar shows 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.",,
+,[GLASS-HP-040] Username menu: entries in order and the header with initials and name,Draft,"Glass running at https://app.localhost/ui. Sign in as glass / Firewall1 (administrator). Chrome or Edge, maximized window.","Objectives:
+1. Clicking the user icon opens a menu with 'Theme', 'Help', 'Send feedback', 'About' and 'Log out', in that order.
+2. The menu header shows the user's initials and name: 'G' and 'glass' for the administrator.
+3. The menu header shows 'O' and 'operator' for the non-administrator.",/Glass/Home Page,High,,Positive,,,,,Click the user icon at the right of the top bar.,,"Objective 1: The menu lists 'Theme', 'Help', 'Send feedback', 'About' and 'Log out', in that order.
+Objective 2: The header shows the avatar 'G' and the name 'glass'.
+If the line under the name reads 'Operator' for the administrator account, record a user-confusion issue: it names a role the account does not have.",,
+,,,,,,,,,,,,,"Click the user icon again to close the menu. Open it, click 'Log out'. Sign in as the operator. Click the user icon.",Sign in at https://app.localhost/ui as operator / Firewall1 (not an administrator),Objective 3: The header shows the avatar 'O' and the name 'operator'.,,
+,[GLASS-HP-041] Username menu - Theme: switch between Light and Dark on every screen,Draft,"The setup test [GLASS-HP-001] 'Home page setup: sub-systems, context, rule and open Activities (run once)' has been run once. The left bar holds 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.","Objectives:
+1. The Theme row offers 'Light' and 'Dark', and choosing the other one changes the whole shell at once.
+2. The theme is applied to an Activity, Settings > Sub-Systems and the 'Add Activities' pop-up window.
+3. In both themes, a selected row, the 'Already Added' badge and the highlighted background of an open Activity are readable in the pop-up window.
+4. After refreshing the page, the theme that was chosen is still applied.",/Glass/Home Page,Normal,,Edge_Case,,,,,Click the user icon. Look at the Theme row. Click the theme button that is not selected.,Record the starting theme.,"Objective 1: The Theme row shows the buttons 'Light' and 'Dark', one selected. After the click the other is selected and the whole shell changes theme at once.",,
+,,,,,,,,,,,,,Click 'Alarm'. Go to Settings > Sub-Systems.,,Objective 2: The Activity and the Settings view use the new theme.,,
+,,,,,,,,,,,,,Click '+'. Click the 'Context Viewer' row. Look at the rows.,,"Objective 2: The 'Add Activities' pop-up window uses the new theme.
+Objective 3: The accent ring of the selected row, the 'Already Added' badge and the background of the open 'Alarm' row are readable.",,
+,,,,,,,,,,,,,Click 'Cancel'. Click the user icon. Switch back to the starting theme. Click '+'. Click the 'Context Viewer' row.,,"Objective 3: In the starting theme, the ring, the badge and the background are readable too.",,
+,,,,,,,,,,,,,Click 'Cancel'. Switch to the other theme again. Press F5.,,"Objective 4: After refreshing the page, the other theme is still applied.",,
+,,,,,,,,,,,,,Click 'Cancel'. Switch to the starting theme.,,The shell uses the starting theme.,,
+,[GLASS-HP-042] Username menu: Help and Send feedback open their pages in new browser tabs,Draft,"Glass running at https://app.localhost/ui. Sign in as glass / Firewall1 (administrator). Chrome or Edge, maximized window.","Objectives:
+1. 'Help' opens the Glass User Guide page in a new browser tab and the Glass tab stays open.
+2. 'Send feedback' opens the Milestone AHA feedback page in a new browser tab and the Glass tab stays open.",/Glass/Home Page,Low,,Positive,,,,,Click the user icon. Click 'Help'.,Help page: https://app.localhost/ui/docs/,"Objective 1: The menu closes. A new browser tab opens with the Glass User Guide page, and the Glass tab is still open.
+If the new tab shows an error page or no content, record a defect.",,
+,,,,,,,,,,,,,Close the new tab. Click the user icon. Click 'Send feedback'.,Feedback page: https://milestone-us.ideas.aha.io,"Objective 2: The menu closes. A new browser tab opens with the Milestone AHA feedback page, and the Glass tab is still open.
+If the new tab shows an error page or no content, record a defect.",,
+,"[GLASS-HP-043] Username menu - About: pop-up window, service sections and details",Draft,"The setup test [GLASS-HP-001] 'Home page setup: sub-systems, context, rule and open Activities (run once)' has been run once. The left bar holds 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.","Objectives:
+1. 'About' opens a pop-up window titled 'About Glass' that shows 'GLASS' and 'Physical Security Information Management'.
+2. The pop-up window has the sections 'Registered Translator Services' and 'Registered Infrastructure Services'; each row shows an icon, the service name and its version, or an em dash when the version is unknown.
+3. Expanding a translator service row shows its Capabilities, its Object Definitions, each with a 'Service' or 'Sub-System' label, and its Registered Web Components.
+4. Expanding an infrastructure service row that exposes objects lists its Object Definitions; a service that exposes nothing reads 'No capabilities, object definitions, or components registered.'.
+5. A Registered Web Component shows its name, its contract chips, its plugin version when published, and 'Requires:' and 'Objects:' lines when it has them.
+6. The pop-up window ends with a copyright line, and 'Close' closes it.",/Glass/Home Page,Normal,,Positive,,,,,Click the user icon. Click 'About'.,,Objective 1: A pop-up window titled 'About Glass' opens with 'GLASS' and 'Physical Security Information Management'.,,
+,,,,,,,,,,,,,Read the two sections of the pop-up window.,,"Objective 2: 'Registered Translator Services' and 'Registered Infrastructure Services' list each service with an icon, its name and its version. Record each name and version; an em dash marks an unknown version.",,
+,,,,,,,,,,,,,"Click a translator service row, for example 'Translator XProtect'.",,"Objective 3: The row expands and shows 'Capabilities', 'Object Definitions' with a 'Service' or 'Sub-System' label on each, and 'Registered Web Components'. Each object definition lists its capabilities, commands and states where it has them.",,
+,,,,,,,,,,,,,Click an infrastructure service row that exposes objects.,"Data needed: the infrastructure services of this environment that expose objects, for example Rule Engine (Rule) or Configuration (Context)",Objective 4: The row expands and lists its Object Definitions.,,
+,,,,,,,,,,,,,Click an infrastructure service row that exposes nothing.,"Data needed: an infrastructure service that exposes no capabilities, object definitions or components","Objective 4: The row expands and reads 'No capabilities, object definitions, or components registered.'.",,
+,,,,,,,,,,,,,"In an expanded row, read a Registered Web Component entry.",,"Objective 5: The entry shows the component name, chips from 'Activity', 'Object', 'Context' and 'Settings', the plugin version when one is published, and 'Requires:' and 'Objects:' lines when the entry has them.",,
+,,,,,,,,,,,,,Scroll to the end of the pop-up window. Click 'Close'.,,Objective 6: The last text reads '© <year> Glass Security Platform. All rights reserved.' and 'Close' closes the pop-up window.,,
+,[GLASS-HP-044] Username menu - About: versions listed; a stopped service drops out,Draft,"The setup test [GLASS-HP-001] 'Home page setup: sub-systems, context, rule and open Activities (run once)' has been run once. The left bar holds 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.
+
+Also needed:
+- A PowerShell window is open on the Glass host, in the Glass folder that holds docker-compose.yml and devcompose.ps1. If Glass was started with devcompose.ps1, use '.\devcompose.ps1 stop <service>' and '.\devcompose.ps1 start <service>' in place of 'docker compose stop <service>' and 'docker compose start <service>'.","Objectives:
+1. Every service registered in the environment is listed in About with its version.
+2. After a service stops, it is no longer listed once Glass next reads the registered services: after the next silent token renewal or a page refresh.
+3. After the service starts again, it is listed again with its version after the next renewal or a page refresh.",/Glass/Home Page,Low,,Edge_Case,,,,,"At the command prompt, list the running services.",docker compose ps,Setup step: the running services are listed. Record their names.,,
+,,,,,,,,,,,,,Click the user icon. Click 'About'. Compare the services with the list of step 1. Close the pop-up window.,,"Objective 1: Every registered service is listed with a version. Record any service with an em dash, which marks an unknown version.",,
+,,,,,,,,,,,,,"At the command prompt, stop the Rule Engine service. Click the user icon. Click 'About' at once.",docker compose stop rule-engine,"Objective 2: Record whether 'Rule Engine' is still listed.
+If 'Rule Engine' is still listed, record a user-confusion issue: the list looks live but is up to 4 minutes old.",,
+,,,,,,,,,,,,,"Close the pop-up window. Wait for the line 'Glass Token was renewed!' in the browser console, or press F5. Open 'About'.","A renewal happens about every 4 minutes. Developer tools: F12, 'Console'.",Objective 2: 'Rule Engine' is no longer listed.,,
+,,,,,,,,,,,,,"At the command prompt, start the Rule Engine service. Wait for the next 'Glass Token was renewed!' line, or press F5. Open 'About'.",docker compose start rule-engine,Objective 3: 'Rule Engine' is listed again with its version.,,
+,[GLASS-HP-045] Username menu - Log out: Back and the address do not reopen the session,Draft,"Glass running at https://app.localhost/ui. Sign in as glass / Firewall1 (administrator). Chrome or Edge, maximized window.","Objectives:
+1. 'Log out' signs the user out and shows the sign-in page.
+2. The browser Back button does not return to an authenticated page.
+3. Opening the Glass address again shows the sign-in page and no protected data.",/Glass/Home Page,High,,Error_Handling,,,,,Click the user icon. Click 'Log out'.,Address of the signed-in page: https://app.localhost/ui,Objective 1: The user is signed out and the sign-in page is shown.,,
+,,,,,,,,,,,,,Click the browser Back button.,,"Objective 2: The sign-in page, or a prompt to sign in again, is shown. No Activity is shown.",,
+,,,,,,,,,,,,,Type the Glass address in the address bar and press Enter.,https://app.localhost/ui,"Objective 3: The sign-in page is shown and no Activity, count or sub-system status is shown.",,
+,[GLASS-HP-046] Top bar: the controls and their order,Draft,"The setup test [GLASS-HP-001] 'Home page setup: sub-systems, context, rule and open Activities (run once)' has been run once. The left bar holds 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.","Objectives:
+1. The top bar shows, from left to right, the Active Alarms count, the Sub-System Status icon, the date and time, and the user icon.",/Glass/Home Page,Low,,Regression,,,,,Maximize the browser window. Look at the top bar from left to right.,,"Objective 1: The top bar shows 'Active Alarms: <n>', the Sub-System Status icon, the clock with the date, and the user icon, in that order.",,
+,[GLASS-HP-047] Session - Token renewal: one silent renewal per access-token lifetime,Draft,"The setup test [GLASS-HP-001] 'Home page setup: sub-systems, context, rule and open Activities (run once)' has been run once. The left bar holds 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.","Objectives:
+1. About 1 minute before the access token expires, Glass renews it silently: the console logs 'Glass Token will expire soon. Renewing token...' and then 'Glass Token was renewed!', about every 4 minutes.
+2. Each renewal makes one request to the identity provider's token address, never several within the same minute.
+3. No 'Session Timeout' pop-up window appears, and requests made across a renewal keep succeeding.",/Glass/Home Page,Normal,,Regression,,,,,"Press F12. In the developer tools, open 'Console'. Open 'Network' in a second panel or switch to it, and enter 'openid-connect/token' in its filter.","Glass renews the access token silently about 1 minute before it expires. The access token lasts 300 seconds, so a renewal happens about every 4 minutes.",Setup step: the console and the filtered Network list are open and empty of renewal lines.,,
+,,,,,,,,,,,,,Leave the application open and idle for 10 minutes.,,"Objective 1: For each renewal the console logs 'Glass Token will expire soon. Renewing token...' once, then 'Glass Token was renewed!', about 4 minutes apart.
+Objective 2: Each renewal adds one request to the token address; there are never several within the same minute.
+Objective 3: No 'Session Timeout' pop-up window appears.",,
+,,,,,,,,,,,,,"Open each Activity, then the Sub-System Status drop-down, across one more renewal.",,Objective 3: Every request made across the renewal returns a success status in the Network list; none returns 401. The one-request-per-renewal pattern still holds.,,
+,[GLASS-HP-048] Session - Token renewal: a brief identity-provider outage recovers,Draft,"The setup test [GLASS-HP-001] 'Home page setup: sub-systems, context, rule and open Activities (run once)' has been run once. The left bar holds 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.","Objectives:
+1. When a renewal fails, Glass retries: the console logs 'Failed to renew Glass Token:' and 'Retrying Glass Token renewal in 2000ms (attempt 2 of 4)...', and no pop-up window appears.
+2. When the identity provider is reachable again before the retries are used up, a later attempt succeeds and the console logs 'Glass Token was renewed!', with no 'Session Timeout' pop-up window and no reload.
+3. The next renewal succeeds at the first attempt.",/Glass/Home Page,High,,Error_Handling,,,,,"Press F12. In the developer tools, open 'Console'. Wait for the line 'Glass Token was renewed!'.","Glass renews the access token silently about 1 minute before it expires. The access token lasts 300 seconds, so a renewal happens about every 4 minutes.",Setup step: one renewal has completed and no pop-up window was shown.,,
+,,,,,,,,,,,,,Block the identity provider straight away. Wait for the next renewal. Watch the console.,"Pattern: http://localhost/keycloak/*
+In the browser developer tools press F12, open 'Network request blocking', add the pattern and turn blocking on. The identity provider is http://localhost/keycloak/realms/glass.",Objective 1: The console logs 'Failed to renew Glass Token:' and then 'Retrying Glass Token renewal in 2000ms (attempt 2 of 4)...'. No pop-up window appears.,,
+,,,,,,,,,,,,,Turn blocking off within 5 seconds of the first retry line. Watch the console and the open Activity.,,"Objective 2: A later attempt succeeds: the console logs 'Glass Token was renewed!' and no further retry line. No 'Session Timeout' pop-up window appears at any point, and the open Activity keeps loading data without refreshing the page.",,
+,,,,,,,,,,,,,Wait for the following renewal.,,"Objective 3: The console logs 'Glass Token was renewed!' with no retry line, and the session continues.",,
+,[GLASS-HP-049] Session Timeout pop-up window: shown when renewal gives up; stays open,Draft,"The setup test [GLASS-HP-001] 'Home page setup: sub-systems, context, rule and open Activities (run once)' has been run once. The left bar holds 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.","Objectives:
+1. When silent renewal gives up, a blocking pop-up window titled 'Session Timeout' reads 'Your session has expired requiring you to sign in again.', and Glass does not go to the identity provider by itself.
+2. The pop-up window cannot be dismissed: it has no close button, a click outside it is ignored, Escape does nothing, and it offers only 'Sign in'.
+3. When the access token itself then expires, the pop-up window still reads 'Session Timeout' and no second pop-up window appears.
+4. After the block is removed and the page is refreshed, Glass goes to the identity provider, the shell loads, and no 'Session Timeout' pop-up window is left.",/Glass/Home Page,High,,Positive,,,,,Block the identity provider. Wait until the pop-up window appears. Do not click anything. Record how long it took.,"Pattern: http://localhost/keycloak/*
+In the browser developer tools press F12, open 'Network request blocking', add the pattern and turn blocking on. The identity provider is http://localhost/keycloak/realms/glass.
+Glass renews the access token silently about 1 minute before it expires. The access token lasts 300 seconds, so a renewal happens about every 4 minutes.",Objective 1: The pop-up window 'Session Timeout' reads 'Your session has expired requiring you to sign in again.'. The browser is still on the Glass page; it was not sent to the identity provider. Record how long it took.,,
+,,,,,,,,,,,,,Click outside the pop-up window. Press Escape. Look for a close button.,,"Objective 2: The pop-up window stays. It has no close button, and 'Sign in' is its only action. The shell behind it cannot be used.",,
+,,,,,,,,,,,,,"Wait until the access token expires, about 30 seconds after the pop-up window appeared. Do not click anything.",,Objective 3: The pop-up window still reads 'Session Timeout'. It does not change its title or appear a second time.,,
+,,,,,,,,,,,,,Turn blocking off. Press F5. Sign in as glass if asked.,Sign in at https://app.localhost/ui as glass / Firewall1 (administrator),"Objective 4: The browser goes to the identity provider, or straight back to Glass if its session is active. The shell loads with its data and no 'Session Timeout' pop-up window is left on screen.",,
+,"[GLASS-HP-050] Session Timeout pop-up window: signing in again, Back, Enter, self-closing",Draft,"The setup test [GLASS-HP-001] 'Home page setup: sub-systems, context, rule and open Activities (run once)' has been run once. The left bar holds 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.","Objectives:
+1. The 'Sign in' button has the focus, so pressing Enter starts the sign-in.
+2. After 'Sign in' is clicked and the Back button is pressed at the identity provider's login page without signing in, Glass shows the pop-up window with 'Sign in' enabled, not stuck on 'Signing in…', and no error text.
+3. After the user signs in again, the pop-up window closes by itself, requests succeed, and no new pop-up window appears in the next minute.",/Glass/Home Page,Normal,,Edge_Case,,,,,Block the identity provider. Wait until the 'Session Timeout' pop-up window appears. Turn blocking off.,"Pattern: http://localhost/keycloak/*
+In the browser developer tools press F12, open 'Network request blocking', add the pattern and turn blocking on. The identity provider is http://localhost/keycloak/realms/glass.
+Glass renews the access token silently about 1 minute before it expires. The access token lasts 300 seconds, so a renewal happens about every 4 minutes.",Setup step: the pop-up window 'Session Timeout' is on screen and blocking is off.,,
+,,,,,,,,,,,,,"Click 'Sign in'. At the identity provider's login page, click the browser Back button without signing in.","Setup method needed: a way to end the identity provider's own session without ending the Glass tab, so that its login page is shown; with an active session it returns to Glass at once and Back cannot be tested",Objective 2: Glass is shown again with the pop-up window still up. The 'Sign in' button is enabled and does not read 'Signing in…'. No error text is shown.,,
+,,,,,,,,,,,,,Press Enter.,,"Objective 1: The browser goes to the identity provider, as if 'Sign in' were clicked.",,
+,,,,,,,,,,,,,Sign in at the identity provider.,Sign in as glass / Firewall1 (administrator),Objective 3: Glass is shown again and the pop-up window is gone.,,
+,,,,,,,,,,,,,Use the application straight away: click each Activity and open the Sub-System Status drop-down.,,Objective 3: Each view loads its data and the drop-down lists the sub-systems. No session pop-up window is shown.,,
+,,,,,,,,,,,,,Keep watching for 1 minute without clicking.,,Objective 3: No pop-up window appears.,,
+,[GLASS-HP-051] Session Timeout pop-up window: sign-in service unreachable on 'Sign in',Draft,"The setup test [GLASS-HP-001] 'Home page setup: sub-systems, context, rule and open Activities (run once)' has been run once. The left bar holds 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.","Objectives:
+1. With the identity provider unreachable, clicking 'Sign in' shows 'Could not reach the sign-in service. Check your connection and try again.' and the 'Sign in' button is enabled again.
+2. After the identity provider is reachable again, clicking 'Sign in' redirects to it and the sign-in can be completed.",/Glass/Home Page,Normal,,Error_Handling,,,,,"Press F5 straight after sign-in, once the shell has loaded. Within about 3 minutes, before the first renewal, block the identity provider. Wait until the 'Session Timeout' pop-up window appears. Turn blocking off.","Pattern: http://localhost/keycloak/*
+In the browser developer tools press F12, open 'Network request blocking', add the pattern and turn blocking on. The identity provider is http://localhost/keycloak/realms/glass.
+The page refresh matters: once the page has read the identity provider's settings, 'Sign in' goes to the blocked address and the browser shows its own error page instead of the pop-up window message.
+Glass renews the access token silently about 1 minute before it expires. The access token lasts 300 seconds, so a renewal happens about every 4 minutes.",Setup step: the pop-up window 'Session Timeout' is on screen and blocking is off.,,
+,,,,,,,,,,,,,Turn blocking on again. Click 'Sign in'.,Pattern: http://localhost/keycloak/*,Objective 1: The pop-up window shows 'Could not reach the sign-in service. Check your connection and try again.' and the 'Sign in' button is enabled.,,
+,,,,,,,,,,,,,Turn blocking off. Click 'Sign in'. Sign in at the identity provider.,Sign in as glass / Firewall1 (administrator),"Objective 2: The browser goes to the identity provider, the sign-in completes and the shell loads with no pop-up window.",,
+,"[GLASS-HP-052] Sign-in Failed pop-up window: a failed sign-in is reported, not relabeled",Draft,"Glass running at https://app.localhost/ui. Sign in as glass / Firewall1 (administrator). Chrome or Edge, maximized window.","Objectives:
+1. A sign-in that fails shows a blocking pop-up window titled 'Sign-in Failed' that reads 'Sign-in could not be completed. Please try again.', cannot be dismissed and offers one 'Sign in' action.
+2. Left on screen for a minute, the pop-up window still reads 'Sign-in Failed' and is not relabeled 'Session Timeout'.
+3. With the identity provider unreachable, clicking 'Sign in' shows 'Could not reach the sign-in service. Check your connection and try again.' and the button is enabled again.
+4. When a session expired first and a sign-in then fails, the pop-up window reads 'Sign-in Failed'.",/Glass/Home Page,Normal,,Error_Handling,,,,,Make the sign-in fail: open the sign-in return address with a wrong value.,"https://app.localhost/ui/signin-oidc?code=x&state=x
+Setup method needed: confirm that a wrong 'state' value makes the sign-in fail; the old test only says to corrupt the 'state' or 'code' value of the return address. Record the method used.",Objective 1: A pop-up window titled 'Sign-in Failed' reads 'Sign-in could not be completed. Please try again.'.,,
+,,,,,,,,,,,,,Click outside the pop-up window. Press Escape. Look for a close button.,,Objective 1: The pop-up window stays. It has no close button and 'Sign in' is its only action.,,
+,,,,,,,,,,,,,Leave the pop-up window for 1 minute without touching it.,,Objective 2: The pop-up window still reads 'Sign-in Failed'.,,
+,,,,,,,,,,,,,Block the identity provider. Click 'Sign in'.,"Pattern: http://localhost/keycloak/*
+In the browser developer tools press F12, open 'Network request blocking', add the pattern and turn blocking on. The identity provider is http://localhost/keycloak/realms/glass.",Objective 3: The pop-up window shows 'Could not reach the sign-in service. Check your connection and try again.' and the 'Sign in' button is enabled.,,
+,,,,,,,,,,,,,Turn blocking off. Open the Glass address in a new tab and sign in. Block the identity provider again and wait until 'Session Timeout' shows. Turn blocking off. Open the sign-in return address of step 1.,"Sign in at https://app.localhost/ui as glass / Firewall1 (administrator)
+Sign-in return address of step 1","Objective 4: The pop-up window reads 'Sign-in Failed', not 'Session Timeout'.",,
+,[GLASS-HP-053] Session: the same user in two browser tabs,Draft,"The setup test [GLASS-HP-001] 'Home page setup: sub-systems, context, rule and open Activities (run once)' has been run once. The left bar holds 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.
+
+From the setup test: 'HP Context', 'HP Rule' and 'HP Alarm'.","Objectives:
+1. An Activity added in one tab does not appear in the other tab, and no icon is duplicated in either.
+2. An Activity added in one tab is not lost when the other tab saves its own list.
+3. Both tabs receive a new alarm and show the new Active Alarms count.
+4. After the user logs out in one tab, the other tab shows 'Session Timeout' at its next renewal with the sign-in action, and is not redirected by itself.",/Glass/Home Page,Normal,,Risk-Based,,,,,"In tab A, remove 'Context Viewer' and 'Object Navigator' so that only 'Alarm' is open. Open a second tab, tab B, with the Glass address and sign in as the same user.",Sign in at https://app.localhost/ui as glass / Firewall1 (administrator),Setup step: both tabs show only 'Alarm' in the left bar.,,
+,,,,,,,,,,,,,"In tab A, click '+', select 'Object Navigator' and click 'Add 1 Activity'. Look at tab B.",,Objective 1: Tab B still shows only 'Alarm' and tab A shows 'Alarm' and 'Object Navigator'. No icon is duplicated.,,
+,,,,,,,,,,,,,"In tab B, without refreshing the page, add 'Context Viewer' the same way. Refresh tab A.",,"Objective 2: Tab A shows 'Alarm', 'Object Navigator' and 'Context Viewer'.
+If 'Object Navigator' is missing, record a user-confusion issue: an Activity added in another tab is lost without warning.",,
+,,,,,,,,,,,,,"With both tabs open, open the System Simulator web page in a third tab. On the 'Live' tab, simulate the door of 'HP Context' forced open.",System Simulator: https://app.localhost/systemsimulator/,"Objective 3: Both tabs show a new 'HP Alarm' in their Alarm activity and the same new 'Active Alarms' count, without refreshing the page.",,
+,,,,,,,,,,,,,Log out in tab A. Keep using tab B.,,Objective 4: Tab A shows the sign-in page. Tab B is not signed out and is not redirected.,,
+,,,,,,,,,,,,,"Wait in tab B for its next 'Glass Token was renewed!' line, then for the following renewal. Watch tab B and its console.","Glass renews the access token silently about 1 minute before it expires. The access token lasts 300 seconds, so a renewal happens about every 4 minutes.
+Developer tools: F12, 'Console' in tab B.","Objective 4: Tab B shows 'Session Timeout' with 'Sign in' and is not sent to the identity provider by itself.
+The console reads 'The identity provider rejected the refresh token, so its session is already gone and renewal cannot succeed. Not retrying.' with no 'Retrying Glass Token renewal' line.",,
+,,,,,,,,,,,,,"In tab B, click 'Sign in'.",,Objective 4: Tab B goes to the identity provider.,,
+,,,,,,,,,,,,,"In the tab you keep, click 'Sign in' if needed, then add 'Context Viewer' and 'Object Navigator' and drag the icons into the order Alarm, Context Viewer, Object Navigator.",,"The bar shows 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.",,
+,[GLASS-HP-054] Shell - Glass server outage: open Activities and Settings tabs survive,Draft,"The setup test [GLASS-HP-001] 'Home page setup: sub-systems, context, rule and open Activities (run once)' has been run once. The left bar holds 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.","Objectives:
+1. While the Glass server cannot be reached and the identity provider can, after a silent token renewal the open Activities are unchanged: none is removed and the list is not replaced by a new 'Alarm'.
+2. The Settings view still offers its tabs and does not fall back to 'No components were discovered for this environment.'.
+3. After the Glass server can be reached again, everything works without refreshing the page, with the same Activities in the same order.",/Glass/Home Page,High,,Risk-Based,,,,,Record the open Activities and their order. Open the browser developer tools. Block the Glass server requests but not the identity provider. Wait for one renewal.,"Pattern: Setup method needed: the URL patterns of the Glass server requests, taken from the Network tab; do not block http://localhost/keycloak/*. Stopping the gateway is not an option because it also routes the identity provider. Record the patterns blocked.
+Glass renews the access token silently about 1 minute before it expires. The access token lasts 300 seconds, so a renewal happens about every 4 minutes.","Objective 1: The bar still shows 'Alarm', 'Context Viewer' and 'Object Navigator' in the recorded order after the renewal line 'Glass Token was renewed!'.",,
+,,,,,,,,,,,,,Click Settings. Click each tab.,,"Objective 2: The Settings tabs 'Alarms', 'Contexts', 'Logging', 'Rules', 'Streaming' and 'Sub-Systems' are still listed. 'No components were discovered for this environment.' is not shown.",,
+,,,,,,,,,,,,,Turn blocking off. Click each Activity and Settings > Sub-Systems.,,"Objective 3: Each view loads without refreshing the page, and the bar shows the same Activities in the same order.",,
+,[GLASS-HP-055] Shell start-up: configuration service or identity provider unreachable,Draft,"The setup test [GLASS-HP-001] 'Home page setup: sub-systems, context, rule and open Activities (run once)' has been run once. The left bar holds 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.
+
+Also needed:
+- A PowerShell window is open on the Glass host, in the Glass folder that holds docker-compose.yml and devcompose.ps1. If Glass was started with devcompose.ps1, use '.\devcompose.ps1 stop <service>' and '.\devcompose.ps1 start <service>' in place of 'docker compose stop <service>' and 'docker compose start <service>'.","Objectives:
+1. With the configuration service stopped, a new tab tells the user that Glass cannot reach its configuration service and offers a way to try again.
+2. With the configuration service started, a page refresh loads the shell normally.
+3. A tab whose sign-in is still valid loads while the identity provider is stopped.
+4. With the identity provider stopped, a new tab tells the user that Glass cannot reach the sign-in service and offers a way to try again.
+5. With the identity provider started, the sign-in page or Glass opens and the shell loads after sign-in.",/Glass/Home Page,High,,Error_Handling,,,,,"Keep this tab, tab A, open. At the command prompt, stop the configuration service. Open the Glass address in a new tab, tab B, with the browser console open.","docker compose stop configuration
+Glass address: https://app.localhost/ui
+Developer tools: F12, 'Console', opened before the page loads.","Objective 1: The page tells the user that Glass cannot reach its configuration service and offers a way to try again.
+If the page stays blank, record a defect (silent failure).",,
+,,,,,,,,,,,,,Start the configuration service. Refresh tab B.,docker compose start configuration,Objective 2: The shell loads and shows the Activities. Sign in as glass if asked.,,
+,,,,,,,,,,,,,"Close tab B. Within 3 minutes of tab A's sign-in or of a 'Glass Token was renewed!' line in its console, stop the identity provider. Refresh tab A.","docker compose stop keycloak
+Tab A shows 'Session Timeout' at its next renewal because the identity provider is stopped.",Objective 3: Tab A loads the shell with its Activities.,,
+,,,,,,,,,,,,,"With the identity provider still stopped, open the Glass address in a new tab, tab C, with the console open.","Glass address: https://app.localhost/ui
+A new tab holds no sign-in, so Glass must contact the identity provider before it can show anything.","Objective 4: The page tells the user that Glass cannot reach the sign-in service and offers a way to try again.
+If the page stays blank, record a defect (silent failure).",,
+,,,,,,,,,,,,,Start the identity provider. Refresh tab C.,docker compose start keycloak,"Objective 5: The identity provider's sign-in page is shown, or Glass opens at once if the session is still active. After signing in as glass, the shell loads.",,
+,[GLASS-HP-056] Shell: an Activity's service is stopped; the shell loads,Draft,"The setup test [GLASS-HP-001] 'Home page setup: sub-systems, context, rule and open Activities (run once)' has been run once. The left bar holds 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.
+
+Also needed:
+- A PowerShell window is open on the Glass host, in the Glass folder that holds docker-compose.yml and devcompose.ps1. If Glass was started with devcompose.ps1, use '.\devcompose.ps1 stop <service>' and '.\devcompose.ps1 start <service>' in place of 'docker compose stop <service>' and 'docker compose start <service>'.","Objectives:
+1. With the service of an Activity stopped, the shell still loads, and the other Activities and the Settings tabs are available.
+2. The 'Add Activities' pop-up window does not offer the Activity of the stopped service and still offers 'Object Navigator' and 'Context Viewer'.
+3. After the service starts and Glass reads the registered services again, at the next silent renewal or after refreshing the page, the Activity is offered again, can be added and shows its content.",/Glass/Home Page,High,,Error_Handling,,,,,"Click the 'x' of 'Alarm'. At the command prompt, stop the Alarm Manager service. Press F5.",docker compose stop alarm-manager,"Objective 1: The shell loads. 'Context Viewer' and 'Object Navigator' open and show their content, and Settings shows its tabs.",,
+,,,,,,,,,,,,,Click '+'.,,"Objective 2: The pop-up window opens. 'Alarm' is not offered. 'Object Navigator' and 'Context Viewer' are offered, each marked 'Already Added'.",,
+,,,,,,,,,,,,,"Click 'Cancel'. At the command prompt, start the Alarm Manager service. Press F5, or wait for the next 'Glass Token was renewed!' line. Click '+'.","docker compose start alarm-manager
+Glass renews the access token silently about 1 minute before it expires. The access token lasts 300 seconds, so a renewal happens about every 4 minutes.",Objective 3: 'Alarm' is offered.,,
+,,,,,,,,,,,,,Select 'Alarm'. Click 'Add 1 Activity'. Click the 'Alarm' icon.,,Objective 3: The 'Alarm' Activity opens and lists the alarms.,,
+,,,,,,,,,,,,,"Drag the icons into the order Alarm, Context Viewer, Object Navigator.",,"The bar shows 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.",,
+,[GLASS-HP-057] Shell - Component loading: 'Failed to load this component' and Retry,Draft,"The setup test [GLASS-HP-001] 'Home page setup: sub-systems, context, rule and open Activities (run once)' has been run once. The left bar holds 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.
+
+Also needed:
+- A PowerShell window is open on the Glass host, in the Glass folder that holds docker-compose.yml and devcompose.ps1. If Glass was started with devcompose.ps1, use '.\devcompose.ps1 stop <service>' and '.\devcompose.ps1 start <service>' in place of 'docker compose stop <service>' and 'docker compose start <service>'.","Objectives:
+1. When the service of an open Activity is stopped, selecting that Activity shows 'Failed to load this component' with a 'Retry' button.
+2. 'Retry' refreshes the page, and once the service is running the Activity shows its content.",/Glass/Home Page,Normal,,Error_Handling,,,,,"Click 'Context Viewer'. Press F5. At the command prompt, stop the Alarm Manager service. Click 'Alarm'.","docker compose stop alarm-manager
+The page refresh comes first: an Activity already shown since the page loaded stays in memory and keeps showing after its service stops.","Objective 1: The pane shows 'Failed to load this component' with a 'Retry' button. Record the line under the title.
+If the line under the title speaks of a 'settings component' for an Activity, record a user-confusion issue.",,
+,,,,,,,,,,,,,"At the command prompt, start the Alarm Manager service and wait until it is running. Click 'Context Viewer', then 'Alarm', without refreshing the page.",docker compose start alarm-manager,"Objective 1: Record what the pane shows.
+If 'Failed to load this component' is still shown, record a user-confusion issue: an operator who does not press 'Retry' keeps seeing the failure after the service is back.",,
+,,,,,,,,,,,,,Click 'Retry'.,,Objective 2: The page refreshes and the 'Alarm' Activity shows the alarms.,,
+,"[GLASS-HP-058] Shell: after an upgrade, a normal load shows the new version",Draft,"The setup test [GLASS-HP-001] 'Home page setup: sub-systems, context, rule and open Activities (run once)' has been run once. The left bar holds 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.","Objectives:
+1. After Glass is upgraded, a normal load of the page, without a hard refresh, shows the new version in 'About Glass'.
+2. Every Activity and Settings tab then loads; none shows 'Failed to load this component' because the browser kept a file of the previous build.",/Glass/Home Page,Low,,Regression,,,,,Click the user icon. Click 'About'. Record the version of each service. Close the pop-up window and the browser tab without clearing the cache.,,Setup step: the versions before the upgrade are recorded.,,
+,,,,,,,,,,,,,"Upgrade Glass. Open the Glass address in the same browser profile with a normal load, not a hard refresh. Open 'About'.","Setup method needed: the upgrade procedure and a newer Glass build; none is recorded for the test environment. Record both build versions and the method used.
+Glass address: https://app.localhost/ui","Objective 1: 'About Glass' shows the upgraded version numbers, and nothing on screen shows the previous build.",,
+,,,,,,,,,,,,,Click each Activity and each Settings tab.,,Objective 2: Every view loads. 'Failed to load this component' is not shown.,,
+,[GLASS-HP-059] Shell: the layout is correct in each supported desktop browser,Draft,"The setup test [GLASS-HP-001] 'Home page setup: sub-systems, context, rule and open Activities (run once)' has been run once. The left bar holds 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.","Objectives:
+1. In Chrome, Edge, Firefox and Safari at 1920x1080, the shell shows its layout, icons and fonts, with nothing clipped or overlapping.",/Glass/Home Page,Normal,,Positive,,,,,"Open the Glass address in Chrome at 1920x1080. Sign in. Look at the left bar, the top bar and an Activity.","Glass address: https://app.localhost/ui
+Chrome","Objective 1: The left bar, the top bar and the Activity show their layout, icons and fonts. Nothing is clipped or overlapping.",,
+,,,,,,,,,,,,,Repeat in Edge.,Edge,"Objective 1: The left bar, the top bar and the Activity show their layout, icons and fonts. Nothing is clipped or overlapping.",,
+,,,,,,,,,,,,,Repeat in Firefox.,"Firefox
+Data needed: a machine with Firefox that can reach the Glass address; record the machine","Objective 1: The left bar, the top bar and the Activity show their layout, icons and fonts. Nothing is clipped or overlapping.",,
+,,,,,,,,,,,,,Repeat in Safari.,"Safari
+Data needed: a macOS machine with Safari that can reach the Glass address; none is recorded for the test environment. Record the machine","Objective 1: The left bar, the top bar and the Activity show their layout, icons and fonts. Nothing is clipped or overlapping.",,
+,[GLASS-HP-060] Shell: navigation sweep in both themes with no console errors,Draft,"The setup test [GLASS-HP-001] 'Home page setup: sub-systems, context, rule and open Activities (run once)' has been run once. The left bar holds 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.","Objectives:
+1. Every entry point reaches its page: the Glass icon, each open Activity, Settings and Log out.
+2. The browser console shows no error during the sweep.
+3. In both Dark and Light themes, the text, icons and contrast of the left bar, the top bar and each page are readable.",/Glass/Home Page,High,,Regression,,,,,"Press F12 and open 'Console'. Clear it. Choose the Dark theme. Click the Glass icon, each Activity, then Settings and each of its tabs.",Run this test against each new build.,"Objective 1: Each click shows its page.
+Objective 2: The console shows no error.
+Objective 3: Text, icons and contrast are readable on every page in Dark.",,
+,,,,,,,,,,,,,Choose the Light theme. Repeat the clicks of step 1.,,"Objective 1: Each click shows its page.
+Objective 2: The console shows no error.
+Objective 3: Text, icons and contrast are readable on every page in Light.",,
+,,,,,,,,,,,,,"Click the user icon, then 'Log out'.",,"Objective 1: The sign-in page is shown.
+Objective 2: The console shows no error.
+If the console shows an error, record it as a defect with its text.",,
+,,,,,,,,,,,,,Sign in as glass and choose the theme you started with.,Sign in at https://app.localhost/ui as glass / Firewall1 (administrator),The shell uses the starting theme.,,

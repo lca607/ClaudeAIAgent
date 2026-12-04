@@ -1,10 +1,15 @@
-import json, subprocess, sys, os
+import json, os, subprocess, sys, tempfile
 HOOK = os.path.join(os.path.dirname(__file__), "guard_glass.py")
 AGENT = "C:/Users/lca/Repos/ClaudeAIAgent"
 G = "C:/Users/lca/Repos/glass"
 
 def B(cmd, cwd=AGENT): return {"tool_name": "Bash", "tool_input": {"command": cmd}, "cwd": cwd}
 def F(tool, cwd=AGENT, **kw): return {"tool_name": tool, "tool_input": kw, "cwd": cwd}
+
+# an ad-hoc script (not under tools/) that writes a file, for the denied-operations cases
+WRITER = os.path.join(tempfile.gettempdir(), "guard_test_writer.py")
+with open(WRITER, "w", encoding="utf-8") as fh:
+    fh.write("open('out.txt', 'w').write('x')\n")
 
 # want: 0 = allow silently, "ask" = force approval prompt, 2 = block
 cases = [
@@ -16,7 +21,7 @@ cases = [
     (0, B(f"git -C {G} log --oneline -5 2>&1"), "git log with 2>&1"),
     (0, B(f"git -C {G} status --short"), "git status"),
     (0, B(f"git -C {G} branch"), "git branch list"),
-    ("ask", B(f"python tools/extract.py \"{G}/docs/GlassTestingDocs/Glass Application Directory.xlsx\" > output/baseline.json"), "extract workbook to output (conservative prompt: write cmd naming docs)"),
+    ("ask", B(f"python tools/extract.py \"{G}/qa/glass-manual-test-plan/Glass Application Directory.xlsx\" > output/baseline.json"), "extract workbook to output (conservative prompt: write cmd naming qa)"),
     (0, B("ls -la /c/Users/lca/Repos/glass/Services"), "ls glass"),
     (0, B("echo hi > output/a.txt"), "write in agent repo"),
     (0, B(f"cat {G}/Services/Glass.SecretVault.Service/appsettings.json"), "cat appsettings"),
@@ -26,17 +31,17 @@ cases = [
     (0, F("Glob", path=G, pattern="**/*.env"), "Glob for env files"),
     (0, B(f"grep -r password {G}"), "shell recursive grep over glass"),
     (0, B(f"cat {G}/environment/aspnetservices.env"), "cat env file"),
-    (0, F("Read", file_path=G + "/docs/GlassTestingDocs/TestPlan/csv/TestSuite_Settings.csv"), "Read docs: no prompt"),
-    # ---- writes into glass/docs: always force an approval prompt
-    ("ask", F("Write", file_path=G + "/docs/GlassTestingDocs/TestPlan/notes.md"), "Write in docs -> prompt"),
-    ("ask", F("Edit", file_path=G + "/docs/GlassTestingDocs/Glass Application Directory.xlsx"), "Edit workbook -> prompt"),
-    ("ask", B(f"cp output/x.csv {G}/docs/GlassTestingDocs/TestPlan/csv/x.csv"), "shell cp into docs -> prompt"),
-    ("ask", B(f"Copy-Item output/a.xlsx '{G}/docs/GlassTestingDocs/TestPlan/GlassUXSuggestions.xlsx'"), "PowerShell Copy-Item into docs -> prompt"),
-    # ---- block: Glass outside docs
+    (0, F("Read", file_path=G + "/qa/glass-manual-test-plan/TestPlan/csv/TestSuite_Settings.csv"), "Read qa: no prompt"),
+    # ---- writes into glass/qa/glass-manual-test-plan: always force an approval prompt
+    ("ask", F("Write", file_path=G + "/qa/glass-manual-test-plan/TestPlan/notes.md"), "Write in qa -> prompt"),
+    ("ask", F("Edit", file_path=G + "/qa/glass-manual-test-plan/Glass Application Directory.xlsx"), "Edit workbook -> prompt"),
+    ("ask", B(f"cp output/x.csv {G}/qa/glass-manual-test-plan/TestPlan/csv/x.csv"), "shell cp into qa -> prompt"),
+    ("ask", B(f"Copy-Item output/a.xlsx '{G}/qa/glass-manual-test-plan/TestPlan/GlassUXSuggestions.xlsx'"), "PowerShell Copy-Item into qa -> prompt"),
+    # ---- block: Glass outside qa/glass-manual-test-plan
     (2, F("Write", file_path=G + "/Services/x.cs"), "Write source"),
     (2, F("Edit", file_path="C:\\Users\\lca\\Repos\\glass\\package.json"), "Edit via backslash path"),
-    (2, F("Edit", file_path=G + "/docs/../Services/x.cs"), "Edit via ../ traversal"),
-    (2, B(f"cp output/a.cs {G}/docs/../Services/a.cs"), "shell cp via docs/../ traversal"),
+    (2, F("Edit", file_path=G + "/qa/glass-manual-test-plan/../Services/x.cs"), "Edit via ../ traversal"),
+    (2, B(f"cp output/a.cs {G}/qa/glass-manual-test-plan/../Services/a.cs"), "shell cp via qa/glass-manual-test-plan/../ traversal"),
     (2, F("Write", file_path="Services/x.cs", cwd=G), "Write relative with cwd=glass"),
     (2, B("echo x > /c/Users/lca/Repos/glass/foo.txt"), "redirect via Git-Bash path"),
     (2, B(f"sed -i s/a/b/ {G}/README.md"), "sed -i"),
@@ -76,7 +81,7 @@ cases = [
     (0, B(f"git -C {G} diff --name-status HEAD...origin/main -- Services"), "git diff three-dot vs main"),
     (0, B(f"git -C {G} for-each-ref refs/remotes/origin"), "git for-each-ref"),
     (0, B(f"git -C {G} show origin/main:version.json"), "git show file on main"),
-    ("ask", B("python tools/branch_report.py", cwd=AGENT), "branch report (conservative prompt: script names glass/docs)"),
+    ("ask", B("python tools/branch_report.py", cwd=AGENT), "branch report (conservative prompt: script names glass/qa/glass-manual-test-plan)"),
     ("ask", B('python "$D/some_script.py"'), "script path via variable: cannot inspect -> prompt"),
     ("ask", B("python missing_script.py"), "script that does not exist: cannot inspect -> prompt"),
     ("ask", B('python "C:/Users/lca/Repos/ClaudeAIAgent/tools/branch_report.py"'), "quoted script path is inspected (names docs -> prompt)"),
@@ -84,22 +89,22 @@ cases = [
     (2, B(f"git -C {G} fetch origin"), "git fetch (changes .git) blocked"),
     (2, B(f"git -C {G} pull"), "git pull blocked"),
     (2, B(f"git -C {G} switch main"), "git switch blocked"),
-    # ---- browser (Playwright MCP)
-    (0, F("mcp__playwright__browser_navigate", url="https://app.localhost/ui"), "browser: open Glass UI"),
-    (0, F("mcp__playwright__browser_navigate", url="https://app.localhost/ui/alarms?x=1"), "browser: open Glass sub-page"),
-    (0, F("mcp__playwright__browser_snapshot"), "browser: page snapshot"),
-    (0, F("mcp__playwright__browser_click", element="Map View", ref="e12"), "browser: click"),
-    (0, F("mcp__playwright__browser_take_screenshot", filename="alarm-manager-list.png"), "browser: screenshot, relative name"),
-    (0, F("mcp__playwright__browser_take_screenshot", filename=AGENT + "/output/ux/a.png"), "browser: screenshot into output"),
-    (2, F("mcp__playwright__browser_navigate", url="https://example.com"), "browser: external site"),
-    (2, F("mcp__playwright__browser_navigate", url="https://app.localhost.evil.com/ui"), "browser: lookalike host"),
-    (2, F("mcp__playwright__browser_navigate", url="file:///C:/Users/lca/Repos/glass/secrets.env.example"), "browser: file:// URL"),
-    (2, F("mcp__playwright__browser_evaluate", function="() => document.cookie"), "browser: run JavaScript"),
-    (2, F("mcp__playwright__browser_run_code_unsafe", code="x"), "browser: run code unsafe"),
-    (2, F("mcp__playwright__browser_file_upload", paths=[G + "/environment/secretvault.env"]), "browser: upload local file"),
-    (2, F("mcp__playwright__browser_take_screenshot", filename=G + "/Services/a.png"), "browser: screenshot into Glass source"),
-    (2, F("mcp__playwright__browser_take_screenshot", filename=AGENT + "/.claude/a.png"), "browser: screenshot into own config"),
-    (2, F("mcp__playwright__browser_take_screenshot", filename="../../.claude/a.png"), "browser: screenshot with ../ escape"),
+     # ---- denied operations: any form, wherever a command starts
+    (2, B("$p = 'output/a.md'; Set-Content $p 'x'"), "Set-Content after a variable prefix"),
+    (2, B("Get-Content output/a.md | Out-File output/b.md"), "Out-File in a pipeline"),
+    (2, B("Remove-Item -Recurse output/old"), "Remove-Item in output"),
+    (2, B("Rename-Item output/a.md b.md"), "Rename-Item"),
+    (2, B("ls; rm output/a.md"), "rm after another command"),
+    (2, B("[System.IO.File]::WriteAllText('output/a.md', 'x')"), ".NET file write"),
+    (2, B("python -c \"import os; os.remove('output/a.md')\""), "python -c delete"),
+    (2, B('pwsh -Command "Remove-Item output/a.md"'), "Remove-Item inside pwsh -Command"),
+    (2, B(f'python "{WRITER}"'), "ad-hoc script that writes a file"),
+    # ---- mentions are not commands
+    (0, B('Select-String -Path README.md -Pattern "Remove-Item"'), "a denied command named inside quotes"),
+    (0, B("git log --grep rm --oneline"), "rm as an argument, not a command"),
+    (0, B('grep -n "os.remove" tools/build_test_plan.py'), "a code write named inside quotes"),
+    (0, B("python tools/changed_tests.py output/x.xlsx"), "a tool under tools/ may write its outputs"),
+    # ---- MCP tools: blocked unless their server is listed in APPROVED_MCP
     (2, F("mcp__otherserver__do_thing"), "unapproved MCP server"),
 ]
 

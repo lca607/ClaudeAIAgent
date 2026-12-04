@@ -13,22 +13,31 @@ as the user's last fetch; the report shows when that was.
 import argparse
 import datetime as dt
 import json
-import re
+import shutil
 import subprocess
 from pathlib import Path
 
-DEFAULT_WORKBOOK = Path(r"C:\Users\lca\Repos\glass\docs\GlassTestingDocs\Glass Application Directory.xlsx")
+DEFAULT_WORKBOOK = Path(r"C:\Users\lca\Repos\glass\qa\glass-manual-test-plan\Glass Application Directory.xlsx")
 AGENT_ROOT = Path(__file__).resolve().parent.parent
 AREAS = ["Applications/glass-react/src", "Services", "Translators", "Libraries",
-         "SharedComponents", "docs/GlassTestingDocs"]
+         "SharedComponents", "qa/glass-manual-test-plan"]
 FETCH_STALE_DAYS = 7
 LIST_LIMIT = 60
-EVIDENCE_PATH = re.compile(r"((?:Applications|Services|Translators|Libraries|SharedComponents|WebClients)"
-                           r"/[\w./-]+\.(?:tsx?|jsx?|cs|json|ya?ml|sql|css|scss))")
+
+
+def git_exe():
+    """git from PATH, else the default Git for Windows install (a session may start without it on PATH)."""
+    found = shutil.which("git")
+    if found:
+        return found
+    for p in (r"C:\Program Files\Git\cmd\git.exe", r"C:\Program Files\Git\bin\git.exe"):
+        if Path(p).is_file():
+            return p
+    return "git"
 
 
 def _git(repo, *args):
-    r = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True,
+    r = subprocess.run([git_exe(), "-C", str(repo), *args], capture_output=True, text=True,
                        encoding="utf-8", errors="replace")
     return r.stdout.strip() if r.returncode == 0 else None
 
@@ -76,7 +85,7 @@ def build(repo, workbook=None):
         rep["warnings"].append(f"Checked out '{branch}', not main.")
     if behind:
         rep["warnings"].append(f"'{branch}' is {behind} commit(s) behind {base_ref}: "
-                               "behaviour on main may differ from what is analysed.")
+                               "behavior on main may differ from what is analyzed.")
     if ahead:
         rep["warnings"].append(f"'{branch}' has {ahead} commit(s) not on {base_ref}: "
                                "it contains changes that main does not have.")
@@ -91,11 +100,12 @@ def build(repo, workbook=None):
         rep["areas"][area] = {"changed_on_main": on_main_side, "changed_on_branch": on_branch_side}
 
     status = _lines(_git(repo, "status", "--porcelain"))
-    docs = [s for s in status if "docs/GlassTestingDocs" in s]
-    rep["uncommitted"] = {"total": len(status), "in_GlassTestingDocs": docs}
+    # -uall lists each untracked file; plain status collapses a new folder to one "?? qa/" line
+    docs = _lines(_git(repo, "status", "--porcelain", "-uall", "--", "qa/glass-manual-test-plan"))
+    rep["uncommitted"] = {"total": len(status), "in_manual_test_plan": docs}
     if status:
         rep["warnings"].append(f"{len(status)} uncommitted change(s) in the Glass working tree "
-                               f"({len(docs)} under docs/GlassTestingDocs).")
+                               f"({len(docs)} under qa/glass-manual-test-plan).")
 
     if workbook:
         rel = Path(workbook).resolve().relative_to(repo.resolve()).as_posix()
@@ -108,19 +118,6 @@ def build(repo, workbook=None):
         if differs_local:
             rep["warnings"].append("The requirements workbook has uncommitted local changes: "
                                    "the baseline is the working copy, not a committed version.")
-
-        # earlier derivation claims whose evidence files differ between the branch and main
-        derivs = sorted(Path(workbook).parent.glob("TestPlan/_req_derivation_*.json"))
-        changed_files = {line.split("\t")[-1] for a in rep["areas"].values()
-                         for line in a["changed_on_main"] + a["changed_on_branch"]}
-        if derivs and changed_files:
-            claims = json.loads(derivs[-1].read_text(encoding="utf-8")).get("claims", [])
-            hit = [{"id": c.get("id"), "file": p} for c in claims
-                   for p in set(EVIDENCE_PATH.findall(c.get("evidence", ""))) if p in changed_files]
-            rep["derivation_claims_affected"] = {"file": derivs[-1].name, "claims": hit}
-            if hit:
-                rep["warnings"].append(f"{len(hit)} earlier derivation claim(s) cite files that differ "
-                                       f"between '{branch}' and {base_ref}.")
     return rep
 
 
@@ -148,22 +145,18 @@ def to_markdown(rep):
                        *[f"- `{x}`" for x in a[side][:LIST_LIMIT]]]
                 if len(a[side]) > LIST_LIMIT:
                     md.append(f"- ... {len(a[side]) - LIST_LIMIT} more (see branch_report.json)")
-    d = rep.get("derivation_claims_affected")
-    if d and d["claims"]:
-        md += ["", f"## Earlier derivation claims citing files that differ ({d['file']})",
-               *[f"- `{c['id']}`: `{c['file']}`" for c in d["claims"][:LIST_LIMIT]]]
     u = rep.get("uncommitted")
-    if u and u["in_GlassTestingDocs"]:
-        md += ["", "## Uncommitted changes under docs/GlassTestingDocs",
-               *[f"- `{x}`" for x in u["in_GlassTestingDocs"]]]
+    if u and u["in_manual_test_plan"]:
+        md += ["", "## Uncommitted changes under qa/glass-manual-test-plan",
+               *[f"- `{x}`" for x in u["in_manual_test_plan"]]]
     md += ["", "Status codes: A added, M modified, D deleted, R renamed."]
     return "\n".join(md) + "\n"
 
 
 def write(rep, out):
     out = Path(out).resolve()
-    if not str(out).lower().startswith(str((AGENT_ROOT / "output").resolve()).lower()):
-        raise SystemExit(f"Refusing to write outside ClaudeAIAgent/output: {out}")
+    if not any(str(out).lower().startswith(str((AGENT_ROOT / r).resolve()).lower()) for r in ("output", "work")):
+        raise SystemExit(f"Refusing to write outside ClaudeAIAgent/output and ClaudeAIAgent/work: {out}")
     out.mkdir(parents=True, exist_ok=True)
     (out / "branch_report.json").write_text(json.dumps(rep, indent=2, ensure_ascii=False), encoding="utf-8")
     (out / "branch_report.md").write_text(to_markdown(rep), encoding="utf-8")

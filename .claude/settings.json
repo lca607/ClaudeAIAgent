@@ -10,7 +10,7 @@
     ],
 
     "ask": [
-      "Edit(//c/Users/lca/Repos/glass/docs/**)",
+      "Edit(//c/Users/lca/Repos/glass/qa/glass-manual-test-plan/**)",
       "Bash(python *)",
       "PowerShell(python *)"
     ],
@@ -45,11 +45,7 @@
     "Edit(//c/Users/lca/Repos/ClaudeAIAgent/.claude/**)",
     "Edit(//c/Users/lca/Repos/ClaudeAIAgent/CLAUDE.md)",
     "Edit(//c/Users/lca/Repos/ClaudeAIAgent/templates/test-writing-standard.md)",
-    
-    "mcp__playwright__browser_evaluate",
-    "mcp__playwright__browser_run_code_unsafe",
-    "mcp__playwright__browser_file_upload",
-    "mcp__playwright__browser_drop",
+    "Edit(//c/Users/lca/Repos/ClaudeAIAgent/work/**)",
 
     "Bash(git commit *)",
     "Bash(git push *)",
@@ -69,8 +65,8 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "^(Bash|PowerShell|Edit|Write|NotebookEdit|mcp__playwright__.*)$",
-        "hooks": [
+         "matcher": "^(Bash|PowerShell|Edit|Write|NotebookEdit|mcp__.*)$",
+         "hooks": [
           {
             "type": "command",
             "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard_glass.py\""

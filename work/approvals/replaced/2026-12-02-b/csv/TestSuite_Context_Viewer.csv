@@ -1,0 +1,494 @@
+﻿Key,Name,Status,Precondition,Objective,Folder,Priority,Component,Labels,Owner,Estimated Time,Coverage (Issues),Coverage (Pages),Test Script (Step-by-Step) - Step,Test Script (Step-by-Step) - Test Data,Test Script (Step-by-Step) - Expected Result,Test Script (Plain Text),Test Script (BDD)
+,[GLASS-CV-001] Context Viewer setup: sub-systems and test contexts (run once),Draft,"Glass running at https://app.localhost/ui. Sign in as glass / Firewall1 (administrator). Chrome or Edge, window at least 1280 pixels wide.","Objectives:
+1. 'Alarm', 'Context Viewer' and 'Object Navigator' are in the left navigation bar.
+2. Sub-systems 'Simulator A', 'Simulator B' and 'XProtect A' are added.
+3. 'Context A' (7 objects) and 'Context B' (no objects) are added.
+4. 'Context C' (15 objects of 8 System Simulator types: Alarm, Alarm State, Badge, Camera, Credential Holder, Door, Event Type and Web Page) and 'Context D' (4 objects from two sub-systems) are added.
+5. Seven 'Video' contexts with 1 to 13 XProtect A cameras are added.
+6. No other contexts exist.",/Glass/Context Viewer,High,,Setup,,,,,Check the left navigation bar. Add any missing activity with 'Add Activities'.,"Alarm
+Context Viewer
+Object Navigator","Objective 1: The left navigation bar shows 'Alarm', 'Context Viewer' and 'Object Navigator'.",,
+,,,,,,,,,,,,,Go to Settings > Sub-Systems. Click 'Add Sub-System'. Enter the data and save.,"Name: Simulator A
+Gateway: System Simulator
+Hostname: systemsimulator (default)
+Port: 10443 (default)
+Username: admin (default)
+Password: admin","Objective 2: 'Simulator A' appears in the sub-system list, and its status shows it is connected.
+If it does not connect, record an environment defect; the Context Viewer tests cannot run until it does.",,
+,,,,,,,,,,,,,Click 'Add Sub-System'. Enter the data and save.,"Name: Simulator B
+Gateway: System Simulator
+Hostname: Data needed: the hostname of a second System Simulator (not 'systemsimulator', which Simulator A uses)
+Port: Data needed: the port of the second System Simulator
+Username: admin (default)
+Password: admin","Objective 2: 'Simulator B' appears in the sub-system list, and its status shows it is connected. Its hostname and port differ from Simulator A's.
+If it does not connect, record an environment defect; GLASS-CV-027 and GLASS-CV-028 cannot run until it does.",,
+,,,,,,,,,,,,,Click 'Add Sub-System'. Enter the data and save.,"Name: XProtect A
+Gateway: Milestone XProtect
+Hostname: 192.168.111.53
+Port: 443
+Use HTTPS (recommended): checked
+Username: TEST
+Password: Firewall1@","Objective 2: 'XProtect A' appears in the sub-system list, saved with 'Validate SSL certificates (recommended)' checked, and its status shows it is connected.
+If 'SSL Error' is shown or it does not connect, record an environment defect; for 'SSL Error', uncheck the box and save again.",,
+,,,,,,,,,,,,,"Go to Settings > Contexts. Click 'Add Context'. Enter the Name. Under 'Entities', pick 'Sub-system' and 'Object Type', then click each object in 'Available Objects'. Click 'Add Context'.","Name: Context A
+XProtect A: the first 2 cameras with live video
+Simulator A: the first Camera, the first 2 Doors, the first Alarm and the first Credential Holder listed in 'Available Objects'",Objective 3: 'Context A' appears in the context list. Its entry in Settings > Contexts shows 7 objects: the 2 XProtect A cameras and the 5 Simulator A objects in the data. Record the 7 object names.,,
+,,,,,,,,,,,,,Click 'Add Context'. Enter the Name. Pick no entities. Click 'Add Context'.,Name: Context B,Objective 3: 'Context B' appears in the context list. Its entry in Settings > Contexts shows no objects.,,
+,,,,,,,,,,,,,"Open the System Simulator web page and look up the door names in its interface. Pick 3 doors. On the 'Live' tab, simulate Door 1 forced open and Door 2 held open, so that Simulator A has at least 2 alarms. In the partner software, give one Simulator A credential holder a photo.",System Simulator: https://app.localhost/systemsimulator/,"Setup step: Door 1, Door 2, Door 3 and the credential holder with the photo are recorded. The 'Alarm' activity lists at least 2 Simulator A alarms.",,
+,,,,,,,,,,,,,Click 'Add Context'. Enter the Name. Add the Simulator A objects in the data. Click 'Add Context'.,"Name: Context C
+Simulator A: 2 Alarms, 2 Alarm States, 2 Badges, 1 Camera, 2 Credential Holders (including the one given a photo in step 7), 3 Doors (Door 1, Door 2 and Door 3, as recorded in step 7), 2 Event Types, 1 Web Page 'System Simulator WebUI'
+Data needed: object names, badge names of each credential holder","Objective 4: 'Context C' appears in the context list. Its entry shows 15 objects of the 8 types: Alarm, Alarm State, Badge, Camera, Credential Holder, Door, Event Type and Web Page. Record the 15 object names and each credential holder's badge names.",,
+,,,,,,,,,,,,,"Click 'Add Context'. Enter the Name. Add the objects in the data, picking 'Simulator A' or 'Simulator B' under 'Sub-system'. Click 'Add Context'.","Name: Context D
+Simulator A: Door 1 (the first door of Context C)
+Simulator B: a door with the same name as Simulator A's Door 1, a second door, and an alarm
+Data needed: Simulator B's door and alarm names. Setup method needed: a Simulator B door named like Simulator A's Door 1","Objective 4: 'Context D' appears in the context list. Its entry shows 4 objects: a 'Door 1' from Simulator A, and a 'Door 1', a 'Door 2' and an alarm from Simulator B.",,
+,,,,,,,,,,,,,"Add one context per line of the data, each with that number of XProtect A cameras.","Video 01: 1 camera
+Video 02: 2 cameras
+Video 04: 4 cameras
+Video 06: 6 cameras
+Video 09: 9 cameras
+Video 12: 12 cameras
+Video 13: 13 cameras
+Data needed: whether XProtect A has 13 cameras with live video","Objective 5: 'Video 01', 'Video 02', 'Video 04', 'Video 06', 'Video 09', 'Video 12' and 'Video 13' appear in the context list. Each entry shows the number of cameras in its name.
+If XProtect A has fewer than 13 cameras with live video, record the number; Objective 5 is not met, and GLASS-CV-023, GLASS-CV-024 and GLASS-CV-025 need 13 cameras.",,
+,,,,,,,,,,,,,"In Settings > Contexts, look at the context list. Record the names of any other contexts, then click the delete button on each other context's entry and confirm in 'Delete Context'.",,"Objective 6: Settings > Contexts lists only 'Context A', 'Context B', 'Context C', 'Context D' and the 7 'Video' contexts.",,
+,"[GLASS-CV-002] Any Context: first context opens, cameras first, objects grouped by type",Draft,"The setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' has been run once. 'Door 1', 'Door 2' and 'Door 3' mean the three Simulator A doors recorded in the setup test, in that order.","Objectives:
+1. The top context is selected on open.
+2. Camera tiles fill the main area; other objects are in the right pane.
+3. The filter row shows 'All' with the total, then one button per type with its count.
+4. Objects are grouped by type across sub-systems; type counts add up to 'All'.
+5. An object row opens to show commands and properties.
+6. A door command changes the lock state.
+7. XProtect camera tiles show live video.",/Glass/Context Viewer,High,,Positive,,,,,Refer to the setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' for 'Context A' to 'Context D' and the 'Video' contexts. Click 'Context Viewer' in the left navigation bar.,,"Objective 1: The context list shows 'Context A', 'Context B', 'Context C', 'Context D' and the 'Video' contexts. The top context is highlighted, and the center pane shows its content, not 'Select a context'.",,
+,,,,,,,,,,,,,"If 'Context A' is not highlighted, click it. Look at the center pane.",Context A,"Objective 2: The 2 XProtect A cameras are shown as tiles, filling the main area. The right pane lists the 'Alarm', 'Camera', 'Credential Holder' and 'Door' groups.",,
+,,,,,,,,,,,,,Read the filter buttons at the top of the center pane.,Context A: 7 objects,"Objective 3: The buttons read 'All' 7, 'Alarm' 1, 'Camera' 3, 'Credential Holder' 1 and 'Door' 2. 'All' is highlighted.
+Objective 4: The one 'Camera' button counts all 3 cameras. The type counts add up to 7. The right pane's 'Camera' group lists 1 camera.
+If nothing says why the Simulator A camera has no tile, record a user-confusion issue.",,
+,,,,,,,,,,,,,"On the first door row (right pane), hover the icon buttons. Click 'Commands'.",First door (record its name),Objective 5: The tooltips read 'Commands' and 'Properties'. The row opens and shows 'Unlock' and 'Lock'.,,
+,,,,,,,,,,,,,Click 'Properties' on the same row.,,Objective 5: The row shows only the door's properties.,,
+,,,,,,,,,,,,,"Click 'Commands'. Note the padlock tooltip. Click the opposite command ('Unlock' if 'Locked', 'Lock' if 'Unlocked'). Watch the padlock icon.",,"Objective 6: The padlock icon changes, and its tooltip reads the opposite state. Record how long it took, and whether anything showed that the command was sent.
+If it does not change and nothing says the command failed, record a defect (silent failure).",,
+,,,,,,,,,,,,,Watch the camera tiles for 30 s.,,"Objective 7: Each XProtect A tile shows live, moving video.
+If a tile is black, frozen or empty with no message, record a defect (silent failure).",,
+,,,,,,,,,,,,,Click the command that restores the state noted in step 6.,,The padlock tooltip reads the state noted in step 6.,,
+,[GLASS-CV-003] Any Context: filter the view by object type and return to All,Draft,"The setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' has been run once. 'Door 1', 'Door 2' and 'Door 3' mean the three Simulator A doors recorded in the setup test, in that order.","Objectives:
+1. The filter starts on 'All'.
+2. A type without video shows only that type, with commands and properties; no camera tiles.
+3. 'Camera' or another single type shows only that type.
+4. 'All' shows every object again, with the cameras first.",/Glass/Context Viewer,Normal,,Positive,,,,,"Refer to the setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' for 'Context A'. In Context Viewer, click 'Context A'.",Context A,Objective 1: Only 'All' is highlighted. The camera tiles and the right pane are shown.,,
+,,,,,,,,,,,,,Click 'Door'.,,"Objective 2: Only 'Door' is highlighted. Only the 'Door' group is shown, with the 2 doors, and no camera tiles. Each door row is open and shows 'Unlock' and 'Lock'.
+If the door rows were closed under 'All' and open by themselves here, record a user-confusion issue.",,
+,,,,,,,,,,,,,"On the first door, click 'Properties'.",,Objective 2: The first door shows its properties. The second door still shows 'Unlock' and 'Lock'.,,
+,,,,,,,,,,,,,Click 'Camera'.,,"Objective 3: Only 'Camera' is highlighted. The 2 XProtect A tiles are shown. The right pane shows only the 'Camera' group, with the Simulator A camera.
+If nothing says why 'Camera' reads 3 but the group lists 1, record a user-confusion issue.",,
+,,,,,,,,,,,,,Click 'Credential Holder'.,,"Objective 3: Only 'Credential Holder' is highlighted. Only the 'Credential Holder' group is shown, with 1 credential holder.",,
+,,,,,,,,,,,,,Click 'All'.,,"Objective 4: 'All' is highlighted. The 2 camera tiles are back in the main area. The right pane lists the 'Alarm', 'Camera', 'Credential Holder' and 'Door' groups, with all 5 objects that have no video.",,
+,[GLASS-CV-004] Any Context - Camera: video closes when filtered out and restarts on return,Draft,"The setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' has been run once. 'Door 1', 'Door 2' and 'Door 3' mean the three Simulator A doors recorded in the setup test, in that order.","Objectives:
+1. Choosing a type without video removes the camera tiles and closes their video connections.
+2. Returning to 'All' restarts live video in each tile.
+3. After repeated switching, each tile shows live video and only 2 video connections are open.",/Glass/Context Viewer,Normal,,Risk-Based,,,,,"Refer to the setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' for 'Context A'. Press F12. In the developer tools, open 'Network' and select the 'WS' filter. Keep them open.","Video connection: Name starts with 'live?ticket='
+Open connection: Time shows 'Pending'","Setup step: the Network list is open, filtered to 'WS'.",,
+,,,,,,,,,,,,,"In Context Viewer, click 'Context A'. Watch both XProtect A tiles for 10 s.",Context A,"Objective 1: Within 10 s, each tile shows live, moving video. The Network list shows 2 open video connections, one per tile. Record the time.
+If a tile is still loading after 10 s with no message, record a defect (silent failure).",,
+,,,,,,,,,,,,,Click 'Door'. Wait 5 s.,,Objective 1: No camera tiles are shown. Only the 'Door' group is shown. Both video connections are closed.,,
+,,,,,,,,,,,,,Click 'All'. Watch the camera tiles for 10 s.,,"Objective 2: Each tile shows a loading circle, then live, moving video. Exactly 2 new video connections are open.",,
+,,,,,,,,,,,,,"Click 'Door', then 'All'. Repeat 5 times, about 2 s apart. Watch the tiles for 10 s.",5 repetitions,"Objective 3: Exactly 2 camera tiles are shown. Each shows live, moving video. Exactly 2 video connections are open. All others are closed.",,
+,[GLASS-CV-005] Any Context: empty Context message and hiding the list of contexts,Draft,"The setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' has been run once. 'Door 1', 'Door 2' and 'Door 3' mean the three Simulator A doors recorded in the setup test, in that order.
+
+Also needed:
+- Window width matters in this test: Chrome or Edge, window at least 1280 pixels wide unless a step changes it. Resize the window by dragging its edge. To read a width, open developer tools in a separate window (Dock side: undock), open 'Elements' and hover the element; its width is shown in pixels. Widths in steps are approximate.","Objectives:
+1. An empty context shows 'No objects in this context' and its hint; no loading circle or error.
+2. Only the message and its hint are shown.
+3. 'Hide contexts' hides the list of contexts.
+4. A 'Show contexts' button brings the list back.
+5. Leaving and returning shows the list again.",/Glass/Context Viewer,Normal,,Edge_Case,,,,,"Refer to the setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' for 'Context B'. In Context Viewer, click 'Context B'.",Context B (no objects),"Objective 1: The center pane shows 'No objects in this context' and, below it, 'Add objects to this context in Settings → Contexts.'",,
+,,,,,,,,,,,,,Wait 10 s.,,"Objective 1: The message is unchanged, with no loading circle or error.
+Objective 2: The center pane shows only the message and its hint.",,
+,,,,,,,,,,,,,Click 'Hide contexts' (right of 'Search contexts…').,,Objective 3: The list of contexts is hidden. The message fills the full width.,,
+,,,,,,,,,,,,,Find 'Show contexts' at the top of the center pane and click it.,,"Objective 4: A 'Show contexts' button is shown, and clicking it brings the list of contexts back.
+If the button is not shown, record a defect and go to step 5.",,
+,,,,,,,,,,,,,"If the list of contexts is shown, click 'Hide contexts'. Click 'Object Navigator', then 'Context Viewer'.",,"Objective 5: The list of contexts is shown again, with 'Search contexts…' and 'Hide contexts'.",,
+,[GLASS-CV-006] Any Context: search objects by name; click a type again to clear it,Draft,"The setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' has been run once. 'Door 1', 'Door 2' and 'Door 3' mean the three Simulator A doors recorded in the setup test, in that order.","Objectives:
+1. 'Search object' filters by name, ignoring capital and small letters.
+2. The search combines with the type filter.
+3. When no object matches, 'No objects to display' is shown; when only a camera matches, its tile is shown and the right pane says 'No objects to display'.
+4. Clearing the search restores all objects.
+5. Clicking the highlighted type again returns to 'All'.",/Glass/Context Viewer,Normal,,Positive,,,,,"Refer to the setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' for 'Context A'. In Context Viewer, click 'Context A'. In 'Search object' (top right), type the first 4 letters of the first door's name in capitals.","The first Context A door's name, as recorded in the setup test (step 5)","Objective 1: Only objects whose name contains the text, in any mix of capital and small letters, are shown. The first door is one of them. A camera tile is shown only if its camera's name contains the text.",,
+,,,,,,,,,,,,,Click 'Door'.,,"Objective 2: Only 'Door' is highlighted. Only doors whose name contains the text are shown. Record the numbers on the filter buttons.
+If they still count objects that the search hides, record a user-confusion issue.",,
+,,,,,,,,,,,,,Click 'All'. Clear 'Search object' and type zzqx9.,zzqx9 (confirm no Context A name contains it),"Objective 3: The center pane shows only 'No objects to display', with no camera tiles.",,
+,,,,,,,,,,,,,Clear 'Search object'. Type letters that only one XProtect A camera's name contains.,Letters: picked by the tester from the camera names recorded in the setup test (step 5),"Objective 3: That camera's tile is shown, and the right pane says 'No objects to display'.
+If the right pane is blank or hidden with no message, record a defect (silent failure).",,
+,,,,,,,,,,,,,Click 'Door'.,,Objective 2: Only 'Door' is highlighted. The center pane shows only 'No objects to display'.,,
+,,,,,,,,,,,,,Click 'All'. Clear 'Search object'.,,"Objective 4: Every object of Context A is shown: the 2 camera tiles and the 'Alarm', 'Camera', 'Credential Holder' and 'Door' groups.",,
+,,,,,,,,,,,,,"Click 'Door', then 'Door' again.",,"Objective 5: After the first click, 'Door' is highlighted and only doors are shown. After the second click, 'All' is highlighted and every object is shown.",,
+,"[GLASS-CV-007] Context list: refreshing the page selects the first context, not the last",Draft,"The setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' has been run once. 'Door 1', 'Door 2' and 'Door 3' mean the three Simulator A doors recorded in the setup test, in that order.","Objectives:
+1. After refreshing the page, Context Viewer opens as on a normal open: the first context in the list is selected.
+2. The refreshed view shows that context's content, with its cameras first.
+3. Selecting the earlier context again shows its content.",/Glass/Context Viewer,Normal,,Regression,,,,,"Refer to the setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' for 'Context A' and 'Context B'. In Context Viewer, click 'Context B'. Press F5. Wait until the context list is shown.",Context B (no objects),"Objective 1: Only 'Context A' is highlighted. The 'Search contexts…' box is empty.
+If nothing tells the user that 'Context B' is no longer selected, record a user-confusion issue.
+Objective 2: The 2 XProtect A camera tiles fill the main area, with the 'Alarm', 'Camera', 'Credential Holder' and 'Door' groups in the right pane. 'All' is highlighted and reads 7.",,
+,,,,,,,,,,,,,Click 'Context B'.,,Objective 3: Only 'Context B' is highlighted. The center pane shows only 'No objects in this context'.,,
+,,,,,,,,,,,,,Click 'Context A'.,,Objective 3: 'Context A' is highlighted. The 2 camera tiles and the right pane are shown.,,
+,[GLASS-CV-008] Context list: open from an alarm; a deleted target is reported to the user,Draft,"The setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' has been run once. 'Door 1', 'Door 2' and 'Door 3' mean the three Simulator A doors recorded in the setup test, in that order.
+
+A second browser tab is signed in to Glass as the same user","Objectives:
+1. The alarm's context button opens Context Viewer on that context, not on the first context.
+2. After the context is deleted, the same button tells the user the context no longer exists; no other context is selected in its place.
+3. The list holds only the remaining contexts, with no highlighted row.",/Glass/Context Viewer,High,,Error_Handling,,,,,"Refer to the setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' for 'Simulator A' and the test contexts. In Settings > Contexts, click 'Add Context'. Enter the Name. Under 'Entities', pick 'Simulator A' and 'Door', then click the door. Click 'Add Context'.","Name: Context X
+Simulator A: Door 1",Setup step: 'Context X' is in the context list.,,
+,,,,,,,,,,,,,"In Settings > Rules, click 'Add Rule'. Enter the data. Click 'Save'.","Name: Rule X
+Event type: click 'Select…', pick Simulator A and 'Door Forced' (or 'Door Held'), click OK
+Context: click 'Select…', pick 'Context X', click OK
+Action — Create Alarm: Name Alarm X, Severity High",Setup step: 'Rule X' is in the rule list.,,
+,,,,,,,,,,,,,"Open the System Simulator web page. On the 'Live' tab, simulate Door 1 forced open (or held open, to match the rule).",System Simulator: https://app.localhost/systemsimulator/,Setup step: 'Alarm X' is listed in the 'Alarm' activity.,,
+,,,,,,,,,,,,,"In the 'Alarm' activity, click 'Alarm X'. In the alarm details, click the context button 'Context X'.",,Objective 1: Context Viewer opens with only 'Context X' highlighted. The center pane shows 'All' 1 and the door.,,
+,,,,,,,,,,,,,"In the second tab, go to Settings > Contexts. Click the delete button on the 'Context X' entry and confirm in 'Delete Context'. In the first tab, click 'Alarm' in the left navigation bar. Click 'Alarm X'. If the 'Context X' button is shown, click it.",,"Objective 2: The alarm details or Context Viewer say that 'Context X' no longer exists. Record whether the 'Context X' button was still shown.
+If Context Viewer shows only 'Select a context' and 'Choose a context from the left panel to view its objects.' with no explanation, record a defect (silent failure).",,
+,,,,,,,,,,,,,Look at the context list. Wait 10 s.,,"Objective 2: No context is highlighted. The center pane is unchanged.
+Objective 3: The list starts with 'Context A' and holds only the contexts created by the setup test.",,
+,,,,,,,,,,,,,"In Settings > Rules, delete 'Rule X'.",,'Rule X' is no longer in the rule list.,,
+,[GLASS-CV-010] Load failure: the context list or a context's objects cannot be read,Draft,"The setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' has been run once. 'Door 1', 'Door 2' and 'Door 3' mean the three Simulator A doors recorded in the setup test, in that order.
+
+Also needed:
+- A PowerShell window is open on the Glass host, in the Glass folder that holds docker-compose.yml and devcompose.ps1. If Glass was started with devcompose.ps1, use '.\devcompose.ps1 stop <service>' and '.\devcompose.ps1 start <service>' in place of 'docker compose stop <service>' and 'docker compose start <service>'.","Objectives:
+1. With the contexts service stopped, Context Viewer tells the user the contexts could not be loaded instead of waiting without end.
+2. After the service is started again, Context Viewer recovers by itself or offers a retry, without the user leaving it.
+3. If one context's objects cannot be read, the user is told; other contexts still open.",/Glass/Context Viewer,High,,Error_Handling,,,,,"Refer to the setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' for 'Context A' and 'Context C'. Click 'Object Navigator'. At the command prompt, stop the configuration service.",docker compose stop configuration,Setup step: the configuration service is stopped.,,
+,,,,,,,,,,,,,Click 'Context Viewer'. Wait 60 s.,,"Objective 1: Within 60 s, a message says the contexts could not be loaded.
+If the loading circle is still shown with no list of contexts and no message, record a defect with the time waited.",,
+,,,,,,,,,,,,,Start the configuration service. Stay in Context Viewer. Wait 30 s.,docker compose start configuration,"Objective 2: The context list appears without leaving Context Viewer, by itself or through a retry. 'Context A' is first and highlighted.
+If the user must leave Context Viewer and come back to see the list, record a defect.",,
+,,,,,,,,,,,,,"Press F12. In the developer tools, open 'Network request blocking'. Add the pattern and turn blocking on. Click 'Context C'.",Pattern: */api/Contexts/*/Objects*,"Objective 3: A message says the objects of 'Context C' could not be loaded. 'Context C' stays highlighted.
+If the center pane shows only 'Select a context' with no message, record a defect (silent failure).",,
+,,,,,,,,,,,,,Turn blocking off. Click 'Context A'.,,Objective 3: 'Context A' shows its 2 camera tiles and the right pane.,,
+,,,,,,,,,,,,,Remove the blocking pattern. Close the developer tools. Confirm the configuration service is running.,docker compose ps configuration,The configuration service is listed as running.,,
+,"[GLASS-CV-011] View state: kept when the same context is re-read, reset on switch",Draft,"The setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' has been run once. 'Door 1', 'Door 2' and 'Door 3' mean the three Simulator A doors recorded in the setup test, in that order.
+
+Also needed:
+- Window width matters in this test: Chrome or Edge, window at least 1280 pixels wide unless a step changes it. Resize the window by dragging its edge. To read a width, open developer tools in a separate window (Dock side: undock), open 'Elements' and hover the element; its width is shown in pixels. Widths in steps are approximate.
+
+A second browser tab is signed in to Glass as the same user","Objectives:
+1. Renaming the open context keeps the type filter, the search text and the right pane width; the list shows the new name.
+2. Adding an object to the open context keeps the view state; the counts include the new object.
+3. Deleting an unrelated sub-system leaves the view state unchanged, without refreshing the page.
+4. Switching to another context and back resets the filter to 'All', clears the search and restores the default pane width.",/Glass/Context Viewer,Normal,,Positive,,,,,"Refer to the setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' for 'Context A', 'Context B' and Door 3. In the second tab, go to Settings > Sub-Systems. Click 'Add Sub-System'. Enter the data. When the connection test fails, click 'Save Anyway'.","Name: Simulator D
+Gateway: System Simulator
+Hostname: no-such-host.qa.invalid
+Port: 10443 (default)
+Username: admin (default)
+Password: admin","Setup step: 'Simulator D' is in the sub-system list, with a hostname no other sub-system uses. It cannot connect and adds no objects.",,
+,,,,,,,,,,,,,"In the first tab, in Context Viewer, click 'Context A'. Click 'Camera'. Type the search text in 'Search object'. Drag the boundary between the camera tiles and the right pane 200 px to the left.","Search text: picked by the tester. Use one or more letters that the Simulator A camera's name and at least one XProtect A camera's name both contain (names as recorded in the setup test, step 5).","Setup step: the search text, the tiles and rows shown, and the right pane width are recorded.",,
+,,,,,,,,,,,,,"In the second tab, go to Settings > Contexts. Edit 'Context A': change the Name. Click 'Save Changes'. Return to the first tab. Wait 5 s.",New name: Context A1,"Objective 1: The context list shows 'Context A1', highlighted, and no 'Context A'. 'Camera' is still highlighted. The search text, the tiles and rows shown and the right pane width are unchanged.
+If the first tab still shows 'Context A', record a defect (silent failure).",,
+,,,,,,,,,,,,,"In the second tab, edit 'Context A1': add Door 3 of Simulator A. Click 'Save Changes'. Return to the first tab. Wait 5 s.",Simulator A: Door 3,"Objective 2: 'All' reads 8 and 'Door' reads 3. 'Camera' is still highlighted. The search text, the tiles and rows shown and the right pane width are unchanged.
+If 'All' still reads 7, record a defect (silent failure).",,
+,,,,,,,,,,,,,"In the second tab, go to Settings > Sub-Systems. Delete 'Simulator D'. Return to the first tab. Wait 5 s.",,"Objective 3: Without refreshing the page, the search text is still typed, 'Camera' is still highlighted, 'All' still reads 8 and the right pane has the same width.",,
+,,,,,,,,,,,,,"Click 'Context B', then 'Context A1'.",,"Objective 4: 'All' is highlighted. 'Search object' is empty. The right pane is back to about a quarter of the center pane. The 2 camera tiles and the 'Alarm', 'Camera', 'Credential Holder' and 'Door' groups are shown.",,
+,,,,,,,,,,,,,"In Settings > Contexts, edit 'Context A1': rename it 'Context A' and remove Door 3. Click 'Save Changes'.",Name: Context A,'Context A' is back in the list with its 7 original objects.,,
+,[GLASS-CV-012] Layout: hide and show the list of contexts; resize the object pane,Draft,"The setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' has been run once. 'Door 1', 'Door 2' and 'Door 3' mean the three Simulator A doors recorded in the setup test, in that order.
+
+Also needed:
+- Window width matters in this test: Chrome or Edge, window at least 1280 pixels wide unless a step changes it. Resize the window by dragging its edge. To read a width, open developer tools in a separate window (Dock side: undock), open 'Elements' and hover the element; its width is shown in pixels. Widths in steps are approximate.","Objectives:
+1. 'Hide contexts' hides the list of contexts and a 'Show contexts' button appears left of the filter buttons.
+2. 'Show contexts' brings the list back and the button disappears.
+3. Dragging the boundary between the camera tiles and the right pane resizes the right pane.
+4. The right pane cannot be dragged closed: it keeps a minimum width, and it stops at a maximum width.",/Glass/Context Viewer,High,,Positive,,,,,"Refer to the setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' for 'Context A'. In Context Viewer, click 'Context A'. Hover the button right of 'Search contexts…'.",,Objective 1: The tooltip reads 'Hide contexts'. The filter row starts with 'All'.,,
+,,,,,,,,,,,,,Click 'Hide contexts'.,,Objective 1: The list of contexts is hidden. The camera tiles and the right pane fill the freed width. A button whose tooltip reads 'Show contexts' is shown left of 'All'.,,
+,,,,,,,,,,,,,Click 'Show contexts'.,,"Objective 2: The list of contexts is shown again, with 'Search contexts…' and 'Context A' highlighted. The 'Show contexts' button is gone, and the filter row starts with 'All' again.",,
+,,,,,,,,,,,,,Drag the boundary between the camera tiles and the right pane 200 px to the left.,,Objective 3: The right pane is wider. The camera tiles are narrower. The right pane lists the same groups as before.,,
+,,,,,,,,,,,,,Drag the boundary to the right edge of the window.,,"Objective 4: The right pane stays open at about 160 px, with its group headers shown. The camera tiles fill the rest.
+If nothing shows that the pane is at its limit, record a user-confusion issue.",,
+,,,,,,,,,,,,,Drag the boundary to the left edge of the center pane.,,"Objective 4: The right pane stops growing at about 520 px. The camera tiles are still shown left of it. Record the widest width reached.
+If nothing shows that the pane is at its limit, record a user-confusion issue.",,
+,[GLASS-CV-013] Filter row: 'Scroll left' and 'Scroll right' when the buttons do not fit,Draft,"The setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' has been run once. 'Door 1', 'Door 2' and 'Door 3' mean the three Simulator A doors recorded in the setup test, in that order.
+
+Also needed:
+- Window width matters in this test: Chrome or Edge, window at least 1280 pixels wide unless a step changes it. Resize the window by dragging its edge. To read a width, open developer tools in a separate window (Dock side: undock), open 'Elements' and hover the element; its width is shown in pixels. Widths in steps are approximate.","Objectives:
+1. When the filter buttons do not fit, 'Scroll left' and 'Scroll right' appear; at the start 'Scroll left' is disabled.
+2. 'Scroll right' moves the buttons; at the end 'Scroll right' is disabled and 'Scroll left' is enabled.
+3. 'Scroll left' returns to 'All'; at the start it is disabled again.
+4. When every button fits, the two buttons are not shown.",/Glass/Context Viewer,Low,,Edge_Case,,,,,"Refer to the setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' for 'Context A' and 'Context C'. In Context Viewer, click 'Context C'. If every filter button fits, drag the window edge to narrow the window until 'Web Page' is cut off.",Context C: 9 filter buttons ('All' and 8 types),Objective 1: Two arrow buttons are shown right of the filter buttons. Their tooltips read 'Scroll left' and 'Scroll right'. 'Scroll left' is disabled. 'Scroll right' is enabled. 'All' is fully visible.,,
+,,,,,,,,,,,,,Click 'Scroll right' until it is disabled.,,Objective 2: The buttons move left. 'Web Page' is fully visible. 'Scroll right' is disabled. 'Scroll left' is enabled.,,
+,,,,,,,,,,,,,Click 'Scroll left' until it is disabled.,,Objective 3: 'All' is fully visible again. 'Scroll left' is disabled. 'Scroll right' is enabled.,,
+,,,,,,,,,,,,,Click 'Hide contexts'. Drag the window edge to widen the window until every filter button fits.,,"Objective 4: All 9 filter buttons are fully visible, with no scroll buttons beside them.
+If they do not all fit at the widest window, record the width and mark this result as failed.",,
+,,,,,,,,,,,,,Click 'Context A'. Drag the window edge to narrow the window to about 850 px.,,"Objective 4: Every Context A filter button fits, with no scroll buttons beside them.
+If disabled 'Scroll left' and 'Scroll right' buttons are shown, record a user-confusion issue: disabled buttons with nothing to scroll look broken.",,
+,,,,,,,,,,,,,Click 'Show contexts'. Set the window back to 1280 px wide.,,The list of contexts is shown.,,
+,[GLASS-CV-014] Object groups: a type group's list cannot be collapsed,Draft,"The setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' has been run once. 'Door 1', 'Door 2' and 'Door 3' mean the three Simulator A doors recorded in the setup test, in that order.","Objectives:
+1. Clicking a type group's header keeps all its objects shown.
+2. The group's objects are still shown after a second click.",/Glass/Context Viewer,Normal,,Negative,,,,,"Refer to the setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' for 'Context C'. In Context Viewer, click 'Context C'. In the right pane, click the header 'Door' of the 'Door' group.",,"Objective 1: All 3 door rows are still shown under the 'Door' header.
+If the door rows are hidden, record a defect and go to step 2.",,
+,,,,,,,,,,,,,Click the header 'Door' again.,,Objective 2: The 3 door rows are shown under the 'Door' header.,,
+,"[GLASS-CV-015] Alarm: list, count, Commands first, all or one, and change the state",Draft,"The setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' has been run once. 'Door 1', 'Door 2' and 'Door 3' mean the three Simulator A doors recorded in the setup test, in that order.","Objectives:
+1. 'Alarm' shows only the 'Alarm' group, with 2 alarms; the button and the group header read 2.
+2. Each alarm opens on its commands: a 'Change State' section with 'Alarm State', 'Notes' and a play button.
+3. The group header switches every alarm to 'Properties' or 'Commands' at once.
+4. One alarm can be switched alone; the other keeps its view.
+5. 'Change State' changes the alarm's state.",/Glass/Context Viewer,High,,Positive,,,,,"Refer to the setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' for 'Context C'. In Context Viewer, click 'Context C'. Click 'Alarm'.",,"Objective 1: 'Alarm' is highlighted and reads 2. Only the 'Alarm' group is shown. Its header reads 2 and lists the 2 alarms of Context C.
+Objective 2: Both alarm rows are open. Each shows 'Change State' with 'Alarm State', 'Notes' and a play button whose tooltip reads 'Execute'.",,
+,,,,,,,,,,,,,"In the 'Alarm' group header, hover the two icon buttons. Click 'Properties'.",,"Objective 3: The tooltips read 'Commands' and 'Properties'. Both alarm rows show their properties, and the header 'Properties' button is highlighted.",,
+,,,,,,,,,,,,,"On the first alarm row, click 'Commands'.",,Objective 4: The first alarm shows 'Change State'. The second alarm still shows its properties. Only the first row's view button is highlighted.,,
+,,,,,,,,,,,,,"In the group header, click 'Commands'.",,"Objective 3: Both alarm rows show 'Change State', and the header 'Commands' button is highlighted.",,
+,,,,,,,,,,,,,"On the first alarm, click 'Properties' and note the alarm's state. Click 'Commands'. Click 'Select Alarm State…', pick another state in 'Select Alarm State' and click 'OK'. Type a note. Click the play button.","Alarm states: 'New', 'In progress', 'On hold' or 'Closed'
+State: a state other than the one noted
+Notes: Context Viewer test","Objective 5: The 'Alarm State' field shows the chosen state. Record whether anything showed that the change was sent.
+If the change fails and nothing says so, record a defect (silent failure).",,
+,,,,,,,,,,,,,"On the first alarm, click 'Properties'.",,"Objective 5: The alarm's state reads the chosen state. The second alarm's state is unchanged.
+If the old state is still shown, record a defect (silent failure), then select 'Context A' and 'Context C' again and record what the state reads.",,
+,,,,,,,,,,,,,Change the first alarm back to the state noted in step 5.,,The state property reads the noted state.,,
+,"[GLASS-CV-016] Alarm State, Badge, Event Type: listed with counts; no commands offered",Draft,"The setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' has been run once. 'Door 1', 'Door 2' and 'Door 3' mean the three Simulator A doors recorded in the setup test, in that order.","Objectives:
+1. Each type's filter button and group header read 2, and the group lists the 2 objects of Context C.
+2. Each row opens on its commands view, which offers no command and says that no commands are available.
+3. The group header switches every row to 'Properties' at once.
+4. One row can be switched alone; the other keeps its view.",/Glass/Context Viewer,High,,Positive,,,,,"Refer to the setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' for 'Context C'. In Context Viewer, click 'Context C'. Click 'Alarm State'.",,"Objective 1: 'Alarm State' is highlighted and reads 2. Only the 'Alarm State' group is shown. Its header reads 2 and lists the 2 alarm states.
+Objective 2: Both rows are open on their commands view, which shows only 'No commands available'.
+If the message looks like an error or a warning, record a user-confusion issue.",,
+,,,,,,,,,,,,,"In the group header, click 'Properties'.",,Objective 3: Both rows show their properties. The header 'Properties' button is highlighted.,,
+,,,,,,,,,,,,,"On the first row, click 'Commands'.",,Objective 4: The first row shows 'No commands available'. The second row still shows its properties. Only the first row's view button is highlighted.,,
+,,,,,,,,,,,,,Click 'Badge'.,,"Objective 1: 'Badge' is highlighted and reads 2. Only the 'Badge' group is shown. Its header reads 2 and lists the 2 badges.
+Objective 2: Both rows are open on their commands view, which shows only 'No commands available'.",,
+,,,,,,,,,,,,,"In the 'Badge' group header, click 'Properties'. Then, on the first badge, click 'Commands'.",,"Objective 3: After the header click, both badges show their properties.
+Objective 4: After the row click, the first badge shows 'No commands available'. The second badge still shows its properties.",,
+,,,,,,,,,,,,,Click 'Event Type'.,,"Objective 1: 'Event Type' is highlighted and reads 2. Only the 'Event Type' group is shown. Its header reads 2 and lists the 2 event types.
+Objective 2: Both rows are open on their commands view, which shows only 'No commands available'.",,
+,,,,,,,,,,,,,"In the 'Event Type' group header, click 'Properties'. Then, on the first event type, click 'Commands'.",,"Objective 3: After the header click, both event types show their properties.
+Objective 4: After the row click, the first event type shows 'No commands available'. The second still shows its properties.",,
+,"[GLASS-CV-017] Credential Holder: Identity first with photo, name and badges; all or one",Draft,"The setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' has been run once. 'Door 1', 'Door 2' and 'Door 3' mean the three Simulator A doors recorded in the setup test, in that order.","Objectives:
+1. 'Credential Holder' shows only that group, with 2 credential holders; the button and the header read 2.
+2. Each row opens on 'Identity' with the name and the badge names; a credential holder with a photo shows it.
+3. The group header switches every row to 'Commands' or 'Properties' at once.
+4. One row can be switched alone; the other keeps its view.",/Glass/Context Viewer,High,,Positive,,,,,"Refer to the setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' for 'Context C' and the credential holder with a photo. In Context Viewer, click 'Context C'. Click 'Credential Holder'.",Badge names and the credential holder given a photo: as recorded in the setup test,"Objective 1: 'Credential Holder' is highlighted and reads 2. Only the 'Credential Holder' group is shown. Its header reads 2.
+Objective 2: Both rows are open on an identity box. Each box shows the name in bold and one label per recorded badge. The credential holder with a photo shows the photo.",,
+,,,,,,,,,,,,,Hover the icon buttons on the first row.,,"Objective 2: The tooltips read 'Identity', 'Commands' and 'Properties'. 'Identity' is highlighted.",,
+,,,,,,,,,,,,,"In the group header, click 'Properties'.",,Objective 3: Both rows show only their properties. The header 'Properties' button is highlighted.,,
+,,,,,,,,,,,,,"In the group header, click 'Commands'.",,"Objective 3: Both rows show their commands view, with 'No commands available' and no command button. The header 'Commands' button is highlighted.
+If the message looks like an error or a warning, record a user-confusion issue.",,
+,,,,,,,,,,,,,"On the first row, click 'Identity'.",,Objective 4: The first row shows its identity box. The second row still shows its commands view. Only the first row's view button is highlighted.,,
+,"[GLASS-CV-018] Credential Holder: a photo that cannot load is reported, not shown as none",Draft,"The setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' has been run once. 'Door 1', 'Door 2' and 'Door 3' mean the three Simulator A doors recorded in the setup test, in that order.","Objectives:
+1. When the photo cannot be loaded, the box says so and looks different from a box with no photo.
+2. The name and badge labels are still shown.
+3. When the photo can be loaded again, it is shown.",/Glass/Context Viewer,Low,,Edge_Case,,,,,"Refer to the setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' for 'Context A', 'Context C' and the credential holder with a photo. Press F12. In the developer tools, open 'Network request blocking'. Add the pattern. Turn blocking on.",Pattern: */image,Setup step: blocking is on for the pattern.,,
+,,,,,,,,,,,,,"In Context Viewer, click 'Context C'. Click 'Credential Holder'.","The credential holder given a photo, as recorded in the setup test","Objective 1: That credential holder's box shows that the photo could not be loaded.
+If the box looks the same as a box with no photo on record and nothing says the photo failed, record a defect (silent failure).
+Objective 2: Both boxes show the name and the badge labels recorded in the setup test.",,
+,,,,,,,,,,,,,"Turn blocking off. Stay on the box for 30 s. Then click 'Context A', then 'Context C', then 'Credential Holder'.",,"Objective 3: After 'Context C' is selected again, the photo is shown. The other box is unchanged. Record whether the photo came back within 30 s by itself or through a retry.
+If it came back only after selecting the context again, record a user-confusion issue.",,
+,,,,,,,,,,,,,Remove the blocking pattern. Close the developer tools.,,'Network request blocking' lists no pattern.,,
+,"[GLASS-CV-019] Door: state icons, Commands first, Unlock and Lock, all or one",Draft,"The setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' has been run once. 'Door 1', 'Door 2' and 'Door 3' mean the three Simulator A doors recorded in the setup test, in that order.","Objectives:
+1. 'Door' shows only the 'Door' group, with 3 doors; the button and the header read 3.
+2. Each door row shows a padlock icon ('Locked' or 'Unlocked') and a door icon ('Open' or 'Closed').
+3. Each door opens on its commands, with 'Unlock' and 'Lock'.
+4. 'Unlock' and 'Lock' change the padlock state.
+5. A door open while locked shows a warning icon 'Forced Open'; a door held open shows 'Held Open'.
+6. The group header switches every door to 'Properties' at once; one door can be switched alone.",/Glass/Context Viewer,High,,Positive,,,,,"Refer to the setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' for 'Context C' and Door 1 to Door 3. In Context Viewer, click 'Context C'. Click 'Door'.",,"Objective 1: 'Door' is highlighted and reads 3. Only the 'Door' group is shown. Its header reads 3 and lists Door 1, Door 2 and Door 3.
+Objective 3: Each door row is open and shows 'Unlock' and 'Lock'.",,
+,,,,,,,,,,,,,"On each door row, hover the icons right of the name.",,"Objective 2: Each door has a padlock icon whose tooltip reads 'Locked' or 'Unlocked', and a door icon whose tooltip reads 'Open' or 'Closed'. Record each door's states.",,
+,,,,,,,,,,,,,"On Door 1, click the opposite command ('Unlock' if 'Locked', 'Lock' if 'Unlocked'). Watch the padlock icon.",,"Objective 4: Door 1's padlock icon changes, and its tooltip reads the opposite state. The icons of Door 2 and Door 3 are unchanged. Record how long it took, and whether anything showed that the command was sent.
+If it does not change and nothing says the command failed, record a defect (silent failure).",,
+,,,,,,,,,,,,,"On Door 1, click the other command. Watch the padlock icon.",,"Objective 4: Door 1's padlock tooltip reads the state recorded in step 2.
+If it does not change and nothing says the command failed, record a defect (silent failure).",,
+,,,,,,,,,,,,,"Lock Door 1. On the System Simulator 'Live' tab, simulate Door 1 forced open.",System Simulator: https://app.localhost/systemsimulator/,"Objective 5: Door 1's door icon tooltip reads 'Open', and a warning icon reads 'Forced Open'.
+If the door icon does not change, record a defect (silent failure).",,
+,,,,,,,,,,,,,"On the 'Live' tab, simulate Door 1 held open.",,"Objective 5: Only one warning icon is shown, and its tooltip reads 'Held Open'.",,
+,,,,,,,,,,,,,"On the 'Live' tab, close Door 1.",,Objective 5: Door 1's door icon tooltip reads 'Closed'. Only the padlock and door icons are shown.,,
+,,,,,,,,,,,,,"In the 'Door' group header, click 'Properties'. Then, on Door 1, click 'Commands'.",,"Objective 6: After the header click, all 3 doors show their properties, and the header 'Properties' button is highlighted. After the row click, Door 1 shows 'Unlock' and 'Lock', Door 2 and Door 3 still show their properties, and no header button is highlighted.",,
+,,,,,,,,,,,,,Set Door 1 back to the lock state recorded in step 2.,,Door 1's padlock tooltip reads the recorded state.,,
+,[GLASS-CV-020] Export Job: a new export job is listed with its properties,Draft,"The setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' has been run once. 'Door 1', 'Door 2' and 'Door 3' mean the three Simulator A doors recorded in the setup test, in that order.","Objectives:
+1. 'Export Video' on a Simulator A camera creates an export job.
+2. A context holding the export job shows an 'Export Job' button and group, each reading 1.
+3. The export job row shows its properties.
+4. Its commands view offers no command.
+5. After the export job expires, 'Context J' tells the user it is no longer available.",/Glass/Context Viewer,Normal,,Positive,,,,,"Refer to the setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' for 'Context A'. In Context Viewer, click 'Context A'. Click 'Camera'. On the Simulator A camera row (right pane), click 'Commands'.",,"Objective 1: The row shows an 'Export Video' section with fields starting 'Start time', 'End time' and 'Retention (seconds)', and a play button.",,
+,,,,,,,,,,,,,Enter a Start time 10 minutes ago and an End time 5 minutes ago. Leave 'Retention (seconds)' empty. Click the play button.,Times: in the time zone shown with the field name,"Objective 1: No error message is shown. Record the time, and whether anything showed that the export started.
+If the export fails and nothing says so, record a defect (silent failure).",,
+,,,,,,,,,,,,,"In Settings > Contexts, click 'Add Context'. Enter the Name. Under 'Entities', pick 'Simulator A' and 'Export Job'. Click the export job whose times match step 2. Click 'Add Context'.",Name: Context J,"Objective 1: 'Available Objects' lists a new export job whose times match step 2. Record its name.
+If no such job is listed, record a defect (silent failure).",,
+,,,,,,,,,,,,,"In Context Viewer, click 'Context J'.",,Objective 2: The filter row reads 'All' 1 and 'Export Job' 1. Only the 'Export Job' group is shown; its header reads 1 and lists the export job.,,
+,,,,,,,,,,,,,"On the export job row, click 'Properties'.",,Objective 3: The row lists the export job's properties. It includes the start and end times entered in step 2. Record the property names and values.,,
+,,,,,,,,,,,,,Click 'Commands'.,,Objective 4: The commands view offers no command button. It shows 'No commands available'.,,
+,,,,,,,,,,,,,"Leave 'Context J' for more than 1 hour, or restart the System Simulator translator. Then click 'Context A', then 'Context J'.",,"Objective 5: 'Context J' says the export job is no longer available.
+If the row vanishes, its properties are empty, or only 'Select a context' is shown, with no explanation, record a defect (silent failure).",,
+,,,,,,,,,,,,,"In Settings > Contexts, delete 'Context J'.",,'Context J' is no longer in the context list.,,
+,[GLASS-CV-021] PTZ Preset: own group with 'GoTo'; not nested under the camera,Draft,"The setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' has been run once. 'Door 1', 'Door 2' and 'Door 3' mean the three Simulator A doors recorded in the setup test, in that order.","Objectives:
+1. PTZ presets are listed in their own 'PTZ Preset' group, with a count, beside the camera tile.
+2. A preset row offers 'Commands' and 'Properties'; 'Commands' shows 'GoTo'.
+3. 'GoTo' moves the camera to the preset.
+4. The camera tile offers only 'Video Bridge', 'Commands' and 'Properties', and its properties list only the camera.",/Glass/Context Viewer,Normal,,Positive,,,,,"Refer to the setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' for 'XProtect A'. In XProtect A, make sure the camera in the data has at least 2 PTZ presets; add presets if it has fewer. Then, in Settings > Contexts, click 'Add Context'. Enter the Name. Add the camera and its PTZ presets. Click 'Add Context'.","Name: Context P
+XProtect A: camera 'Canon VB-M40 (192.168.101.64)' and at least 2 of its PTZ presets",Setup step: 'Context P' is in the context list. Record the preset names.,,
+,,,,,,,,,,,,,"In Context Viewer, click 'Context P'.",,"Objective 1: One camera tile is shown. The right pane shows only the 'PTZ Preset' group. Its header and the 'PTZ Preset' button read the number of presets added, and 'All' reads that number plus 1.
+If nothing shows which camera the presets belong to, record a user-confusion issue.",,
+,,,,,,,,,,,,,"On the first preset row, hover the icon buttons. Click 'Commands'.",,Objective 2: The tooltips read 'Commands' and 'Properties'. The row shows 'GoTo'.,,
+,,,,,,,,,,,,,Click 'GoTo'. Watch the camera tile for 10 s.,,"Objective 3: The camera view moves to the first preset's position.
+If the camera does not move and nothing on screen says 'GoTo' failed, record a defect (silent failure).",,
+,,,,,,,,,,,,,"On the second preset row, click 'Commands', then 'GoTo'. Watch the camera tile for 10 s.",,"Objective 3: The camera view moves to the second preset's position.
+If the camera does not move and nothing on screen says 'GoTo' failed, record a defect (silent failure).",,
+,,,,,,,,,,,,,"In the camera tile header, hover the tab buttons. Click 'Properties', then 'Video Bridge'.",,"Objective 4: The tooltips read only 'Video Bridge', 'Commands' and 'Properties'. 'Properties' lists only the camera's properties. 'Video Bridge' shows live, moving video again.",,
+,,,,,,,,,,,,,"In Settings > Contexts, delete 'Context P'.",,'Context P' is no longer in the context list.,,
+,[GLASS-CV-022] Web Page: the 'Web Page' view opens first and shows the page link,Draft,"The setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' has been run once. 'Door 1', 'Door 2' and 'Door 3' mean the three Simulator A doors recorded in the setup test, in that order.","Objectives:
+1. 'Web Page' shows only the 'Web Page' group, with 'System Simulator WebUI'.
+2. The row opens on the 'Web Page' view; its views are 'Web Page', 'Commands' and 'Properties'.
+3. The 'Web Page' view shows a link to the page.
+4. Following the link opens the System Simulator web page.",/Glass/Context Viewer,Normal,,Positive,,,,,"Refer to the setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' for 'Context C'. In Context Viewer, click 'Context C'. Click 'Web Page'.",,"Objective 1: 'Web Page' is highlighted and reads 1. Only the 'Web Page' group is shown, with 'System Simulator WebUI'.",,
+,,,,,,,,,,,,,Hover the icon buttons on the row.,,"Objective 2: The tooltips read 'Web Page', 'Commands' and 'Properties'. 'Web Page' is highlighted and the row is open.",,
+,,,,,,,,,,,,,Look at the open row.,,"Objective 3: The row shows a link named 'System Simulator WebUI'.
+If the page is shown inside the row instead of a link, record a defect, and check that it is the System Simulator page and can be used; a blank frame with no message is a defect (silent failure).",,
+,,,,,,,,,,,,,Click the link.,,Objective 4: A new browser tab opens on the System Simulator web page. Context Viewer stays open in the first tab.,,
+,[GLASS-CV-023] Camera: every camera gets a tile; columns follow the pane width,Draft,"The setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' has been run once. 'Door 1', 'Door 2' and 'Door 3' mean the three Simulator A doors recorded in the setup test, in that order.
+
+Also needed:
+- Window width matters in this test: Chrome or Edge, window at least 1280 pixels wide unless a step changes it. Resize the window by dragging its edge. To read a width, open developer tools in a separate window (Dock side: undock), open 'Elements' and hover the element; its width is shown in pixels. Widths in steps are approximate.","Objectives:
+1. A single camera fills the camera area.
+2. Every camera of a context gets a tile; no camera is moved to a list or left out (2 to 13 cameras).
+3. The number of columns never exceeds the cap for the camera area's width: 2 from 600 px, 3 from 900 px, 4 from 1200 px.
+4. Each tile shows live video and offers 'Video Bridge', 'Commands' and 'Properties'; 'Properties' shows that camera's properties.
+5. Resizing the window reflows the tiles without overlap or empty tiles.",/Glass/Context Viewer,High,,Positive,,,,,"Refer to the setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' for the 'Video' contexts. Drag the window edge until the window is about 1280 px wide. Press F12. In the developer tools, open 'Elements'.",Camera area width: hover the camera area's element in 'Elements'; the width is shown in pixels,"Setup step: the window is about 1280 px wide, and 'Elements' is open.",,
+,,,,,,,,,,,,,"In Context Viewer, click 'Video 01'.",,"Objective 1: One tile fills the whole camera area. It shows live, moving video.",,
+,,,,,,,,,,,,,"Click 'Video 02', then 'Video 04', then 'Video 06'. For each, count the tiles and columns and read the camera area width.",,"Objective 2: 'Video 02' shows 2 tiles, 'Video 04' 4 tiles and 'Video 06' 6 tiles. 'All' reads the same number each time.
+Objective 3: At a camera area width from 900 to 1199 px, at most 3 columns are shown. Record the width and columns for each.",,
+,,,,,,,,,,,,,"Click 'Video 09', then 'Video 12', then 'Video 13'. Scroll the camera area as needed.",,"Objective 2: 'Video 09' shows 9 tiles, 'Video 12' 12 tiles and 'Video 13' 13 tiles, one per camera. 'All' reads the same number each time.
+Objective 3: At most 3 columns are shown. Record the width and columns.",,
+,,,,,,,,,,,,,Click 'Hide contexts'. Drag the window edge to widen the window until the camera area is at least 1200 px wide.,,"Objective 3: No more than 4 columns are shown.
+Objective 2: All 13 tiles are still shown.",,
+,,,,,,,,,,,,,Drag the window edge to narrow the window to about 950 px.,,"Objective 5: The tiles reflow into fewer columns, with no overlap, and each shows video.
+Objective 3: At a width from 600 to 899 px, at most 2 columns are shown.",,
+,,,,,,,,,,,,,Drag the window edge to narrow the window to about 850 px. Read the camera area width.,,"Objective 3: At a camera area width from 600 to 899 px, at most 2 columns are shown. Record the columns.
+If only 1 column is shown, record a defect: the requirement gives 2 columns from 600 px.",,
+,,,,,,,,,,,,,"Click 'Show contexts'. Drag the window edge until the window is about 1280 px wide. Watch every tile for 30 s, scrolling as needed.",,"Objective 4: Every tile shows live, moving video.
+If a tile is black, frozen or empty with no message, record a defect (silent failure).",,
+,,,,,,,,,,,,,"On one tile, hover the tab buttons in its header. Click 'Properties'.",,"Objective 4: The tooltips read 'Video Bridge', 'Commands' and 'Properties'. The tile shows that camera's properties. The other tiles still show live video.",,
+,,,,,,,,,,,,,"On the same tile, click 'Commands', then 'Video Bridge'.",,"Objective 4: 'Commands' shows the camera's commands, including 'Export Video'. 'Video Bridge' shows live, moving video again in that tile.",,
+,[GLASS-CV-024] Camera: tiles scrolled out of view stop their video and restart when back,Draft,"The setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' has been run once. 'Door 1', 'Door 2' and 'Door 3' mean the three Simulator A doors recorded in the setup test, in that order.
+
+Also needed:
+- Window width matters in this test: Chrome or Edge, window at least 1280 pixels wide unless a step changes it. Resize the window by dragging its edge. To read a width, open developer tools in a separate window (Dock side: undock), open 'Elements' and hover the element; its width is shown in pixels. Widths in steps are approximate.","Objectives:
+1. Tiles scrolled out of view close their video connections.
+2. Scrolling them back shows a loading circle, then live video, and opens new connections.
+3. Tiles that stay in view keep playing.",/Glass/Context Viewer,Normal,,Risk-Based,,,,,"Refer to the setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' for 'Video 13'. Press F12. In the developer tools, open 'Network' and select the 'WS' filter. Keep them open.","Video connection: Name starts with 'live?ticket='
+Open connection: Time shows 'Pending'","Setup step: the Network list is open, filtered to 'WS'.",,
+,,,,,,,,,,,,,"In Context Viewer, click 'Video 13'. Drag the window edge to narrow the window to about 950 px. Wait until the tiles in view show live video.",,"Objective 1: The camera area can be scrolled. The number of open video connections equals the number of tiles in view, counting tiles that are partly in view. Record both.",,
+,,,,,,,,,,,,,Scroll the camera area down until the first row of tiles is out of view. Wait 5 s.,,"Objective 1: The video connections of the tiles now out of view are closed.
+Objective 3: The tiles in view still show live, moving video.",,
+,,,,,,,,,,,,,Scroll back to the top. Watch the first row for 10 s.,,"Objective 2: Each tile of the first row shows a loading circle, then live, moving video. New video connections are open for them.",,
+,,,,,,,,,,,,,Set the window back to 1280 px wide. Close the developer tools.,,The tiles reflow to the wider area.,,
+,[GLASS-CV-025] Camera: a 12-tile video wall stays live for 60 minutes,Draft,"The setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' has been run once. 'Door 1', 'Door 2' and 'Door 3' mean the three Simulator A doors recorded in the setup test, in that order.","Objectives:
+1. All 12 tiles keep live, moving video at 0, 30 and 60 minutes.
+2. Browser memory and CPU do not keep growing.
+3. Leaving the context and returning 5 times restarts every camera's video with no extra connections.",/Glass/Context Viewer,High,,Risk-Based,,,,,"Refer to the setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' for 'Video 12' and 'Context B'. Press Shift+Esc to open the browser's Task manager. Press F12; in the developer tools, open 'Network' and select 'WS'.",,Setup step: the Task manager and the Network list are open.,,
+,,,,,,,,,,,,,"In Context Viewer, click 'Video 12'. Click 'Hide contexts'. Size the window so all 12 tiles are in view.",,"Objective 1: 12 tiles show live, moving video.
+Objective 2: The tab's memory and CPU at 0 minutes are recorded from the Task manager.",,
+,,,,,,,,,,,,,"Leave the view running. At 30 minutes, look at every tile.",,"Objective 1: Every tile shows live, moving video.
+Objective 2: Memory and CPU at 30 minutes are recorded.",,
+,,,,,,,,,,,,,"At 60 minutes, look at every tile.",,"Objective 1: Every tile shows live, moving video.
+Objective 2: Memory and CPU at 60 minutes are recorded, with the change from 0 to 60 minutes. Neither memory nor CPU rises at every reading.
+If memory or CPU rises at every reading, record a defect.",,
+,,,,,,,,,,,,,"Click 'Show contexts'. Click 'Context B', then 'Video 12'. Repeat 5 times. Wait 15 s.",5 repetitions,"Objective 3: 12 tiles show live, moving video. Exactly 12 video connections are open. All others are closed.",,
+,"[GLASS-CV-027] Two sub-systems: same-named doors are listed apart, each with its source",Draft,"The setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' has been run once. 'Door 1', 'Door 2' and 'Door 3' mean the three Simulator A doors recorded in the setup test, in that order.","Objectives:
+1. The 'Door' group lists 3 doors: both doors named 'Door 1' are shown; none is merged.
+2. Each row shows a sub-system icon whose tooltip names its sub-system: 'Simulator A' or 'Simulator B'.
+3. Objects are grouped by type, not by sub-system: 'All' 4 is 'Alarm' 1 plus 'Door' 3.
+4. A door from each sub-system opens its own commands and properties.",/Glass/Context Viewer,High,,Edge_Case,,,,,"Refer to the setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' for 'Context D'. In Context Viewer, click 'Context D'.",,"Objective 3: The filter row reads 'All' 4, 'Alarm' 1 and 'Door' 3. Only the 'Alarm' and 'Door' groups are shown, grouped by type.
+Objective 1: The 'Door' group header reads 3. Two door rows are named 'Door 1'; one is named 'Door 2'.",,
+,,,,,,,,,,,,,Hover the small icon at the left of each row.,,"Objective 2: One 'Door 1' row's tooltip reads 'Simulator A', the other 'Simulator B'. 'Door 2' and the alarm read 'Simulator B'.
+If the two 'Door 1' rows can only be told apart by the tooltip, record a user-confusion issue.",,
+,,,,,,,,,,,,,"On the 'Door 1' row of Simulator A, click 'Properties'. On the 'Door 1' row of Simulator B, click 'Properties'.",,"Objective 4: Each of the two rows shows its own property list. Both lists show the name 'Door 1'.
+If neither list shows which sub-system the door belongs to, record a user-confusion issue.",,
+,,,,,,,,,,,,,"On both 'Door 1' rows, click 'Commands'.",,Objective 4: Each of the two rows shows 'Unlock' and 'Lock'.,,
+,[GLASS-CV-028] Two sub-systems: commands and live state changes arrive in one view,Draft,"The setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' has been run once. 'Door 1', 'Door 2' and 'Door 3' mean the three Simulator A doors recorded in the setup test, in that order.
+
+A second browser tab is signed in to Glass as the same user","Objectives:
+1. A door command sent from the context reaches its sub-system, and the new state appears in the same view without refreshing the page.
+2. A state change made outside this view appears in it without refreshing the page, on the right row.
+3. An alarm command sent to the second sub-system takes effect, and the door states stay as they are.",/Glass/Context Viewer,High,,Positive,,,,,"Refer to the setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' for 'Context D'. In both tabs, open Context Viewer and click 'Context D'. In the first tab, hover the padlock icons.",,Setup step: the lock state of each door is recorded.,,
+,,,,,,,,,,,,,"In the first tab, on the 'Door 1' row of Simulator A, click 'Commands', then the opposite command. Watch the padlock icon.",,"Objective 1: That row's padlock tooltip reads the opposite state, without refreshing the page. The 'Door 1' row of Simulator B and 'Door 2' are unchanged. Record how long it took.
+If it does not change and nothing says the command failed, record a defect (silent failure).",,
+,,,,,,,,,,,,,"In the second tab, on 'Door 2', click 'Commands', then the opposite command. In the first tab, wait 10 s without clicking.",,"Objective 2: In the first tab, the 'Door 2' padlock tooltip reads the new state, without refreshing the page. Both 'Door 1' rows are unchanged.
+If the first tab still shows the old state after 10 s, record a defect (silent failure).",,
+,,,,,,,,,,,,,"In the first tab, on the alarm row, click 'Properties' and record the alarm's state. Click 'Commands'. Click 'Select Alarm State…', pick another state, click 'OK', then click the play button.","Alarm states: 'New', 'In progress', 'On hold' or 'Closed'","Objective 3: No error message is shown, and the door padlocks are unchanged. Record whether anything showed that the change was sent.",,
+,,,,,,,,,,,,,"On the alarm row, click 'Properties'.",,"Objective 3: The alarm's state reads the chosen state.
+If the old state is shown, record a defect (silent failure).",,
+,,,,,,,,,,,,,Set each door back to the lock state recorded in step 1. Set the alarm back to the noted state.,,Each padlock tooltip and the alarm state read the recorded values.,,
+,[GLASS-CV-029] Deleted sub-system: its objects drop out of the open view and the counts,Draft,"The setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' has been run once. 'Door 1', 'Door 2' and 'Door 3' mean the three Simulator A doors recorded in the setup test, in that order.
+
+A second browser tab is signed in to Glass as the same user","Objectives:
+1. Before the deletion, the context shows 3 doors from two sub-systems.
+2. Deleting a sub-system removes its objects from the open view without refreshing the page.
+3. 'All' then leaves out the removed objects and equals the sum of the type counts.
+4. Object Navigator's view of the same context leaves out the same objects.
+5. Settings and Context Viewer count the context's objects the same way, also after the sub-system is added again.",/Glass/Context Viewer,High,,Risk-Based,,,,,"Refer to the setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' for 'Simulator A' and its Door 1. In the second tab, go to Settings > Sub-Systems. Click 'Add Sub-System'. Enter the data and save.","Name: OnGuard A
+Gateway: LenelS2 OnGuard
+Hostname: 192.168.111.54
+Port: 8080 (default)
+Username: SA
+Password: Firewall1@","Setup step: 'OnGuard A' is in the sub-system list, and its status shows it is connected.
+If it does not connect, record an environment defect; this test cannot run until it does.",,
+,,,,,,,,,,,,,"In Settings > Contexts, click 'Add Context'. Enter the Name. Add the doors in the data. Click 'Add Context'.","Name: Context S
+Simulator A: Door 1
+OnGuard A: 2 doors, picked in 'Available Objects'
+Data needed: the names of the 2 OnGuard A doors (record them)",Setup step: 'Context S' is in the context list. Record the 2 OnGuard A door names.,,
+,,,,,,,,,,,,,"In the first tab, in Context Viewer, click 'Context S'. Hover the small icon at the left of each door row.",,Objective 1: 'All' reads 3 and 'Door' reads 3. The 'Door' group lists Door 1 and the 2 OnGuard A doors. Door 1's tooltip reads 'Simulator A'; the other two read 'OnGuard A'.,,
+,,,,,,,,,,,,,"In the second tab, go to Settings > Sub-Systems. Delete 'OnGuard A'. In the first tab, wait 10 s without clicking.",,"Objective 2: Only the Door 1 row of Simulator A is shown, without refreshing the page.
+If nothing says the OnGuard A doors were removed because their sub-system was deleted, record a user-confusion issue.
+Objective 3: 'All' reads 1 and 'Door' reads 1.",,
+,,,,,,,,,,,,,"In the first tab, click 'Object Navigator'. Open the 'Context S' object.",Path: Services > Configuration > Context > Context S,Objective 4: The view lists only Door 1 of Simulator A. 'All' reads 1.,,
+,,,,,,,,,,,,,"In the second tab, add 'OnGuard A' again with the data of step 1. In the first tab, click 'Context Viewer', then 'Context S'.",,"Objective 5: Only the Door 1 row of Simulator A is shown, and 'All' reads 1.
+If nothing says the OnGuard A doors are no longer in 'Context S', record a user-confusion issue.",,
+,,,,,,,,,,,,,"In the second tab, go to Settings > Contexts. Read the object count of 'Context S'.",,"Objective 5: Settings > Contexts shows the same number of objects for 'Context S' as Context Viewer.
+If the counts differ, record a defect.",,
+,,,,,,,,,,,,,"In Settings > Contexts, delete 'Context S'. In Settings > Sub-Systems, delete 'OnGuard A'.",,Neither 'Context S' nor 'OnGuard A' is listed.,,
+,[GLASS-CV-030] Sub-system offline: its objects stay listed; the rest keeps working,Draft,"The setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' has been run once. 'Door 1', 'Door 2' and 'Door 3' mean the three Simulator A doors recorded in the setup test, in that order.
+
+Also needed:
+- A PowerShell window is open on the Glass host, in the Glass folder that holds docker-compose.yml and devcompose.ps1. If Glass was started with devcompose.ps1, use '.\devcompose.ps1 stop <service>' and '.\devcompose.ps1 start <service>' in place of 'docker compose stop <service>' and 'docker compose start <service>'.","Objectives:
+1. When a sub-system's translator stops, its objects are still listed. What each row shows is recorded.
+2. A command to an object of the stopped sub-system leaves its state unchanged.
+3. Objects of the sub-system still connected keep working.
+4. After refreshing the page while it is stopped, its objects keep their type names and icons; missing state icons or badges are explained.
+5. After the translator starts again, its objects return to a live state; after refreshing the page, the type names and icons are back.",/Glass/Context Viewer,High,,Error_Handling,,,,,"Refer to the setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' for 'Context A'. In Context Viewer, click 'Context A'. Click 'Door'. Hover the padlock icons on the 2 door rows. On the first door, click 'Commands'.",,Setup step: each door's lock state is recorded. 'Unlock' and 'Lock' are shown on the first door.,,
+,,,,,,,,,,,,,"At the command prompt, stop the System Simulator translator. Wait 30 s. Do not refresh the page.",docker compose stop translator-systemsimulator,"Objective 1: The 2 doors are still listed. Record what each row shows (icon, color, tooltip).",,
+,,,,,,,,,,,,,"On the first door, click 'Commands', then the opposite command. Wait 10 s.",,"Objective 2: The padlock tooltip still reads the state recorded in step 1, and a message says the command failed.
+If no message is shown, record a defect (silent failure).",,
+,,,,,,,,,,,,,"On the second door, click 'Commands'.",,"Objective 2: A message says the commands cannot be loaded.
+If it shows 'No commands available', record a defect (silent failure).",,
+,,,,,,,,,,,,,Click 'All'.,,"Objective 1: The alarm, the camera and the credential holder of Simulator A are still listed. Record what each row shows (icon, color, tooltip).",,
+,,,,,,,,,,,,,"Watch the 2 XProtect A tiles for 30 s. On one tile, click 'Properties', then 'Video Bridge'.",,"Objective 3: Both tiles show live, moving video. 'Properties' lists the camera's properties. 'Video Bridge' shows live video again.",,
+,,,,,,,,,,,,,Press F5. Click 'Context A'.,,"Objective 4: The Simulator A objects are listed under 'Alarm', 'Camera', 'Credential Holder' and 'Door', with their type names and icons.
+If a type name is replaced by a technical identifier, or an icon or the credential holder's badges are missing with no explanation, record a defect (silent failure).",,
+,,,,,,,,,,,,,"Start the translator. Without refreshing the page, watch the Simulator A rows. Record how long until the rows show their earlier look. Click 'Door'. On the first door, click 'Commands', then the opposite command.",docker compose start translator-systemsimulator,"Objective 5: The padlock tooltip reads the opposite state, without refreshing the page. Record how long the rows took to show their earlier look.
+If the rows change only after refreshing the page, record a defect (silent failure).",,
+,,,,,,,,,,,,,Press F5. Click 'Context A'.,,"Objective 5: The filter row reads 'All' 7, 'Alarm' 1, 'Camera' 3, 'Credential Holder' 1 and 'Door' 2, each with its type name and icon.",,
+,,,,,,,,,,,,,Set the first door back to the lock state recorded in step 1.,,The padlock tooltip reads the recorded state.,,
+,[GLASS-CV-031] Command failure: a door command that fails is reported to the operator,Draft,"The setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' has been run once. 'Door 1', 'Door 2' and 'Door 3' mean the three Simulator A doors recorded in the setup test, in that order.
+
+Also needed:
+- A PowerShell window is open on the Glass host, in the Glass folder that holds docker-compose.yml and devcompose.ps1. If Glass was started with devcompose.ps1, use '.\devcompose.ps1 stop <service>' and '.\devcompose.ps1 start <service>' in place of 'docker compose stop <service>' and 'docker compose start <service>'.","Objectives:
+1. A failed command leaves the door's state unchanged.
+2. The operator sees a message that the command failed.
+3. The command button returns to its normal look.
+4. After the sub-system is back, a new command changes the state.",/Glass/Context Viewer,High,,Error_Handling,,,,,"Refer to the setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' for 'Context C' and Door 1. In Context Viewer, click 'Context C'. Click 'Door'. Hover the padlock icon of Door 1.",,Setup step: the lock state of Door 1 is recorded.,,
+,,,,,,,,,,,,,"At the command prompt, stop the System Simulator translator. Wait 30 s.",docker compose stop translator-systemsimulator,Setup step: the System Simulator translator is stopped.,,
+,,,,,,,,,,,,,"On Door 1, click the opposite command. Watch the screen for 30 s.",,"Objective 1: The padlock tooltip still reads the state recorded in step 1.
+Objective 2: A message on screen says the command failed and stays until the user dismisses it.
+If no message is shown, record a defect (silent failure).
+Objective 3: The command button is no longer highlighted.",,
+,,,,,,,,,,,,,Start the translator. Wait 60 s. Click the opposite command again. Wait 10 s.,docker compose start translator-systemsimulator,Objective 4: The padlock tooltip reads the opposite state.,,
+,,,,,,,,,,,,,Set Door 1 back to the lock state recorded in step 1.,,The padlock tooltip reads the recorded state.,,
+,[GLASS-CV-033] Context list: a failed search is reported to the user,Draft,"The setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' has been run once. 'Door 1', 'Door 2' and 'Door 3' mean the three Simulator A doors recorded in the setup test, in that order.","Objectives:
+1. When the context search cannot be run, the user is told.
+2. When the search can be run again, the matching contexts are shown.",/Glass/Context Viewer,Normal,,Error_Handling,,,,,"Refer to the setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' for the 'Video' contexts. Press F12. In the developer tools, open 'Network'. In Context Viewer, type Video in 'Search contexts…'.",Search text: Video,Setup step: a request whose Name starts with 'Contexts' is in the Network list.,,
+,,,,,,,,,,,,,Right-click that request. Choose 'Block request URL'. Clear 'Search contexts…'. Type Video again. Wait 10 s.,,"Objective 1: A message says the contexts could not be searched.
+If the earlier list stays with no message, record a defect (silent failure).",,
+,,,,,,,,,,,,,Open 'Network request blocking'. Turn blocking off. Clear 'Search contexts…'. Type Video again.,,Objective 2: The list shows only the 7 'Video' contexts.,,
+,,,,,,,,,,,,,Remove the blocked address from 'Network request blocking'. Close the developer tools.,,'Network request blocking' lists no address.,,
+,[GLASS-CV-034] Open context deleted: the user viewing it is told,Draft,"The setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' has been run once. 'Door 1', 'Door 2' and 'Door 3' mean the three Simulator A doors recorded in the setup test, in that order.
+
+A second browser tab is signed in to Glass as the same user","Objectives:
+1. A context opened in Context Viewer shows its object.
+2. When another user deletes it, the viewer is told the context no longer exists, without refreshing the page.
+3. Other contexts still open.",/Glass/Context Viewer,Normal,,Error_Handling,,,,,"Refer to the setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' for 'Simulator A' and 'Context A'. In the second tab, go to Settings > Contexts. Click 'Add Context'. Enter the Name. Under 'Entities', pick 'Simulator A' and 'Door', then click the door. Click 'Add Context'.","Name: Context Z
+Simulator A: Door 3",Setup step: 'Context Z' is in the context list.,,
+,,,,,,,,,,,,,"In the first tab, in Context Viewer, click 'Context Z'.",,Objective 1: 'Context Z' is highlighted. 'All' reads 1 and Door 3 is shown.,,
+,,,,,,,,,,,,,"In the second tab, click the delete button on the 'Context Z' entry. In 'Delete Context', confirm. In the first tab, wait 10 s without clicking.",,"Objective 2: Without refreshing the page, a message says 'Context Z' no longer exists. 'Context Z' is gone from the list, and no context is highlighted.
+If the pane shows only 'Select a context' with no explanation, or Door 3 is still shown as if nothing happened, record a defect (silent failure).",,
+,,,,,,,,,,,,,Click 'Context A'.,,Objective 3: 'Context A' is highlighted. Its 2 camera tiles and the right pane are shown.,,

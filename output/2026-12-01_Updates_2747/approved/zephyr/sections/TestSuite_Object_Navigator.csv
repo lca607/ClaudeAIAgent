@@ -1,0 +1,776 @@
+﻿Key,Name,Status,Precondition,Objective,Folder,Priority,Component,Labels,Owner,Estimated Time,Coverage (Issues),Coverage (Pages),Test Script (Step-by-Step) - Step,Test Script (Step-by-Step) - Test Data,Test Script (Step-by-Step) - Expected Result,Test Script (Plain Text),Test Script (BDD)
+,"[GLASS-ON-001] Object Navigator setup: sub-systems, contexts, rule and alarms (run once)",Draft,"Glass running at https://app.localhost/ui. Sign in as glass / Firewall1 (administrator). Chrome or Edge, window at least 1280 pixels wide.","Objectives:
+1. 'Alarm', 'Context Viewer' and 'Object Navigator' are in the left navigation bar.
+2. Sub-systems 'Simulator A', 'XProtect A' and 'OnGuard A' are in the sub-system list and connected.
+3. 'ON Context A' (3 objects: 1 XProtect A camera, 1 Simulator A door, 1 OnGuard A door) and 'ON Context B' (1 Simulator A door) are added.
+4. 'ON Rule A' creates the alarm 'ON Alarm A' when the Simulator A door of 'ON Context A' is forced open.
+5. Simulator A has at least 2 alarms, and the object count of every type of each sub-system is recorded.",/Glass/Object Navigator,High,,Setup,,,,,Check the left navigation bar. Add any missing Activity with 'Add Activities'.,"Alarm
+Context Viewer
+Object Navigator","Objective 1: The left navigation bar shows 'Alarm', 'Context Viewer' and 'Object Navigator'.",,
+,,,,,,,,,,,,,"Go to Settings > Sub-Systems. If 'Simulator A' is already in the sub-system list, keep it. Otherwise click 'Add Sub-System', enter the data and save.","Name: Simulator A
+Gateway: System Simulator
+Hostname: systemsimulator (default)
+Port: 10443 (default)
+Username: admin (default)
+Password: admin","Objective 2: 'Simulator A' is in the sub-system list and its status shows it is connected.
+If it does not connect, record an environment defect; the Object Navigator tests cannot run until it does.",,
+,,,,,,,,,,,,,"If 'XProtect A' is already in the sub-system list, keep it. Otherwise click 'Add Sub-System', enter the data and save.","Name: XProtect A
+Gateway: Milestone XProtect
+Hostname: 192.168.111.53
+Port: 443
+Use HTTPS (recommended): checked
+Username: TEST
+Password: Firewall1@","Objective 2: 'XProtect A' is in the sub-system list and its status shows it is connected.
+If 'SSL Error' is shown or it does not connect, record an environment defect; for 'SSL Error', uncheck 'Validate SSL certificates (recommended)', save again and record that the server's certificate is not trusted.",,
+,,,,,,,,,,,,,"If 'OnGuard A' is already in the sub-system list, keep it. Otherwise click 'Add Sub-System', enter the data and save.","Name: OnGuard A
+Gateway: LenelS2 OnGuard
+Hostname: 192.168.111.54
+Port: 8080
+Username: SA
+Password: Firewall1@","Objective 2: 'OnGuard A' is in the sub-system list and its status shows it is connected.
+If 'SSL Error' is shown or it does not connect, record an environment defect; for 'SSL Error', uncheck 'Validate SSL certificates (recommended)', save again and record that the server's certificate is not trusted.",,
+,,,,,,,,,,,,,"Go to Settings > Contexts. Click 'Add Context'. Enter the Name. Under 'Entities', pick 'Sub-system' and 'Object Type', then click each object in 'Available Objects'. Click 'Add Context'.","Name: ON Context A
+XProtect A: the first Camera with live video
+Simulator A: the first Door listed in 'Available Objects' (record its name as Door 1)
+OnGuard A: the first Door listed in 'Available Objects' (record its name)","Objective 3: 'ON Context A' is in the context list and its entry shows 3 objects: the camera, Door 1 and the OnGuard A door.",,
+,,,,,,,,,,,,,Click 'Add Context'. Enter the Name. Add the object in the data. Click 'Add Context'.,"Name: ON Context B
+Simulator A: the first Door listed in 'Available Objects'",Objective 3: 'ON Context B' is in the context list and its entry shows 1 object.,,
+,,,,,,,,,,,,,Go to Settings > Rules. Click 'Add Rule'. Enter the data. Click 'Save'.,"Name: ON Rule A
+Event type: click 'Select…', pick Simulator A and 'Door Forced', click OK
+Context: click 'Select…', pick 'ON Context A', click OK
+Action Create Alarm: Name ON Alarm A, Severity Medium",Objective 4: 'ON Rule A' is in the rule list.,,
+,,,,,,,,,,,,,"Open the System Simulator web page. On the 'Live' tab, simulate Door 1 forced open, and the second door of Simulator A held open. Click 'Alarm' in the left bar.","System Simulator: https://app.localhost/systemsimulator/
+Door 1: the Simulator A door of 'ON Context A'
+Data needed: whether Door 1 must be closed between two forced-open events for each to raise an alarm",Objective 4: The 'Alarm' activity lists 'ON Alarm A'. Record how many alarms are listed.,,
+,,,,,,,,,,,,,"Click 'Object Navigator'. For each sub-system, select each object type in turn and read the count badge next to the search box.","Simulator A, XProtect A, OnGuard A: every type in the object type drop-down","Objective 5: The 'Alarms' badge of Simulator A reads 2 or more. Record the badge of every type of each sub-system, and the number of alarms of XProtect A and OnGuard A.",,
+,"[GLASS-ON-002] Sub-System list: tabs, counts, alphabetical order and selection",Draft,"The setup test [GLASS-ON-001] 'Object Navigator setup: sub-systems, contexts, rule and alarms (run once)' has been run once. 'Door 1' means the Simulator A door of 'ON Context A'.","Objectives:
+1. Before a source is chosen, the middle pane reads 'Select a Source' and no detail pane is shown.
+2. The left pane has a 'Sub-Systems' tab with the number of sub-systems and a 'Services' tab with a count.
+3. Each sub-system row shows its icon, its name and its gateway name.
+4. The rows are sorted alphabetically by name, not in the order they were added.
+5. Selecting a row highlights it and fills the middle pane with that sub-system's object list; the detail pane asks for an object.",/Glass/Object Navigator,High,,Positive,,,,,Go to Settings > Sub-Systems and count the rows of the sub-system list.,"Sub-systems added in this order: Simulator A, XProtect A, OnGuard A",Setup step: the number of sub-systems in the list is recorded.,,
+,,,,,,,,,,,,,Click 'Object Navigator' in the left bar. Look at the middle and right panes.,,Objective 1: The middle pane reads 'Select a Source' and 'Choose a source to explore its objects.'. No detail pane is shown.,,
+,,,,,,,,,,,,,Look at the header of the left pane.,,Objective 2: The 'Sub-Systems' tab shows a count equal to the number recorded in step 1. A 'Services' tab beside it shows a count. Record the Services count.,,
+,,,,,,,,,,,,,Read each of the three sub-system rows.,"OnGuard A: LenelS2 OnGuard
+Simulator A: System Simulator
+XProtect A: Milestone XProtect","Objective 3: 'OnGuard A' shows 'LenelS2 OnGuard', 'Simulator A' shows 'System Simulator' and 'XProtect A' shows 'Milestone XProtect' under the name. Each row has an icon at its left.",,
+,,,,,,,,,,,,,Read the order of the rows from top to bottom.,,"Objective 4: 'OnGuard A' is above 'Simulator A', which is above 'XProtect A'. All rows are in alphabetical order of name.",,
+,,,,,,,,,,,,,Click 'Simulator A'.,,"Objective 5: Only the 'Simulator A' row is highlighted. The middle pane shows the object type drop-down, the search box and the list of the first object type; record the type.
+The right pane reads 'No <Type> Selected' and 'Select an object from the list to view details, live video, and controls.'.",,
+,,,,,,,,,,,,,"Click 'XProtect A', then 'OnGuard A'.",,Objective 5: Each click highlights only that row and replaces the middle pane with that sub-system's first object type and its objects.,,
+,[GLASS-ON-003] Sub-Systems tab: no sub-systems shows 'No Sub-Systems configured',Draft,"Sign in at https://app.localhost/ui as glass / Firewall1 (administrator). Chrome or Edge, window at least 1280 pixels wide. No sub-system has been added in this environment: run this test before the setup test [GLASS-ON-001] 'Object Navigator setup: sub-systems, contexts, rule and alarms (run once)'.","Objectives:
+1. With no sub-systems added, the 'Sub-Systems' tab shows a count of 0 and 'No Sub-Systems configured'.
+2. The middle pane reads 'Select a Source' and no detail pane is shown.",/Glass/Object Navigator,Normal,,Edge_Case,,,,,Click 'Object Navigator' in the left bar. Read the 'Sub-Systems' tab.,No sub-system is added in this environment,"Objective 1: The 'Sub-Systems' tab shows the count 0, and its list area reads 'No Sub-Systems configured'.",,
+,,,,,,,,,,,,,Look at the middle and right panes.,,Objective 2: The middle pane reads 'Select a Source' and 'Choose a source to explore its objects.'. No detail pane is shown.,,
+,"[GLASS-ON-004] Services tab: count, alphabetical order and service id",Draft,"The setup test [GLASS-ON-001] 'Object Navigator setup: sub-systems, contexts, rule and alarms (run once)' has been run once. 'Door 1' means the Simulator A door of 'ON Context A'.","Objectives:
+1. The 'Services' tab shows a count equal to the number of rows in its list.
+2. The services are sorted alphabetically by the name shown.
+3. The line under each service name is the service id.
+4. 'Alarm Manager', 'Configuration', 'Media Attachment Storage' and 'Rule Engine' are listed.
+5. Selecting a service highlights its row and fills the middle pane with that service's objects.",/Glass/Object Navigator,High,,Positive,,,,,Click 'Object Navigator' in the left bar. Click the 'Services' tab. Count the rows.,Data needed: the name and id of every service that exposes objects in this environment (record them at the first run),Objective 1: The 'Services' tab count equals the number of rows. Record the rows.,,
+,,,,,,,,,,,,,Read the names of the rows from top to bottom.,,Objective 2: The names are in alphabetical order. The order does not follow the service ids.,,
+,,,,,,,,,,,,,Read the line under each service name.,,Objective 3: Each row's second line is that service's id. Record each name and id.,,
+,,,,,,,,,,,,,Look for the four services in the data.,"Alarm Manager
+Configuration
+Media Attachment Storage
+Rule Engine",Objective 4: The four services are listed under exactly these names.,,
+,,,,,,,,,,,,,Click 'Rule Engine'.,,Objective 5: Only the 'Rule Engine' row is highlighted. The 'Services' tab stays shown. The middle pane shows the object type drop-down and the objects of the first type; record the type.,,
+,[GLASS-ON-005] Object types: each sub-system offers only its own types,Draft,"The setup test [GLASS-ON-001] 'Object Navigator setup: sub-systems, contexts, rule and alarms (run once)' has been run once. 'Door 1' means the Simulator A door of 'ON Context A'.","Objectives:
+1. Choosing a sub-system selects its first object type and shows the search box and the list.
+2. Simulator A offers exactly 9 types: Alarms, Alarm States, Badges, Cameras, Credential Holders, Doors, Event Types, Export Jobs and Web Pages.
+3. OnGuard A offers exactly 7 types: Alarms, Alarm States, Badges, Credential Holders, Doors, Event Types and Web Pages.
+4. XProtect A offers exactly 11 types: Alarms, Alarm States, Buildings, Cameras, Event Types, Export Jobs, Levels, Map Overlays, PTZ Presets, Smart Maps and Web Pages.
+5. Every type can be selected and shows its objects, or 'No <Type>s Found'.
+6. An object selected on each sub-system shows that sub-system's name in the detail pane header.",/Glass/Object Navigator,High,,Positive,,,,,Click 'Object Navigator'. Click 'Simulator A'. Look at the middle pane.,,"Objective 1: The first object type is selected, the search box reads 'Search <Type>s...' and the list shows. Record the type.",,
+,,,,,,,,,,,,,Open the object type drop-down.,,"Objective 2: The drop-down lists exactly Alarms, Alarm States, Badges, Cameras, Credential Holders, Doors, Event Types, Export Jobs and Web Pages, in this order.",,
+,,,,,,,,,,,,,Select each of the 9 types in turn.,,"Objective 5: Each type shows its objects, or 'No <Type>s Found'. 'Badges' asks for a Credential Holder first. Record the types that are empty.",,
+,,,,,,,,,,,,,Select any object of any type.,,"Objective 6: The detail pane header shows the object's name, with 'Simulator A' on its second line.",,
+,,,,,,,,,,,,,Click 'OnGuard A'. Open the object type drop-down.,,"Objective 1: The first object type is selected and its list shows.
+Objective 3: The drop-down lists exactly Alarms, Alarm States, Badges, Credential Holders, Doors, Event Types and Web Pages, in this order.",,
+,,,,,,,,,,,,,"Select each of the 7 types in turn, then select any object.",,"Objective 5: Each type shows its objects, or 'No <Type>s Found'.
+Objective 6: The detail pane header shows 'OnGuard A' on its second line.",,
+,,,,,,,,,,,,,Click 'XProtect A'. Open the object type drop-down.,,"Objective 1: The first object type is selected and its list shows.
+Objective 4: The drop-down lists exactly Alarms, Alarm States, Buildings, Cameras, Event Types, Export Jobs, Levels, Map Overlays, PTZ Presets, Smart Maps and Web Pages, in this order.",,
+,,,,,,,,,,,,,"Select each of the 11 types in turn, then select any object of a type that lists objects.",,"Objective 5: Each type shows its objects, or 'No <Type>s Found'. 'Buildings', 'Levels' and 'PTZ Presets' ask for a parent first.
+Objective 6: The detail pane header shows 'XProtect A' on its second line.",,
+,"[GLASS-ON-006] Object list: search, no match and clearing the search",Draft,"The setup test [GLASS-ON-001] 'Object Navigator setup: sub-systems, contexts, rule and alarms (run once)' has been run once. 'Door 1' means the Simulator A door of 'ON Context A'.
+
+From the setup test: Simulator A.
+
+Also needed:
+- Window width matters in this test: window at least 1280 pixels wide unless a step changes it.","Objectives:
+1. The search box reads 'Search Cameras...' and a badge shows the number of cameras.
+2. A term found in some camera names narrows the list to the cameras whose name contains it.
+3. A term no camera name contains shows 'No Cameras Found' and hides the detail pane.
+4. Clearing the search brings back the full list and the detail pane.",/Glass/Object Navigator,Normal,,Edge_Case,,,,,"Click 'Object Navigator', 'Simulator A', then select 'Cameras' in the object type drop-down. Click the first camera.",Record the camera name,Objective 1: The search box reads 'Search Cameras...'. A badge beside it shows the number of cameras; record it. The first camera is highlighted and the detail pane shows it.,,
+,,,,,,,,,,,,,Type the first 3 letters of the first camera's name in the search box.,Search: the first 3 letters of the camera name,"Objective 2: The list shows only cameras whose name contains the text, including the first camera. Record the number of rows and the badge. Record how long the list took to filter.
+If it has not filtered after 10 seconds, record a defect (silent failure).",,
+,,,,,,,,,,,,,Replace the text.,Search: zzzz-no-match,Objective 3: The list reads 'No Cameras Found'. The detail pane is hidden.,,
+,,,,,,,,,,,,,Clear the search box.,,"Objective 4: The full list of cameras is back, with the same number as in step 1. The detail pane is shown again.",,
+,"[GLASS-ON-007] Object list: 20 per page, scrolling, server search and type switch",Draft,"The setup test [GLASS-ON-001] 'Object Navigator setup: sub-systems, contexts, rule and alarms (run once)' has been run once. 'Door 1' means the Simulator A door of 'ON Context A'.","Objectives:
+1. The first page lists 20 objects, and the badge shows the total, which is more than 40.
+2. Scrolling to the end of the loaded rows appends the next 20 objects; the list is not rebuilt and the selection is kept.
+3. A search term that only an object beyond the loaded pages contains lists that object.
+4. Switching the object type while a page is loading lists only the new type's objects.",/Glass/Object Navigator,High,,Positive,,,,,Click 'Object Navigator'. Select the sub-system and object type in the data. Select the object in row 3.,"Data needed: a sub-system and object type with more than 40 objects; the name of an object in row 41 or later. Record the sub-system, the type and the name",Objective 1: The badge shows the total; record it. Row 3 is highlighted and the detail pane shows it.,,
+,,,,,,,,,,,,,Scroll the list to the end of the loaded rows.,,"Objective 1: The first 20 rows are in ascending order of name; record the names of rows 1 and 20.
+Objective 2: Rows 21 to 40 are added below row 20, with no row repeated. Row 3 is still highlighted and the detail pane still shows it.",,
+,,,,,,,,,,,,,Type the name of the object in row 41 or later in the search box.,Search: the name recorded in step 1,"Objective 3: The list shows that object, which was not loaded before. The list starts again from the first page of matches. Record how long the list took to filter.
+If it has not filtered after 10 seconds, record a defect (silent failure).",,
+,,,,,,,,,,,,,Clear the search box. Scroll to the end of the loaded rows and immediately select another object type in the drop-down.,,Objective 4: Only objects of the newly selected type are listed. No row of the previous type is added later.,,
+,[GLASS-ON-008] Object list: the next page cannot be loaded while scrolling,Draft,"The setup test [GLASS-ON-001] 'Object Navigator setup: sub-systems, contexts, rule and alarms (run once)' has been run once. 'Door 1' means the Simulator A door of 'ON Context A'.
+
+Also needed:
+- A PowerShell window is open on the Glass host, in the Glass folder that holds docker-compose.yml and devcompose.ps1. If Glass was started with devcompose.ps1, use '.\devcompose.ps1 stop <service>' and '.\devcompose.ps1 start <service>' in place of 'docker compose stop <service>' and 'docker compose start <service>'.","Objectives:
+1. When the next page cannot be loaded, the 20 objects already listed and the selected object stay shown.
+2. The user is told that more objects could not be loaded.
+3. After the translator is running again, scrolling adds the next page after the 20 objects, with no repeated row and no gap.",/Glass/Object Navigator,Normal,,Error_Handling,,,,,Click 'Object Navigator'. Select the sub-system and object type in the data. Select the object in row 3.,"Data needed: a sub-system with an object type of more than 20 objects. Its translator: translator-systemsimulator, translator-xprotect or translator-onguard",Setup step: 20 rows are listed and row 3 is highlighted.,,
+,,,,,,,,,,,,,Stop the translator of that sub-system. Scroll the list to the end of the loaded rows.,docker compose stop <translator>,"Objective 1: The 20 rows stay listed and row 3 stays highlighted. The loading circle at the foot of the list goes away and no row is added.
+Objective 2: A message says that more objects could not be loaded.
+If nothing on screen says so, record a defect (silent failure).",,
+,,,,,,,,,,,,,"Start the translator. Scroll up a few rows, then back to the end of the loaded rows.",docker compose start <translator>,Objective 3: Rows 21 to 40 are added after row 20. No row is repeated and none is missing; record the names of rows 20 and 21.,,
+,,,,,,,,,,,,,Start the translator if it is stopped.,docker compose start <translator>,The translator is running and the sub-system shows connected.,,
+,[GLASS-ON-009] Parent picker: a required parent gates the list; change or clear it,Draft,"The setup test [GLASS-ON-001] 'Object Navigator setup: sub-systems, contexts, rule and alarms (run once)' has been run once. 'Door 1' means the Simulator A door of 'ON Context A'.
+
+From the setup test: Simulator A.","Objectives:
+1. With no parent chosen, Badges are not listed; the header reads 'Select a Credential Holder to view Badges.' with a 'Select Credential Holder' button.
+2. The picker is titled 'Select Credential Holder'; 'Select' is unavailable until a holder is chosen, and 'Cancel' closes it without a choice.
+3. After a holder is chosen, the header reads 'Credential Holder: <name>' and only that holder's badges are listed.
+4. 'Change Credential Holder' replaces the list with the new holder's badges; none of the previous holder's remain.
+5. 'Clear' returns to the state with no parent chosen.",/Glass/Object Navigator,Normal,,Positive,,,,,"Click 'Object Navigator', 'Simulator A', then select 'Badges' in the object type drop-down.",Data needed: two Simulator A credential holders that each have at least one badge (record their names and badges),Objective 1: The header reads 'Select a Credential Holder to view Badges.' with a 'Select Credential Holder' button. The list area reads 'Select a Credential Holder to load Badges.'. No badge is listed.,,
+,,,,,,,,,,,,,Click 'Select Credential Holder'. Read the pop-up window. Click 'Cancel'.,,"Objective 2: The pop-up window is titled 'Select Credential Holder', has a search box reading 'Search Credential Holders...' and reads 'Select a Credential Holder to filter the object list.'. 'Select' is unavailable. 'Cancel' closes the pop-up window and the header is unchanged.",,
+,,,,,,,,,,,,,Click 'Select Credential Holder'. Click the first holder in the data.,,Objective 2: The pop-up window reads 'Selected Credential Holder: <name>' and 'Select' is available.,,
+,,,,,,,,,,,,,Click 'Select'.,,"Objective 3: The header reads 'Credential Holder: <name>', with 'Clear' and 'Change Credential Holder'. Only that holder's badges are listed.",,
+,,,,,,,,,,,,,Click 'Change Credential Holder'. Pick the second holder in the data. Click 'Select'.,,Objective 4: The header reads the second holder's name. The list holds that holder's badges and none of the first holder's.,,
+,,,,,,,,,,,,,Click 'Clear'.,,Objective 5: The header reads 'Select a Credential Holder to view Badges.' again and no badge is listed.,,
+,[GLASS-ON-010] Parent picker: the holder list loads 20 at a time and searches the server,Draft,"The setup test [GLASS-ON-001] 'Object Navigator setup: sub-systems, contexts, rule and alarms (run once)' has been run once. 'Door 1' means the Simulator A door of 'ON Context A'.
+
+From the setup test: Simulator A.","Objectives:
+1. The picker lists 20 credential holders; scrolling adds the next 20.
+2. A search term only a holder beyond the loaded pages contains lists that holder.
+3. Choosing that holder closes the picker and lists its badges.",/Glass/Object Navigator,Normal,,Positive,,,,,"Click 'Object Navigator', 'Simulator A', select 'Badges', click 'Select Credential Holder'. Scroll to the end of the loaded rows.","Data needed: more than 40 Simulator A credential holders, and the name of a holder in row 41 or later (record it)","Objective 1: Rows 21 to 40 are added below row 20 in ascending order of name, with no row repeated.",,
+,,,,,,,,,,,,,Type the name of the holder in row 41 or later in the picker's search box. Wait 1 s.,Search: the name recorded in step 1,"Objective 2: The picker lists that holder, which was not loaded before.",,
+,,,,,,,,,,,,,"Click that holder, then 'Select'.",,Objective 3: The picker closes. The header reads 'Credential Holder: <name>' and the badges of that holder are listed.,,
+,[GLASS-ON-011] Smart Map and Building: a Smart Map is needed for Buildings,Draft,"The setup test [GLASS-ON-001] 'Object Navigator setup: sub-systems, contexts, rule and alarms (run once)' has been run once. 'Door 1' means the Simulator A door of 'ON Context A'.
+
+From the setup test: XProtect A.","Objectives:
+1. Smart Maps are listed without a parent bar; a Smart Map offers no commands and shows ID and Name.
+2. Buildings are not listed until a Smart Map is chosen; the header reads 'Select a Smart Map to view Buildings.' with a 'Select Smart Map' button.
+3. After a Smart Map is chosen, its buildings are listed; a building offers no commands and shows ID, Name, ParentID, GeoShape and Order.",/Glass/Object Navigator,Normal,,Positive,,,,,"Click 'Object Navigator', 'XProtect A', select 'Smart Maps' and click the first Smart Map.","Data needed: an XProtect A Smart Map with a building, a level and a map overlay (record their names)",Objective 1: The list shows the Smart Maps. No parent bar is shown above the list.,,
+,,,,,,,,,,,,,"Open the 'Commands' tab, then the 'Properties' tab.",,Objective 1: 'Commands' offers no command. 'Properties' lists ID and Name. Record the labels.,,
+,,,,,,,,,,,,,Select 'Buildings' in the object type drop-down.,,Objective 2: The header reads 'Select a Smart Map to view Buildings.' with a 'Select Smart Map' button. No building is listed.,,
+,,,,,,,,,,,,,"Click 'Select Smart Map', choose the Smart Map in the data and click 'Select'. Click the first building.",,Objective 3: The header reads 'Smart Map: <name>'. The buildings of that Smart Map are listed.,,
+,,,,,,,,,,,,,"Open the 'Commands' tab, then the 'Properties' tab of the building.",,"Objective 3: 'Commands' offers no command. 'Properties' lists ID, Name, ParentID, GeoShape and Order. Record the labels.",,
+,[GLASS-ON-012] Level: the Building picker needs a Smart Map,Draft,"The setup test [GLASS-ON-001] 'Object Navigator setup: sub-systems, contexts, rule and alarms (run once)' has been run once. 'Door 1' means the Simulator A door of 'ON Context A'.
+
+From the setup test: XProtect A.","Objectives:
+1. The header reads 'Select a Building to view Levels.' with a 'Select Building' button until a building is chosen.
+2. In the 'Select Building' picker a Smart Map is needed first; 'Clear' resets the Smart Map choice.
+3. After a building is chosen, its levels are listed; a level offers no commands and shows ID, Name, ParentID, Order and ObjectIds.",/Glass/Object Navigator,Normal,,Edge_Case,,,,,"Click 'Object Navigator', 'XProtect A', then select 'Levels'.","Data needed: the XProtect A Smart Map, building and level recorded in the Smart Map test",Objective 1: The header reads 'Select a Building to view Levels.' with a 'Select Building' button. No level is listed.,,
+,,,,,,,,,,,,,Click 'Select Building'. Read the picker.,,Objective 2: The picker is titled 'Select Building' and reads 'Select a Smart Map to view Buildings.' with a 'Select Smart Map' button. No building is listed.,,
+,,,,,,,,,,,,,"Click 'Select Smart Map', choose the Smart Map and click 'Select'. Then click 'Clear'.",,"Objective 2: After 'Select', the picker lists the buildings of that Smart Map. After 'Clear', it reads 'Select a Smart Map to view Buildings.' again.",,
+,,,,,,,,,,,,,"Choose the Smart Map again, click the building, then 'Select' in the 'Select Building' picker. Click the first level.",,Objective 3: The header reads 'Building: <name>'. The levels of that building are listed.,,
+,,,,,,,,,,,,,"Open the 'Commands' tab, then the 'Properties' tab of the level.",,"Objective 3: 'Commands' offers no command. 'Properties' lists ID, Name, ParentID, Order and ObjectIds. Record the labels.",,
+,[GLASS-ON-013] Map Overlay: optional Level filter and image on Identity,Draft,"The setup test [GLASS-ON-001] 'Object Navigator setup: sub-systems, contexts, rule and alarms (run once)' has been run once. 'Door 1' means the Simulator A door of 'ON Context A'.
+
+From the setup test: XProtect A.
+
+Also needed:
+- Window width matters in this test: window at least 1280 pixels wide unless a step changes it.","Objectives:
+1. Map Overlays are listed unfiltered; the header reads 'Showing all Map Overlays. Narrow by Level.' with a 'Filter by Level' button.
+2. Choosing a Level narrows the list; the header reads 'Level: <name>' with 'Clear' and 'Change Level'.
+3. A selected overlay opens on 'Identity' with its image; 'Commands' offers none; 'Properties' shows ID, Name, ParentID, GeoShape, Order and IsVisible.",/Glass/Object Navigator,Normal,,Positive,,,,,"Click 'Object Navigator', 'XProtect A', then select 'Map Overlays'.","Data needed: the XProtect A Smart Map, building, level and overlay recorded in the Smart Map test",Objective 1: The overlays are listed with no Level chosen. The header reads 'Showing all Map Overlays. Narrow by Level.' with a 'Filter by Level' button.,,
+,,,,,,,,,,,,,"Click 'Filter by Level'. In the 'Select Level' picker choose the Building (with its Smart Map), then the Level, and click 'Select'.",,Objective 2: The header reads 'Level: <name>' with 'Clear' and 'Change Level'. The list holds only that level's overlays; record the number.,,
+,,,,,,,,,,,,,Click 'Clear'.,,Objective 2: The header reads 'Showing all Map Overlays. Narrow by Level.' again and the full list is back.,,
+,,,,,,,,,,,,,Click an overlay.,,Objective 3: The overlay opens on the 'Identity' tab and shows its image. Record the tabs offered.,,
+,,,,,,,,,,,,,"Open the 'Commands' tab, then the 'Properties' tab.",,"Objective 3: 'Commands' offers no command. 'Properties' lists ID, Name, ParentID, GeoShape, Order and IsVisible. Record the labels.",,
+,"[GLASS-ON-014] Object detail: header, tabs and copying a property value",Draft,"The setup test [GLASS-ON-001] 'Object Navigator setup: sub-systems, contexts, rule and alarms (run once)' has been run once. 'Door 1' means the Simulator A door of 'ON Context A'.
+
+From the setup test: Simulator A.","Objectives:
+1. The detail pane header shows the object's name, the sub-system name and the object type name.
+2. An object type with no special view shows the 'Commands' and 'Properties' tabs only.
+3. Hovering a property row shows a copy button; its tooltip reads 'Copy', then 'Copied!' after a click, and pasting gives the value.",/Glass/Object Navigator,Normal,,Positive,,,,,"Click 'Object Navigator', 'Simulator A', select 'Event Types' and click the first event type.",Record the event type name,"Objective 1: The header shows the event type's name with 'Simulator A' and 'Event Type' beneath it.
+Objective 2: Hovering the tab buttons shows only 'Commands' and 'Properties'.",,
+,,,,,,,,,,,,,Select 'Alarm States' and click the first alarm state.,,"Objective 1: The header shows the alarm state's name with 'Simulator A' and 'Alarm State' beneath it.
+Objective 2: The tab buttons are again only 'Commands' and 'Properties'.",,
+,,,,,,,,,,,,,Open the 'Properties' tab. Hover the first property row. Read the tooltip of its copy button. Click the button. Read the tooltip.,,"Objective 3: A copy button shows on the row. Its tooltip reads 'Copy', and 'Copied!' after the click.",,
+,,,,,,,,,,,,,Click the search box above the list and paste with Ctrl+V.,,Objective 3: The pasted text is the value of the property row. Record it.,,
+,,,,,,,,,,,,,Clear the search box.,,The search box is empty and the list is complete.,,
+,"[GLASS-ON-015] Object detail - Commands: command button, argument section and Execute",Draft,"The setup test [GLASS-ON-001] 'Object Navigator setup: sub-systems, contexts, rule and alarms (run once)' has been run once. 'Door 1' means the Simulator A door of 'ON Context A'.
+
+From the setup test: OnGuard A.","Objectives:
+1. A command with no arguments is a button with its icon and name ('Unlock' on an OnGuard A door).
+2. A command with arguments is a section holding its argument fields and a play button 'Execute' ('Change State' on a Simulator A alarm); clicking its title closes and opens it.
+3. While a command runs, its tooltip reads 'Executing...'.",/Glass/Object Navigator,High,,Positive,,,,,"Click 'Object Navigator', 'OnGuard A', select 'Doors', click the first door and open its 'Commands' tab.",Record the door name and whether its padlock icon reads Locked,Objective 1: 'Unlock' is shown as a button with a padlock icon and the name 'Unlock'.,,
+,,,,,,,,,,,,,Click 'Unlock'. At once hover the button.,,"Objective 3: The tooltip reads 'Executing...' while the command runs. Record how long it showed.
+If the door does not unlock and nothing on screen says so, record a defect (silent failure).",,
+,,,,,,,,,,,,,"Click 'Simulator A', select 'Alarms', click the first alarm and open its 'Commands' tab.",,"Objective 2: A 'Change State' section shows an 'Alarm State' field reading 'Select Alarm State…', a 'Notes' field and a play button whose tooltip reads 'Execute'.",,
+,,,,,,,,,,,,,Click the title 'Change State' twice.,,Objective 2: The first click hides the 'Alarm State' and 'Notes' fields. The second click shows them again.,,
+,,,,,,,,,,,,,"Click 'Select Alarm State…', pick a state other than the alarm's own, click 'OK'. Click the play button, then hover it.","Record the alarm's own state first (Properties tab, AlarmStateId)","Objective 3: The play button tooltip reads 'Executing...' while the command runs, and the button is unavailable. Record how long it showed.
+If the change fails and nothing on screen says so, record a defect (silent failure).",,
+,,,,,,,,,,,,,Change the alarm back to the state recorded in step 5.,,The alarm's AlarmStateId reads the recorded state.,,
+,[GLASS-ON-016] Object detail - Commands: a command that fails is reported to the user,Draft,"The setup test [GLASS-ON-001] 'Object Navigator setup: sub-systems, contexts, rule and alarms (run once)' has been run once. 'Door 1' means the Simulator A door of 'ON Context A'.
+
+From the setup test: OnGuard A.
+
+Also needed:
+- A PowerShell window is open on the Glass host, in the Glass folder that holds docker-compose.yml and devcompose.ps1. If Glass was started with devcompose.ps1, use '.\devcompose.ps1 stop <service>' and '.\devcompose.ps1 start <service>' in place of 'docker compose stop <service>' and 'docker compose start <service>'.","Objectives:
+1. When a command fails, the user is told that it failed, and the button returns to normal.
+2. After the translator is running again, the same command succeeds without refreshing Glass.",/Glass/Object Navigator,High,,Error_Handling,,,,,"Click 'Object Navigator', 'OnGuard A', select 'Doors', click the first door and open its 'Commands' tab.",,Setup step: 'Unlock' is shown and the door's padlock icon reads Locked.,,
+,,,,,,,,,,,,,Stop the OnGuard translator. Click 'Unlock'.,docker compose stop translator-onguard,"Objective 1: A message says that the command failed. The 'Unlock' button returns to normal.
+If nothing on screen says so, record a defect (silent failure).",,
+,,,,,,,,,,,,,Start the OnGuard translator. Look at the sub-system status until 'OnGuard A' shows connected. Click 'Unlock'.,docker compose start translator-onguard,"Objective 2: The door unlocks and its padlock icon reads Unlocked, with no page refresh. Record how long 'OnGuard A' took to show connected.
+If nothing shows that the command was sent, record a user-confusion issue.",,
+,,,,,,,,,,,,,Start the OnGuard translator if it is stopped.,docker compose start translator-onguard,'OnGuard A' shows connected.,,
+,[GLASS-ON-017] Object detail - Commands: the command list cannot be loaded,Draft,"The setup test [GLASS-ON-001] 'Object Navigator setup: sub-systems, contexts, rule and alarms (run once)' has been run once. 'Door 1' means the Simulator A door of 'ON Context A'.
+
+From the setup test: OnGuard A.
+
+Also needed:
+- A PowerShell window is open on the Glass host, in the Glass folder that holds docker-compose.yml and devcompose.ps1. If Glass was started with devcompose.ps1, use '.\devcompose.ps1 stop <service>' and '.\devcompose.ps1 start <service>' in place of 'docker compose stop <service>' and 'docker compose start <service>'.","Objectives:
+1. When the command list cannot be loaded, the 'Commands' tab says so and does not read 'No commands available'.
+2. After the translator is running again, the door's 'Unlock' button is shown.",/Glass/Object Navigator,High,,Error_Handling,,,,,"Click 'Object Navigator', 'OnGuard A', select 'Doors', click the first door and open its 'Commands' tab.",Data needed: OnGuard A has at least two doors (record their names),Setup step: 'Unlock' is shown as a button.,,
+,,,,,,,,,,,,,Stop the OnGuard translator. Click the second door in the list already loaded and open its 'Commands' tab.,docker compose stop translator-onguard,"Objective 1: The 'Commands' tab says that the commands could not be loaded.
+If it reads only 'No commands available', the same text as a type with no commands, record a defect (silent failure).",,
+,,,,,,,,,,,,,Start the OnGuard translator. Wait until 'OnGuard A' shows connected. Click the first door.,docker compose start translator-onguard,Objective 2: 'Unlock' is shown as a button. Record how long 'OnGuard A' took to show connected.,,
+,,,,,,,,,,,,,Start the OnGuard translator if it is stopped.,docker compose start translator-onguard,'OnGuard A' shows connected.,,
+,[GLASS-ON-018] Object detail - Commands: a command sent to a suspended sub-system,Draft,"The setup test [GLASS-ON-001] 'Object Navigator setup: sub-systems, contexts, rule and alarms (run once)' has been run once. 'Door 1' means the Simulator A door of 'ON Context A'.
+
+From the setup test: OnGuard A.","Objectives:
+1. A command sent to a suspended sub-system is refused with a message that says the sub-system is suspended.
+2. After the correct password is restored, 'Unlock' unlocks the door and its state icon updates.",/Glass/Object Navigator,High,,Error_Handling,,,,,"Click 'Object Navigator', 'OnGuard A', select 'Doors', click the first door and open its 'Commands' tab.",,Setup step: 'Unlock' is shown and the door's padlock icon reads Locked.,,
+,,,,,,,,,,,,,"Open a second browser tab. Go to Settings > Sub-Systems. Edit 'OnGuard A', enter a wrong password and click 'Save Anyway'.",Wrong password: Wrong-Password1,Setup step: 'OnGuard A' shows that it is suspended.,,
+,,,,,,,,,,,,,In the first tab click 'Unlock'.,,"Objective 1: A message says that 'OnGuard A' is suspended. The door does not unlock.
+If nothing on screen says so and the button returns to normal, record a defect (silent failure).",,
+,,,,,,,,,,,,,In the second tab edit 'OnGuard A' with the correct password and save. In the first tab click 'Unlock' again.,Password: Firewall1@,Objective 2: The door unlocks and its state icon reads Unlocked.,,
+,,,,,,,,,,,,,Make sure 'OnGuard A' has the password 'Firewall1@'.,,'OnGuard A' shows connected.,,
+,"[GLASS-ON-019] Alarm: list, 'Change State', states and properties on each sub-system",Draft,"The setup test [GLASS-ON-001] 'Object Navigator setup: sub-systems, contexts, rule and alarms (run once)' has been run once. 'Door 1' means the Simulator A door of 'ON Context A'.","Objectives:
+1. Simulator A lists its alarms; an alarm opens on 'Commands' with 'Change State', 'Alarm State', 'Notes' and a play button; the state picker offers exactly New, In progress, On hold and Closed.
+2. OnGuard A does the same, with exactly New, In progress and Acknowledged.
+3. XProtect A does the same, with the alarm states of its server.
+4. The 'Properties' tab of an alarm on each sub-system lists Id, Name, AlarmStateId, AttachedObjects, LastModifiedUtc, the Source details and TimestampUtc.",/Glass/Object Navigator,High,,Positive,,,,,"Click 'Object Navigator', 'Simulator A', select 'Alarms' and click the first alarm.",,"Objective 1: The list shows the Simulator A alarms; the badge reads 2 or more. The alarm opens on 'Commands' with a 'Change State' section holding 'Alarm State', 'Notes' and a play button.",,
+,,,,,,,,,,,,,Click 'Alarm State' (it reads 'Select Alarm State…'). Read the states in the 'Select Alarm State' pop-up window. Click 'Cancel'.,,"Objective 1: The pop-up window lists exactly New, In progress, On hold and Closed.",,
+,,,,,,,,,,,,,Open the 'Properties' tab.,,"Objective 4: The tab lists rows for Id, Name, AlarmStateId, AttachedObjects, LastModifiedUtc, Source and TimestampUtc. Record the exact labels.",,
+,,,,,,,,,,,,,"Click 'OnGuard A', select 'Alarms' and click the first alarm.",Data needed: OnGuard A has at least one alarm,"Objective 2: The list shows the OnGuard A alarms. The alarm opens on 'Commands' with 'Change State', 'Alarm State', 'Notes' and a play button.",,
+,,,,,,,,,,,,,Click 'Alarm State'. Read the states in the pop-up window. Click 'Cancel'. Open the 'Properties' tab.,,"Objective 2: The pop-up window lists exactly New, In progress and Acknowledged.
+Objective 4: The tab lists rows for Id, Name, AlarmStateId, AttachedObjects, LastModifiedUtc, Source and TimestampUtc. Record the exact labels.",,
+,,,,,,,,,,,,,"Click 'XProtect A', select 'Alarms' and click the first alarm.",Data needed: XProtect A has at least one alarm,"Objective 3: The list shows the XProtect A alarms. The alarm opens on 'Commands' with 'Change State', 'Alarm State', 'Notes' and a play button.",,
+,,,,,,,,,,,,,Click 'Alarm State'. Read the states in the pop-up window. Click 'Cancel'. Open the 'Properties' tab.,,"Objective 3: The pop-up window lists the alarm states of the XProtect A server. Record them.
+Objective 4: The tab lists rows for Id, Name, AlarmStateId, AttachedObjects, LastModifiedUtc, Source and TimestampUtc. Record the exact labels.",,
+,[GLASS-ON-020] Alarm: 'Change State' is applied and kept after page refresh (Simulator A),Draft,"The setup test [GLASS-ON-001] 'Object Navigator setup: sub-systems, contexts, rule and alarms (run once)' has been run once. 'Door 1' means the Simulator A door of 'ON Context A'.
+
+From the setup test: Simulator A.","Objectives:
+1. After 'Change State' with a chosen state, the alarm's AlarmStateId reads the id of that state.
+2. After Glass is refreshed the alarm still reads the chosen state, and the other alarm is unchanged.",/Glass/Object Navigator,High,,Positive,,,,,"Click 'Object Navigator', 'Simulator A', select 'Alarm States'. Click each state and read its ID on the 'Properties' tab.","States: New, In progress, On hold, Closed",Setup step: the ID of each of the 4 states is recorded.,,
+,,,,,,,,,,,,,Select 'Alarms'. On the first and the second alarm read AlarmStateId on the 'Properties' tab.,,"Setup step: the AlarmStateId of both alarms is recorded, with the state name each id belongs to.",,
+,,,,,,,,,,,,,"On the first alarm open 'Commands'. Click 'Alarm State', pick a state other than its own, click 'OK'. Type a note. Click the play button.",Notes: Object Navigator test,"Objective 1: The 'Alarm State' field shows the chosen state. Record whether anything showed that the change was sent.
+If the change fails and nothing on screen says so, record a defect (silent failure).",,
+,,,,,,,,,,,,,Open the 'Properties' tab of the first alarm.,,Objective 1: AlarmStateId reads the ID recorded for the chosen state.,,
+,,,,,,,,,,,,,"Press F5 to refresh Glass. Click 'Object Navigator', 'Simulator A', 'Alarms'. Read AlarmStateId of the first and the second alarm.","Optional: Setup method needed: how to read an alarm's state on the System Simulator web page; if found, check it there too",Objective 2: The first alarm reads the chosen state's ID. The second alarm reads the ID recorded in step 2.,,
+,,,,,,,,,,,,,Change the first alarm back to its original state.,,The first alarm's AlarmStateId reads the ID recorded in step 2.,,
+,[GLASS-ON-021] Alarm: 'Change State' with no state or no notes is refused,Draft,"The setup test [GLASS-ON-001] 'Object Navigator setup: sub-systems, contexts, rule and alarms (run once)' has been run once. 'Door 1' means the Simulator A door of 'ON Context A'.","Objectives:
+1. With no Alarm State chosen, 'Change State' is not sent: the play button is unavailable or a message says that an Alarm State is required (Simulator A, OnGuard A and XProtect A).
+2. 'Acknowledged' on an OnGuard A alarm with empty Notes is not sent: a message says that notes are required.
+3. 'Acknowledged' with notes is accepted, and the alarm reads the 'Acknowledged' state.",/Glass/Object Navigator,High,,Negative,,,,,"Click 'Object Navigator', 'Simulator A', select 'Alarms', click the first alarm. Read AlarmStateId on 'Properties', then open 'Commands'. Leave 'Alarm State' empty, type a note and click the play button.",Notes: No state chosen,"Objective 1: The command is not sent. Either the play button is unavailable, or a message says that an Alarm State is required.
+If the command is sent and nothing on screen says it was refused, record a defect (silent failure).",,
+,,,,,,,,,,,,,"Select the second alarm, then the first alarm again. Read AlarmStateId on 'Properties'.",,Objective 1: AlarmStateId is the one read in step 1.,,
+,,,,,,,,,,,,,"Click 'OnGuard A', select 'Alarms', click the first alarm. Open 'Commands'. Leave 'Alarm State' empty, type a note and click the play button.",Data needed: two OnGuard A alarms that are not yet acknowledged. Notes: No state chosen,"Objective 1: The command is not sent, with a message or an unavailable play button.
+If the command is sent and nothing on screen says it was refused, record a defect (silent failure).",,
+,,,,,,,,,,,,,"Click 'XProtect A', select 'Alarms', click the first alarm. Open 'Commands'. Leave 'Alarm State' empty, type a note and click the play button.",Data needed: an XProtect A alarm. Notes: No state chosen,"Objective 1: The command is not sent, with a message or an unavailable play button.
+If the command is sent and nothing on screen says it was refused, record a defect (silent failure).",,
+,,,,,,,,,,,,,"Click 'OnGuard A', 'Alarms', the first alarm. On 'Commands' choose 'Acknowledged' in 'Alarm State', leave 'Notes' empty and click the play button.",,"Objective 2: The command is not sent and a message says that notes are required. The alarm is not acknowledged.
+If the alarm is acknowledged without notes and nothing on screen says it was refused, record a defect (silent failure).",,
+,,,,,,,,,,,,,"Click the second OnGuard A alarm. Choose 'Acknowledged', enter the note and click the play button. Open 'Properties'.","Notes: Acknowledged by test
+Setup method needed: how to read an alarm's acknowledgement and notes on 192.168.111.54 outside Glass",Objective 3: The alarm is accepted: AlarmStateId reads the ID of 'Acknowledged'. Record how the notes were checked.,,
+,"[GLASS-ON-022] Alarm State: listed on each sub-system, no commands, properties",Draft,"The setup test [GLASS-ON-001] 'Object Navigator setup: sub-systems, contexts, rule and alarms (run once)' has been run once. 'Door 1' means the Simulator A door of 'ON Context A'.","Objectives:
+1. Simulator A lists exactly the alarm states New, In progress, On hold and Closed.
+2. OnGuard A lists exactly New, In progress and Acknowledged.
+3. XProtect A lists the alarm states of its server.
+4. An alarm state offers no commands.
+5. The 'Properties' tab of an alarm state lists ID, Name, RestrictTransitionsToAlarmStateIds, SupportsNotes and WellknownAlarmState.",/Glass/Object Navigator,High,,Positive,,,,,"Click 'Object Navigator', 'Simulator A', select 'Alarm States'. Read the list. Click the first state and open its 'Commands' tab.",,"Objective 1: The list holds exactly New, In progress, On hold and Closed.
+Objective 4: The 'Commands' tab offers no command.",,
+,,,,,,,,,,,,,Open the 'Properties' tab.,,"Objective 5: The tab lists rows for ID, Name, RestrictTransitionsToAlarmStateIds, SupportsNotes and WellknownAlarmState. Record the exact labels and values.",,
+,,,,,,,,,,,,,"Click 'OnGuard A', select 'Alarm States'. Read the list. Click the first state and open its 'Commands' tab.",,"Objective 2: The list holds exactly New, In progress and Acknowledged.
+Objective 4: The 'Commands' tab offers no command.",,
+,,,,,,,,,,,,,Open the 'Properties' tab.,,"Objective 5: The tab lists rows for ID, Name, RestrictTransitionsToAlarmStateIds, SupportsNotes and WellknownAlarmState. Record the exact labels and values.",,
+,,,,,,,,,,,,,"Click 'XProtect A', select 'Alarm States'. Read the list. Click the first state and open its 'Commands' tab.",,"Objective 3: The list holds the alarm states of the XProtect A server. Record them.
+Objective 4: The 'Commands' tab offers no command.",,
+,,,,,,,,,,,,,Open the 'Properties' tab.,,"Objective 5: The tab lists rows for ID, Name, RestrictTransitionsToAlarmStateIds, SupportsNotes and WellknownAlarmState. Record the exact labels and values.",,
+,"[GLASS-ON-023] Event Type: listed on each sub-system, no commands, ID and Name",Draft,"The setup test [GLASS-ON-001] 'Object Navigator setup: sub-systems, contexts, rule and alarms (run once)' has been run once. 'Door 1' means the Simulator A door of 'ON Context A'.","Objectives:
+1. Each sub-system lists its event types.
+2. An event type offers no commands.
+3. The 'Properties' tab of an event type lists ID and Name.",/Glass/Object Navigator,Normal,,Positive,,,,,"Click 'Object Navigator', 'Simulator A', select 'Event Types'. Click the first event type. Open its 'Commands' tab, then its 'Properties' tab.",,"Objective 1: The list shows the Simulator A event types. Record the badge.
+Objective 2: The 'Commands' tab offers no command.
+Objective 3: The 'Properties' tab lists ID and Name. Record the labels.",,
+,,,,,,,,,,,,,"Click 'OnGuard A', select 'Event Types'. Click the first event type. Open its 'Commands' tab, then its 'Properties' tab.",,"Objective 1: The list shows the OnGuard A event types. Record the badge.
+Objective 2: The 'Commands' tab offers no command.
+Objective 3: The 'Properties' tab lists ID and Name. Record the labels.",,
+,,,,,,,,,,,,,"Click 'XProtect A', select 'Event Types'. Click the first event type. Open its 'Commands' tab, then its 'Properties' tab.",,"Objective 1: The list shows the XProtect A event types. Record the badge.
+Objective 2: The 'Commands' tab offers no command.
+Objective 3: The 'Properties' tab lists ID and Name. Record the labels.",,
+,"[GLASS-ON-024] Web Page: external link or embedded page, no commands, properties",Draft,"The setup test [GLASS-ON-001] 'Object Navigator setup: sub-systems, contexts, rule and alarms (run once)' has been run once. 'Door 1' means the Simulator A door of 'ON Context A'.","Objectives:
+1. Each sub-system lists its web pages.
+2. An OnGuard A web page is shown as a link with 'This page is hosted externally and opens in a new tab.'.
+3. The System Simulator web page is shown inside the pane.
+4. A web page offers no commands.
+5. The 'Properties' tab of a web page lists ID, Name, WebUri and RouteKind of the address.",/Glass/Object Navigator,Normal,,Positive,,,,,"Click 'Object Navigator', 'Simulator A', select 'Web Pages' and click the page 'System Simulator WebUI'.","Data needed: the name of the Simulator A web page, if it is not 'System Simulator WebUI'","Objective 1: The list shows the Simulator A web pages.
+Objective 3: The page is shown inside the right pane, with no link text. Record the tabs offered.",,
+,,,,,,,,,,,,,"Open the 'Commands' tab, then the 'Properties' tab.",,"Objective 4: The 'Commands' tab offers no command.
+Objective 5: The 'Properties' tab lists ID, Name, WebUri and RouteKind. Record the exact labels and the RouteKind.",,
+,,,,,,,,,,,,,"Click 'OnGuard A', select 'Web Pages' and click the first page.",Data needed: OnGuard A has at least one web page,"Objective 1: The list shows the OnGuard A web pages.
+Objective 2: The pane shows a link to the page and the text 'This page is hosted externally and opens in a new tab.'.",,
+,,,,,,,,,,,,,"Open the 'Commands' tab, then the 'Properties' tab.",,"Objective 4: The 'Commands' tab offers no command.
+Objective 5: The 'Properties' tab lists ID, Name, WebUri and RouteKind. Record the exact labels and the RouteKind.",,
+,,,,,,,,,,,,,"Click 'XProtect A', select 'Web Pages' and click the first page. Open the 'Commands' tab, then the 'Properties' tab.",,"Objective 1: The list shows the XProtect A web pages. Record whether the page is a link or shown inside the pane.
+Objective 4: The 'Commands' tab offers no command.
+Objective 5: The 'Properties' tab lists ID, Name, WebUri and RouteKind.",,
+,"[GLASS-ON-025] Badge: the badges of a credential holder, no commands, ParentID",Draft,"The setup test [GLASS-ON-001] 'Object Navigator setup: sub-systems, contexts, rule and alarms (run once)' has been run once. 'Door 1' means the Simulator A door of 'ON Context A'.","Objectives:
+1. After a Credential Holder is chosen, its badges are listed (Simulator A and OnGuard A).
+2. A badge offers no commands.
+3. The 'Properties' tab of a badge lists ID, Name and ParentID, and the ParentID is the ID of the chosen holder.
+4. A holder with no badges shows 'No Badges Found'.",/Glass/Object Navigator,Normal,,Positive,,,,,"Click 'Object Navigator', 'Simulator A', select 'Credential Holders', click the holder with badges and read its ID on 'Properties'.",Data needed: a Simulator A credential holder with badges and one without (record their names),Setup step: the ID of the Simulator A holder with badges is recorded.,,
+,,,,,,,,,,,,,"Click 'OnGuard A', select 'Credential Holders', click the holder with badges and read its ID on 'Properties'.",Data needed: an OnGuard A credential holder with badges and one without (record their names),Setup step: the ID of the OnGuard A holder with badges is recorded.,,
+,,,,,,,,,,,,,"Click 'Simulator A', select 'Badges'. Click 'Select Credential Holder', pick the holder with badges, click 'Select'. Click the first badge.",,Objective 1: The list holds the badges of that holder.,,
+,,,,,,,,,,,,,"Open the 'Commands' tab, then the 'Properties' tab of the badge.",,"Objective 2: The 'Commands' tab offers no command.
+Objective 3: 'Properties' lists ID, Name and ParentID. ParentID equals the ID recorded in step 1.",,
+,,,,,,,,,,,,,"Click 'Change Credential Holder', pick the holder without badges, click 'Select'.",,Objective 4: The list reads 'No Badges Found'.,,
+,,,,,,,,,,,,,"Click 'OnGuard A', select 'Badges'. Choose the holder with badges with 'Select Credential Holder'. Click the first badge. Open its 'Commands' tab, then its 'Properties' tab.",,"Objective 1: The list holds the badges of that holder.
+Objective 2: The 'Commands' tab offers no command.
+Objective 3: 'Properties' lists ID, Name and ParentID. ParentID equals the ID recorded in step 2.",,
+,,,,,,,,,,,,,"Click 'Change Credential Holder', pick the holder without badges, click 'Select'.",,Objective 4: The list reads 'No Badges Found'.,,
+,"[GLASS-ON-026] Credential Holder: Identity tab, photo, badges, properties",Draft,"The setup test [GLASS-ON-001] 'Object Navigator setup: sub-systems, contexts, rule and alarms (run once)' has been run once. 'Door 1' means the Simulator A door of 'ON Context A'.","Objectives:
+1. Each sub-system lists its credential holders (Simulator A and OnGuard A).
+2. A holder opens on 'Identity' with its photo, its name and one label per badge.
+3. A holder with no badges shows 'No badges assigned'.
+4. Each selected holder shows its own photo; the previous holder's photo is never left on screen.
+5. A holder offers no commands.
+6. The 'Properties' tab of a holder lists ID and Name.",/Glass/Object Navigator,High,,Positive,,,,,"Click 'Object Navigator', 'Simulator A', select 'Credential Holders' and click a holder with a photo and badges.","Data needed: Simulator A holders with a photo, with badges and without badges (record their names)","Objective 1: The list shows the Simulator A credential holders.
+Objective 2: The pane opens on 'Identity' with the photo, the name and one label per badge.",,
+,,,,,,,,,,,,,Click a holder with no badges.,,Objective 3: The 'Identity' tab shows 'No badges assigned'.,,
+,,,,,,,,,,,,,"Click 3 different holders in turn, one after the other.",,Objective 4: Each holder shows its own photo. No holder shows the photo of the one selected before.,,
+,,,,,,,,,,,,,"Open the 'Commands' tab, then the 'Properties' tab.",,"Objective 5: The 'Commands' tab offers no command.
+Objective 6: The 'Properties' tab lists ID and Name. Record the labels.",,
+,,,,,,,,,,,,,"Click 'OnGuard A', select 'Credential Holders' and click a holder with badges.","Data needed: OnGuard A holders with a photo, with badges and without badges (record their names)","Objective 1: The list shows the OnGuard A credential holders.
+Objective 2: The pane opens on 'Identity' with the photo, the name and one label per badge.",,
+,,,,,,,,,,,,,"Click a holder with no badges, then a holder with a photo.",,"Objective 3: The first holder shows 'No badges assigned'.
+Objective 4: The second holder shows its own photo, not the first holder's.",,
+,,,,,,,,,,,,,"Open the 'Commands' tab, then the 'Properties' tab.",,"Objective 5: The 'Commands' tab offers no command.
+Objective 6: The 'Properties' tab lists ID and Name.",,
+,[GLASS-ON-027] Credential Holder: a photo and badges that cannot be loaded are reported,Draft,"The setup test [GLASS-ON-001] 'Object Navigator setup: sub-systems, contexts, rule and alarms (run once)' has been run once. 'Door 1' means the Simulator A door of 'ON Context A'.
+
+From the setup test: Simulator A.
+
+Also needed:
+- A PowerShell window is open on the Glass host, in the Glass folder that holds docker-compose.yml and devcompose.ps1. If Glass was started with devcompose.ps1, use '.\devcompose.ps1 stop <service>' and '.\devcompose.ps1 start <service>' in place of 'docker compose stop <service>' and 'docker compose start <service>'.","Objectives:
+1. When the photo and badges cannot be loaded, the 'Identity' tab says so and looks different from a holder with no badges.
+2. After the translator is running again, the second holder's photo and badge labels are shown.",/Glass/Object Navigator,Normal,,Error_Handling,,,,,"Click 'Object Navigator', 'Simulator A', select 'Credential Holders' and click the first holder.",Data needed: two Simulator A holders that each have a photo and at least one badge (record their names),"Setup step: the photo, the name and one label per badge are shown.",,
+,,,,,,,,,,,,,Stop the System Simulator translator. Click the second holder in the list already loaded.,docker compose stop translator-systemsimulator,"Objective 1: The 'Identity' tab says that the photo and badges could not be loaded.
+If it shows a placeholder icon and 'No badges assigned' with no failure message, record a defect (silent failure).",,
+,,,,,,,,,,,,,"Start the translator. Wait until 'Simulator A' shows connected. Click the first holder, then the second holder.",docker compose start translator-systemsimulator,Objective 2: The second holder's photo and badge labels are shown. Record how long 'Simulator A' took to show connected.,,
+,,,,,,,,,,,,,Start the System Simulator translator if it is stopped.,docker compose start translator-systemsimulator,'Simulator A' shows connected.,,
+,"[GLASS-ON-028] Door: state icons, commands, properties and live updates",Draft,"The setup test [GLASS-ON-001] 'Object Navigator setup: sub-systems, contexts, rule and alarms (run once)' has been run once. 'Door 1' means the Simulator A door of 'ON Context A'.
+
+From the setup test: Simulator A and Door 1.","Objectives:
+1. Each sub-system lists its doors.
+2. The door header shows icons for Locked or Unlocked and Open or Closed.
+3. A Simulator A door offers 'Unlock' and 'Lock'; an OnGuard A door offers only 'Unlock'.
+4. After a command from Glass, the lock icon changes to the opposite state.
+5. After a change made at the source, the icons update without refreshing the page.
+6. The 'Properties' tab of a door lists ID and Name.",/Glass/Object Navigator,High,,Positive,,,,,"Click 'Object Navigator', 'Simulator A', select 'Doors' and click Door 1. Hover each state icon in the header.","Setup method needed: how to read a door's status on the System Simulator web page, to compare it with the icons","Objective 1: The list shows the Simulator A doors.
+Objective 2: The icons read Locked or Unlocked, and Open or Closed, in their tooltips. Record them.",,
+,,,,,,,,,,,,,Open the 'Commands' tab.,,Objective 3: The tab shows the buttons 'Unlock' and 'Lock'.,,
+,,,,,,,,,,,,,"Click the command opposite to the lock state read in step 1 ('Unlock' if Locked, 'Lock' if Unlocked). Watch the padlock icon.",,"Objective 4: The padlock icon changes to the opposite state and its tooltip reads that state. Record how long it took.
+If it does not change and nothing says the command failed, record a defect (silent failure).",,
+,,,,,,,,,,,,,Open the System Simulator web page. On the 'Live' tab simulate Door 1 forced open. Watch the header of Door 1 in Glass.,"System Simulator: https://app.localhost/systemsimulator/
+Setup method needed: how to return Door 1 to closed and locked after a forced open (the Live tab only raises events)","Objective 5: The header shows the Open icon and a warning icon whose tooltip reads 'Forced Open', with no page refresh. Record how long it took.",,
+,,,,,,,,,,,,,Open the 'Properties' tab of Door 1.,,Objective 6: The tab lists ID and Name. Record the labels.,,
+,,,,,,,,,,,,,"Click 'OnGuard A', select 'Doors', click the first door and open its 'Commands' tab.",,"Objective 1: The list shows the OnGuard A doors.
+Objective 3: The tab shows only the button 'Unlock'.",,
+,,,,,,,,,,,,,Click 'Unlock'. Watch the padlock icon.,,"Objective 4: The padlock icon changes to Unlocked. Record how long it took, and when OnGuard locked the door again.
+If it does not change and nothing says the command failed, record a defect (silent failure).",,
+,,,,,,,,,,,,,Return Door 1 to its first state: click the command that restores the lock state read in step 1.,,Door 1's padlock icon reads the state read in step 1.,,
+,"[GLASS-ON-029] Camera (Simulator A): listed, no video tab, Export Video, properties",Draft,"The setup test [GLASS-ON-001] 'Object Navigator setup: sub-systems, contexts, rule and alarms (run once)' has been run once. 'Door 1' means the Simulator A door of 'ON Context A'.
+
+From the setup test: Simulator A.","Objectives:
+1. Simulator A lists its cameras.
+2. A camera offers only the 'Commands' and 'Properties' tabs, and no video tab.
+3. 'Commands' shows an 'Export Video' section with 'Start time (UTC)', 'End time (UTC)', 'Retention (seconds)' and a play button.
+4. The 'Properties' tab lists ID, Name, Description and PtzEnabled.",/Glass/Object Navigator,High,,Positive,,,,,"Click 'Object Navigator', 'Simulator A', select 'Cameras' and click the first camera. Hover the tab buttons.",,"Objective 1: The list shows the Simulator A cameras. Record the badge.
+Objective 2: The tab buttons are only 'Commands' and 'Properties'. No video tab is offered; this is expected, because a Simulator camera offers only Export Video.",,
+,,,,,,,,,,,,,Open the 'Commands' tab.,,"Objective 3: An 'Export Video' section shows 'Start time (UTC)', 'End time (UTC)' and 'Retention (seconds)' fields and a play button whose tooltip reads 'Execute'.",,
+,,,,,,,,,,,,,Open the 'Properties' tab.,,"Objective 4: The tab lists ID, Name, Description and PtzEnabled. Record the exact labels and values.",,
+,[GLASS-ON-030] Export Video: missing or invalid arguments are refused (Simulator A),Draft,"The setup test [GLASS-ON-001] 'Object Navigator setup: sub-systems, contexts, rule and alarms (run once)' has been run once. 'Door 1' means the Simulator A door of 'ON Context A'.
+
+From the setup test: Simulator A.","Objectives:
+1. With Start time and End time empty, a message says that both are required.
+2. With an End time earlier than, or equal to, the Start time, a message says that the Start time must be earlier.
+3. With Retention (seconds) 0 or -5, a message says that it must be at least 1.
+4. None of the refused attempts creates an export job.
+5. A valid range with Retention empty creates exactly one export job named 'Export <start> – <end>' with the times entered, in UTC.",/Glass/Object Navigator,High,,Negative,,,,,"Click 'Object Navigator', 'Simulator A', select 'Export Jobs'. Read the list.",,Setup step: the export jobs listed (names and badge) are recorded.,,
+,,,,,,,,,,,,,"Select 'Cameras', click the first camera and open its 'Commands' tab. Leave 'Start time (UTC)' and 'End time (UTC)' empty and click the play button.",,"Objective 1: A message says that Start time and End time are required.
+If nothing on screen says so and the button returns to normal, record a defect (silent failure).",,
+,,,,,,,,,,,,,Enter an End time earlier than the Start time. Click the play button.,"Start time (UTC): 10 minutes ago
+End time (UTC): 15 minutes ago","Objective 2: A message says that the Start time must be earlier than the End time.
+If nothing on screen says so, record a defect (silent failure).",,
+,,,,,,,,,,,,,Enter the same value in Start time and End time. Click the play button.,Start time (UTC) and End time (UTC): 10 minutes ago,"Objective 2: A message says that the Start time must be earlier than the End time.
+If nothing on screen says so, record a defect (silent failure).",,
+,,,,,,,,,,,,,Enter a valid range. Enter Retention (seconds) 0 and click the play button. Repeat with -5.,"Start time (UTC): 15 minutes ago
+End time (UTC): 10 minutes ago","Objective 3: A message says that Retention (seconds) must be at least 1, for 0 and for -5.
+If the field accepts the value and nothing on screen says it was refused, record a defect (silent failure).",,
+,,,,,,,,,,,,,Select 'Export Jobs'. Read the list.,,Objective 4: The list is the one recorded in step 1: none of the refused attempts created a job.,,
+,,,,,,,,,,,,,"Select 'Cameras', click the same camera, open 'Commands', enter the valid range with Retention (seconds) empty and click the play button. Select 'Export Jobs'.","Start time (UTC): 15 minutes ago
+End time (UTC): 10 minutes ago","Objective 5: Exactly one new job is listed, named 'Export <start> – <end>' with the times entered, in UTC. Record its name.
+If the export fails and nothing on screen says so, record a defect (silent failure).",,
+,[GLASS-ON-031] Export Job (Simulator A): a failed upload and a completed job,Draft,"The setup test [GLASS-ON-001] 'Object Navigator setup: sub-systems, contexts, rule and alarms (run once)' has been run once. 'Door 1' means the Simulator A door of 'ON Context A'.
+
+From the setup test: Simulator A.
+
+Also needed:
+- A PowerShell window is open on the Glass host, in the Glass folder that holds docker-compose.yml and devcompose.ps1. If Glass was started with devcompose.ps1, use '.\devcompose.ps1 stop <service>' and '.\devcompose.ps1 start <service>' in place of 'docker compose stop <service>' and 'docker compose start <service>'.","Objectives:
+1. 'Export Jobs' lists the newest job first, named 'Export <start> – <end>' with both times in UTC.
+2. With the media storage service stopped, a new job ends with Status Error, an Error text with the reason, and an empty MediaAttachmentId.
+3. The 'Properties' tab of a job lists Id, Name, SourceCameraId, StartTimeUtc, EndTimeUtc, Status, CreatedUtc, CompletedUtc and MediaAttachmentId.
+4. After the media storage service is running again, a new job reaches Status Completed with MediaAttachmentId filled in, and the failed job stays Error.",/Glass/Object Navigator,High,,Error_Handling,,,,,"Stop the media storage service. Click 'Object Navigator', 'Simulator A', 'Cameras', click the first camera, open 'Commands', enter the data and click the play button.","docker compose stop media-storage
+Start time (UTC): 15 minutes ago
+End time (UTC): 10 minutes ago
+Retention (seconds): empty","Setup step: the export is started. Record whether anything showed that it started.
+If the export fails and nothing on screen says so, record a defect (silent failure).",,
+,,,,,,,,,,,,,Select 'Export Jobs'. Click the newest job and open its 'Properties' tab. Click the job again until Status is no longer Running.,,"Objective 1: The newest job is listed first, named 'Export <start> – <end>' with the times of step 1, in UTC.
+Objective 2: Status reads Error, Error holds the reason the upload failed and MediaAttachmentId is empty. Record the Error text.",,
+,,,,,,,,,,,,,Read all the rows of the job's 'Properties' tab.,,"Objective 3: The tab lists Id, Name, SourceCameraId, StartTimeUtc, EndTimeUtc, Status, CreatedUtc, CompletedUtc and MediaAttachmentId. Record the exact labels.",,
+,,,,,,,,,,,,,"Start the media storage service. Select 'Cameras', click the same camera and run 'Export Video' again. Select 'Export Jobs'. Click the newest job and open 'Properties'. Click it again until Status is no longer Running.","docker compose start media-storage
+Start time (UTC): 25 minutes ago
+End time (UTC): 20 minutes ago","Objective 4: The new job is listed first and Status reads Completed with MediaAttachmentId filled in. The job of step 1 is still listed with Status Error.
+If the export fails and nothing on screen says so, record a defect (silent failure).",,
+,,,,,,,,,,,,,Start the media storage service if it is stopped.,docker compose start media-storage,The service is running.,,
+,[GLASS-ON-032] Export Job (XProtect A): an export is listed and completes,Draft,"The setup test [GLASS-ON-001] 'Object Navigator setup: sub-systems, contexts, rule and alarms (run once)' has been run once. 'Door 1' means the Simulator A door of 'ON Context A'.
+
+From the setup test: XProtect A.","Objectives:
+1. An 'Export Video' started on an XProtect A camera appears under 'Export Jobs', named 'Export <start> – <end>'.
+2. The job's 'Properties' tab lists Id, Name, SourceCameraId, StartTimeUtc, EndTimeUtc, Status, CreatedUtc, CompletedUtc and MediaAttachmentId.
+3. The job reaches Status Completed with MediaAttachmentId filled in.",/Glass/Object Navigator,Normal,,Positive,,,,,"Click 'Object Navigator', 'XProtect A', 'Cameras', click the camera in the data, open 'Commands', enter the range and click the play button.",Data needed: an XProtect A camera and a 5-minute range that is recorded (record both),"Setup step: the export is started. Record whether anything showed that it started.
+If the export fails and nothing on screen says so, record a defect (silent failure).",,
+,,,,,,,,,,,,,Select 'Export Jobs'. Click the newest job.,,"Objective 1: The newest job is listed, named 'Export <start> – <end>' with the range entered.",,
+,,,,,,,,,,,,,Open the 'Properties' tab. Click the job again until Status is no longer Running.,,"Objective 2: The tab lists Id, Name, SourceCameraId, StartTimeUtc, EndTimeUtc, Status, CreatedUtc, CompletedUtc and MediaAttachmentId. Record the exact labels.
+Objective 3: Status reads Completed and MediaAttachmentId is filled in. Record how long it took.",,
+,"[GLASS-ON-033] Camera (XProtect A): tabs, live video, Export Video and properties",Draft,"The setup test [GLASS-ON-001] 'Object Navigator setup: sub-systems, contexts, rule and alarms (run once)' has been run once. 'Door 1' means the Simulator A door of 'ON Context A'.
+
+From the setup test: XProtect A.","Objectives:
+1. XProtect A lists its cameras.
+2. A camera offers the tabs 'Video Bridge' (selected first), 'Commands' and 'Properties', and no 'Video (WebRTC)' tab.
+3. Every camera shows a loading circle, then live moving video; no camera is left with a black pane.
+4. One camera selected for 5 minutes keeps playing.
+5. 'Commands' offers an 'Export Video' command.
+6. The 'Properties' tab lists ID, Name, Description and PtzEnabled, and GeoLocation when the camera has a position.",/Glass/Object Navigator,High,,Positive,,,,,"Click 'Object Navigator', 'XProtect A', select 'Cameras' and click the first camera.",Data needed: the number of XProtect A cameras with live video (record it),Objective 1: The list shows the XProtect A cameras. Record the badge.,,
+,,,,,,,,,,,,,Hover the tab buttons.,,"Objective 2: The tab buttons are 'Video Bridge' (highlighted), 'Commands' and 'Properties'. There is no 'Video (WebRTC)' button.",,
+,,,,,,,,,,,,,Click each camera in turn. Watch the video of each for 10 s.,,"Objective 3: Each camera shows a loading circle, then live moving video. No camera shows a black or empty pane.
+If a camera stays black, frozen or empty with no message, record a defect (silent failure).",,
+,,,,,,,,,,,,,Leave one camera selected for 5 minutes.,,"Objective 4: The video keeps moving. It does not freeze and does not return to the loading circle.
+If the video freezes or returns to the loading circle, record a defect (silent failure).",,
+,,,,,,,,,,,,,Open the 'Commands' tab.,,"Objective 5: An 'Export Video' section is shown with 'Start time (UTC)', 'End time (UTC)' and 'Retention (seconds)' fields and a play button.",,
+,,,,,,,,,,,,,Open the 'Properties' tab.,,"Objective 6: The tab lists ID, Name, Description and PtzEnabled. A camera with a position also lists GeoLocation. Record the exact labels and whether GeoLocation is shown.",,
+,"[GLASS-ON-034] Video Bridge: PLAYBACK, jumps, speed, time picker, snapshot, copy frame",Draft,"The setup test [GLASS-ON-001] 'Object Navigator setup: sub-systems, contexts, rule and alarms (run once)' has been run once. 'Door 1' means the Simulator A door of 'ON Context A'.
+
+From the setup test: XProtect A.","Objectives:
+1. 'PLAYBACK' starts 60 seconds before the current time, paused, at speed 1x.
+2. 'Play', '-10s' and '+1m' update the time label.
+3. Speed 4x makes playback run at 4x.
+4. 'Select playback time' with a recorded time and 'Go' moves playback to that time.
+5. 'LIVE' returns the player to live video.
+6. 'Take a snapshot of what you are viewing' downloads a PNG named 'MMDDYYYY HHMMSS - <camera>.png'.
+7. 'Copy the current frame to the clipboard' pastes the frame, or shows 'Could not copy the frame to the clipboard.'.",/Glass/Object Navigator,High,,Positive,,,,,"Click 'Object Navigator', 'XProtect A', 'Cameras', click the camera in the data. Click 'PLAYBACK' on the LIVE/PLAYBACK toggle.","Data needed: an XProtect A camera with recordings, and a recorded time (record both)","Objective 1: Playback starts, paused, at speed 1x. The time label reads about one minute before the current time.",,
+,,,,,,,,,,,,,"Press Play, then '-10s', then '+1m'.",,"Objective 2: The time label changes after each of the three clicks, by about the jump.",,
+,,,,,,,,,,,,,Set Speed to 4x.,,Objective 3: Playback runs at 4x; the time label advances about 4 s for each second.,,
+,,,,,,,,,,,,,"Click 'Select playback time', choose the recorded time and click 'Go'.",,Objective 4: Playback moves to the chosen time and the time label reads it.,,
+,,,,,,,,,,,,,Click 'LIVE'.,,Objective 5: The player shows live video again.,,
+,,,,,,,,,,,,,Click 'Take a snapshot of what you are viewing'.,,"Objective 6: A PNG named 'MMDDYYYY HHMMSS - <camera>.png' downloads. Record the file name.
+If nothing downloads and nothing on screen says so, record a defect (silent failure).",,
+,,,,,,,,,,,,,Click 'Copy the current frame to the clipboard'. Paste into an image editor.,,"Objective 7: The frame is pasted. If the browser refuses access, 'Could not copy the frame to the clipboard.' shows.
+If neither happens, record a defect (silent failure).",,
+,"[GLASS-ON-035] Video Bridge: controls show for pointer, keyboard focus, tap or open menu",Draft,"The setup test [GLASS-ON-001] 'Object Navigator setup: sub-systems, contexts, rule and alarms (run once)' has been run once. 'Door 1' means the Simulator A door of 'ON Context A'.
+
+From the setup test: XProtect A.","Objectives:
+1. The controls are hidden while the pointer is away, and appear while it is over the video; a click on the video does not keep them visible.
+2. After the 'Toggle live and playback mode' button is clicked with the mouse and the pointer leaves, the controls hide.
+3. While a control has keyboard focus, the controls are visible.
+4. The controls stay visible while 'Select playback time' or the speed menu is open.
+5. On a touch screen the first tap shows the controls and the second hides them.",/Glass/Object Navigator,Normal,,Positive,,,,,"Click 'Object Navigator', 'XProtect A', 'Cameras', click the first camera. Move the pointer over the video, click the video (not a control), then move the pointer away.",,Objective 1: The controls appear while the pointer is over the video and hide when it leaves. The click does not keep them visible.,,
+,,,,,,,,,,,,,Click 'Toggle live and playback mode' with the mouse. Move the pointer away from the video.,,"Objective 2: The controls hide when the pointer leaves, although the clicked button keeps focus.",,
+,,,,,,,,,,,,,"With the pointer away from the video, press Tab until a control has keyboard focus.",,Objective 3: The controls appear and stay visible while a control has keyboard focus.,,
+,,,,,,,,,,,,,Click 'Select playback time'. Move the pointer away from the video. Close the picker. Open the speed menu and move the pointer away.,,"Objective 4: The controls stay visible while the picker is open, and while the speed menu is open.",,
+,,,,,,,,,,,,,"Turn on touch emulation in the browser's developer tools (device mode). Tap the video, then tap it again.",,Objective 5: The first tap shows the controls and they stay visible. The second tap hides them.,,
+,,,,,,,,,,,,,Turn off device mode and close the developer tools.,,The page shows in normal mode.,,
+,"[GLASS-ON-036] Video Bridge: no recording, end of recording and a gap in the recording",Draft,"The setup test [GLASS-ON-001] 'Object Navigator setup: sub-systems, contexts, rule and alarms (run once)' has been run once. 'Door 1' means the Simulator A door of 'ON Context A'.
+
+From the setup test: XProtect A.","Objectives:
+1. 'Select playback time' with a time that has no recording shows 'No recording available at <time>.' and the player stays usable.
+2. Playing at 4x towards the end of the recording shows 'Reached the end of recording. Playback speed set to 1x.', the speed drops to 1x, then 'End of recording.' shows.
+3. Playback started at a position with no recorded video shows 'No recorded video'.
+4. Playback across a gap in the recording continues, and the time label jumps past the gap.",/Glass/Object Navigator,Normal,,Edge_Case,,,,,"Click 'Object Navigator', 'XProtect A', 'Cameras', click the camera in the data. Click 'PLAYBACK'. Click 'Select playback time', choose the time with no recording and click 'Go'.","Data needed: an XProtect A camera whose last recording ended before now; a time with no recording; a time with no recorded video; a camera with a known gap. Record the camera, the end time of the last recording, and the start and end of the gap",Objective 1: 'No recording available at <time>.' shows. Pressing Play afterwards still starts playback.,,
+,,,,,,,,,,,,,Choose a time 1 minute before the end of the last recording. Set Speed to 4x. Press Play. Watch for 2 minutes.,,Objective 2: 'Reached the end of recording. Playback speed set to 1x.' shows and the speed reads 1x. Then 'End of recording.' shows.,,
+,,,,,,,,,,,,,Start playback at the position with no recorded video.,,Objective 3: The player shows 'No recorded video'.,,
+,,,,,,,,,,,,,In the camera list click the camera with the gap. Click 'PLAYBACK'. Choose a time 30 seconds before the gap with 'Select playback time' and 'Go'. Press Play. Watch until the gap has passed.,"The camera with the gap, as recorded in step 1",Objective 4: Playback continues across the gap with no error message. The time label jumps from the start of the gap to its end.,,
+,[GLASS-ON-037] Video Bridge: live video while the source is unreachable,Draft,"The setup test [GLASS-ON-001] 'Object Navigator setup: sub-systems, contexts, rule and alarms (run once)' has been run once. 'Door 1' means the Simulator A door of 'ON Context A'.
+
+From the setup test: XProtect A.
+
+Also needed:
+- A PowerShell window is open on the Glass host, in the Glass folder that holds docker-compose.yml and devcompose.ps1. If Glass was started with devcompose.ps1, use '.\devcompose.ps1 stop <service>' and '.\devcompose.ps1 start <service>' in place of 'docker compose stop <service>' and 'docker compose start <service>'.
+- The tester can edit the file environment/aspnetservices.env in the Glass folder and recreate a service with '.\devcompose.ps1 up -d <service>'.","Objectives:
+1. When the translator stops, the player shows a loading circle and, after about 5 seconds, 'Video not available'.
+2. When the translator is started again, video resumes by itself, without selecting the camera again.
+3. With the video bridge switched off on the translator, the same 'Video not available' state shows and the player keeps retrying.",/Glass/Object Navigator,High,,Error_Handling,,,,,"Click 'Object Navigator', 'XProtect A', 'Cameras' and click the first camera.",,"Setup step: live, moving video is shown.",,
+,,,,,,,,,,,,,Stop the XProtect translator. Watch the video. Record the seconds until 'Video not available' shows.,docker compose stop translator-xprotect,"Objective 1: A loading circle shows, then 'Video not available' above it after about 5 seconds. Record the time.
+If the video freezes with no message, record a defect (silent failure).",,
+,,,,,,,,,,,,,Start the XProtect translator. Do not touch the player. Record the seconds until video resumes.,docker compose start translator-xprotect,Objective 2: Video resumes by itself and the camera is still selected. Record the time.,,
+,,,,,,,,,,,,,Switch the video bridge off on the translator and select the camera again. Watch the video.,"Add VideoTransport__Enabled=false to environment/aspnetservices.env, then recreate: .\devcompose.ps1 up -d translator-xprotect","Objective 3: A loading circle shows, then 'Video not available' after about 5 seconds, and it stays while the player retries.",,
+,,,,,,,,,,,,,Remove VideoTransport__Enabled from environment/aspnetservices.env (it was not in the file) and recreate the translator the same way.,.\devcompose.ps1 up -d translator-xprotect,Live video plays again for the camera.,,
+,"[GLASS-ON-038] Video Bridge: recovery in PLAYBACK, after a pause and after a camera outage",Draft,"The setup test [GLASS-ON-001] 'Object Navigator setup: sub-systems, contexts, rule and alarms (run once)' has been run once. 'Door 1' means the Simulator A door of 'ON Context A'.
+
+From the setup test: XProtect A.
+
+Also needed:
+- A PowerShell window is open on the Glass host, in the Glass folder that holds docker-compose.yml and devcompose.ps1. If Glass was started with devcompose.ps1, use '.\devcompose.ps1 stop <service>' and '.\devcompose.ps1 start <service>' in place of 'docker compose stop <service>' and 'docker compose start <service>'.","Objectives:
+1. When the translator stops during playback, the player shows a loading circle and, after 5 seconds, 'Video not available', and stays in PLAYBACK.
+2. When the translator is started again, playback resumes by itself, still in PLAYBACK, from about the time noted when it stopped.
+3. A paused playback continues from the paused position after two minutes.
+4. When a camera goes offline in LIVE, the player shows a loading circle and, after 5 seconds, 'Video not available'; when the camera is back, live video resumes by itself.",/Glass/Object Navigator,High,,Error_Handling,,,,,"Click 'Object Navigator', 'XProtect A', 'Cameras', click the camera in the data, click 'PLAYBACK', choose a recorded time with 'Select playback time', click 'Go' and press Play.",Data needed: an XProtect A camera with recordings and a recorded time (record both),Setup step: recorded video plays and the time label advances.,,
+,,,,,,,,,,,,,Stop the XProtect translator while playback runs. Note the time label. Wait 10 seconds.,docker compose stop translator-xprotect,"Objective 1: A loading circle shows, then 'Video not available' after about 5 seconds. The player stays in PLAYBACK.",,
+,,,,,,,,,,,,,Start the XProtect translator. Wait without touching the player.,docker compose start translator-xprotect,"Objective 2: Playback resumes by itself, still in PLAYBACK, without selecting the camera again. The time label continues from about the time noted in step 2, not from live and not from the time chosen in step 1.",,
+,,,,,,,,,,,,,Press Pause. Wait 2 minutes. Press Play.,,Objective 3: Playback continues from the paused position.,,
+,,,,,,,,,,,,,Click 'LIVE'. Take the camera offline on the XProtect server while the translator keeps running. Wait 10 seconds.,Setup method needed: how to take a camera on 192.168.111.53 offline; use any means the test environment provides and record how,"Objective 4: A loading circle shows, then 'Video not available' after about 5 seconds.",,
+,,,,,,,,,,,,,Bring the camera back online. Wait.,,"Objective 4: Live video resumes by itself, without selecting the camera again.",,
+,,,,,,,,,,,,,"Start the XProtect translator if it is stopped, and bring the camera back online if it is offline.",docker compose start translator-xprotect,Live video plays for the camera.,,
+,[GLASS-ON-039] Camera (XProtect A): 'Video (WebRTC)' tab only when enabled,Draft,"The setup test [GLASS-ON-001] 'Object Navigator setup: sub-systems, contexts, rule and alarms (run once)' has been run once. 'Door 1' means the Simulator A door of 'ON Context A'.
+
+From the setup test: XProtect A and 'ON Context A'.
+
+Also needed:
+- A PowerShell window is open on the Glass host, in the Glass folder that holds docker-compose.yml and devcompose.ps1. If Glass was started with devcompose.ps1, use '.\devcompose.ps1 stop <service>' and '.\devcompose.ps1 start <service>' in place of 'docker compose stop <service>' and 'docker compose start <service>'.
+- The tester can edit the file environment/aspnetservices.env in the Glass folder and recreate a service with '.\devcompose.ps1 up -d <service>'.","Objectives:
+1. With the shipped setting, a camera offers 'Video Bridge', 'Commands' and 'Properties', and no 'Video (WebRTC)' tab.
+2. A Context Viewer tile of that camera still streams live video.
+3. With the WebRTC viewer enabled, the tabs are 'Video Bridge', 'Video (WebRTC)', 'Commands' and 'Properties', and 'Video Bridge' is still selected first.
+4. Only the selected video tab shows video; switching tabs starts the other one again.",/Glass/Object Navigator,Normal,,Regression,,,,,"Click 'Object Navigator', 'XProtect A', 'Cameras', click the camera of 'ON Context A'. Hover the tab buttons.",The translator runs with the shipped setting (WebRtcViewer__Enabled=false),"Objective 1: The tab buttons are 'Video Bridge', 'Commands' and 'Properties'. There is no 'Video (WebRTC)' button.",,
+,,,,,,,,,,,,,Click 'Context Viewer' and click 'ON Context A'.,,"Objective 2: The camera tile shows live, moving video.",,
+,,,,,,,,,,,,,"Enable the WebRTC viewer. Wait until 'XProtect A' shows connected. Click 'Object Navigator', 'XProtect A', 'Cameras' and the same camera. Hover the tab buttons.","Set WebRtcViewer__Enabled=true in environment/aspnetservices.env, then recreate: .\devcompose.ps1 up -d translator-xprotect","Objective 3: The tab buttons are 'Video Bridge', 'Video (WebRTC)', 'Commands' and 'Properties'. 'Video Bridge' is highlighted.",,
+,,,,,,,,,,,,,"Click 'Video (WebRTC)', then 'Video Bridge'.",,"Objective 4: Only the selected tab shows video. Each tab shows a loading circle, then live video, each time it is selected.",,
+,,,,,,,,,,,,,Restore WebRtcViewer__Enabled to false in environment/aspnetservices.env and recreate the translator.,.\devcompose.ps1 up -d translator-xprotect,"The tab buttons of the camera are 'Video Bridge', 'Commands' and 'Properties'.",,
+,"[GLASS-ON-040] Video (WebRTC) tab: toolbar, recording, jumps, unreachable source",Draft,"The setup test [GLASS-ON-001] 'Object Navigator setup: sub-systems, contexts, rule and alarms (run once)' has been run once. 'Door 1' means the Simulator A door of 'ON Context A'.
+
+From the setup test: XProtect A.
+
+Also needed:
+- A PowerShell window is open on the Glass host, in the Glass folder that holds docker-compose.yml and devcompose.ps1. If Glass was started with devcompose.ps1, use '.\devcompose.ps1 stop <service>' and '.\devcompose.ps1 start <service>' in place of 'docker compose stop <service>' and 'docker compose start <service>'.
+- The tester can edit the file environment/aspnetservices.env in the Glass folder and recreate a service with '.\devcompose.ps1 up -d <service>'.","Objectives:
+1. Hovering the video shows a toolbar with 'Take simple snapshots of what you are viewing', 'Copy single images to the clipboard', 'Start Recording' and a Live/Playback toggle.
+2. 'Start Recording' changes to 'Stop Recording'; stopping downloads a .webm file.
+3. In live mode 'Back 10', Play/Pause and 'Forward 10' are unavailable with the tooltip 'disabled in live mode'.
+4. In playback 'Back 10' and 'Forward 10' jump 10 seconds each way and the toolbar stays visible.
+5. When the source cannot be reached, the tab tells the user so.
+6. After the translator is running again, live video replaces the placeholder by itself.",/Glass/Object Navigator,Normal,,Positive,,,,,"Enable the WebRTC viewer. Click 'Object Navigator', 'XProtect A', 'Cameras', click the first camera and its 'Video (WebRTC)' tab. Hover the video.","Set WebRtcViewer__Enabled=true in environment/aspnetservices.env, then recreate: .\devcompose.ps1 up -d translator-xprotect
+Data needed: at least 2 XProtect A cameras with live video (record how many)","Objective 1: A toolbar shows 'Take simple snapshots of what you are viewing', 'Copy single images to the clipboard', 'Start Recording' and a Live/Playback toggle.",,
+,,,,,,,,,,,,,"Click 'Start Recording', wait 10 seconds, then click 'Stop Recording'.",,"Objective 2: The button reads 'Stop Recording' while recording. Stopping downloads a .webm file.
+If nothing downloads and nothing on screen says so, record a defect (silent failure).",,
+,,,,,,,,,,,,,"In live mode, hover 'Back 10', Play/Pause and 'Forward 10'.",,Objective 3: The three controls are unavailable and their tooltip reads 'disabled in live mode'.,,
+,,,,,,,,,,,,,Switch to playback. Click 'Back 10' and 'Forward 10'.,,Objective 4: Playback jumps 10 seconds back and forward. The toolbar stays visible.,,
+,,,,,,,,,,,,,"Stop the XProtect translator. Watch the 'Video (WebRTC)' tab for 2 minutes. Record when, or whether, a message appears.",docker compose stop translator-xprotect,"Objective 5: A message says that the video is unavailable.
+If the tab stays on the Milestone logo with no message, record a defect (silent failure).",,
+,,,,,,,,,,,,,"With the translator still stopped, click another camera in the list already loaded and its 'Video (WebRTC)' tab. Start the translator. Watch for 30 seconds.",docker compose start translator-xprotect,"Objective 6: Live video replaces the Milestone logo by itself, without selecting the camera again.
+If the logo stays, record a defect (silent failure).",,
+,,,,,,,,,,,,,"Click the first camera, then the second camera again.",,Objective 6: Live video loads in the 'Video (WebRTC)' tab. Record whether it loaded only after the camera was selected again.,,
+,,,,,,,,,,,,,Restore WebRtcViewer__Enabled to false in environment/aspnetservices.env and recreate the translator.,.\devcompose.ps1 up -d translator-xprotect,The camera offers no 'Video (WebRTC)' tab.,,
+,"[GLASS-ON-041] PTZ Preset: listed for a camera, 'GoTo' moves the camera",Draft,"The setup test [GLASS-ON-001] 'Object Navigator setup: sub-systems, contexts, rule and alarms (run once)' has been run once. 'Door 1' means the Simulator A door of 'ON Context A'.
+
+From the setup test: XProtect A.","Objectives:
+1. PTZ Presets are listed for the camera chosen with 'Select Camera'.
+2. A preset's 'Commands' tab shows a 'GoTo' button with its icon.
+3. 'GoTo' shows the tooltip 'Executing...' while it runs, and the camera moves to the preset's position.
+4. Another preset of the same camera moves the camera to that preset's position.",/Glass/Object Navigator,High,,Positive,,,,,"Click 'Object Navigator', 'XProtect A', select 'PTZ Presets'. Click 'Select Camera', choose the camera in the data and click 'Select'.",XProtect A camera 'Canon VB-M40 (192.168.101.64)' with at least 2 PTZ presets (add presets on the XProtect server if it has fewer; record their names),Objective 1: The header reads 'Camera: <name>' and the list holds the presets of that camera.,,
+,,,,,,,,,,,,,Click the first preset and open its 'Commands' tab.,,Objective 2: A 'GoTo' button with its icon is shown.,,
+,,,,,,,,,,,,,"In a second browser tab open Object Navigator, XProtect A, Cameras and the same camera on 'Video Bridge'. In the first tab click 'GoTo'. Watch the video in the second tab.",,"Objective 3: The tooltip reads 'Executing...' while the command runs. The video shows the camera moving to the first preset's position.
+If the camera does not move and nothing on screen says 'GoTo' failed, record a defect (silent failure).",,
+,,,,,,,,,,,,,"Click another preset of the same camera, open 'Commands' and click 'GoTo'.",,"Objective 4: The camera moves to the second preset's position.
+If the camera does not move and nothing on screen says 'GoTo' failed, record a defect (silent failure).",,
+,[GLASS-ON-042] Services - Media Attachment Storage: preview and 'Unable to load media',Draft,"The setup test [GLASS-ON-001] 'Object Navigator setup: sub-systems, contexts, rule and alarms (run once)' has been run once. 'Door 1' means the Simulator A door of 'ON Context A'.
+
+From the setup test: Simulator A.
+
+Also needed:
+- A PowerShell window is open on the Glass host, in the Glass folder that holds docker-compose.yml and devcompose.ps1. If Glass was started with devcompose.ps1, use '.\devcompose.ps1 stop <service>' and '.\devcompose.ps1 start <service>' in place of 'docker compose stop <service>' and 'docker compose start <service>'.","Objectives:
+1. The service row reads 'Media Attachment Storage'.
+2. Selecting it offers the object type 'Media Attachments'.
+3. Selecting a media attachment opens a 'Media' tab that previews its content.
+4. When the content cannot be loaded, the tab reads 'Unable to load media' and 'The media attachment content could not be retrieved.'.
+5. After the service is running again, the preview loads again.
+6. A media type that cannot be previewed reads 'Preview not available' and 'This media type (<type>) cannot be previewed.'.",/Glass/Object Navigator,Normal,,Positive,,,,,"Click 'Object Navigator', 'Simulator A', 'Cameras', click the first camera, open 'Commands'. Run 'Export Video' twice with the two ranges. Select 'Export Jobs' and wait until both jobs show Status Completed.","Range 1: Start time (UTC) 15 minutes ago, End time (UTC) 10 minutes ago
+Range 2: Start time (UTC) 25 minutes ago, End time (UTC) 20 minutes ago","Setup step: two export jobs show Status Completed, so two media attachments exist.
+If an export fails and nothing on screen says so, record a defect (silent failure).",,
+,,,,,,,,,,,,,Click the 'Services' tab. Click 'Media Attachment Storage'. Open the object type drop-down.,,"Objective 1: The row reads 'Media Attachment Storage'.
+Objective 2: The drop-down offers 'Media Attachments'. Record the other entries.",,
+,,,,,,,,,,,,,Select 'Media Attachments'. Click the first attachment.,,Objective 3: A 'Media' tab shows a preview of the attachment. Record the content type.,,
+,,,,,,,,,,,,,Stop the media storage service. Click the second attachment.,docker compose stop media-storage,"Objective 4: The tab reads 'Unable to load media' and 'The media attachment content could not be retrieved.'.
+If the tab stays empty with no message, record a defect (silent failure).",,
+,,,,,,,,,,,,,"Start the media storage service. Click the first attachment, then the second.",docker compose start media-storage,Objective 5: Each attachment shows its preview again.,,
+,,,,,,,,,,,,,Click an attachment whose type cannot be previewed.,Setup method needed: a media attachment of a type that cannot be previewed (only video attachments from Export Video are known),Objective 6: The tab reads 'Preview not available' and 'This media type (<type>) cannot be previewed.'.,,
+,,,,,,,,,,,,,Start the media storage service if it is stopped.,docker compose start media-storage,The service is running.,,
+,[GLASS-ON-043] Services - Alarm Manager: the 'Alarms' type lists Glass alarms,Draft,"The setup test [GLASS-ON-001] 'Object Navigator setup: sub-systems, contexts, rule and alarms (run once)' has been run once. 'Door 1' means the Simulator A door of 'ON Context A'.
+
+From the setup test: 'ON Alarm A'.","Objectives:
+1. The service row reads 'Alarm Manager'.
+2. Selecting it offers the object type 'Alarms'.
+3. 'ON Alarm A' is listed, and selecting it shows its name in the header and the 'Commands' and 'Properties' tabs.",/Glass/Object Navigator,Normal,,Positive,,,,,Click 'Object Navigator'. Click the 'Services' tab. Click 'Alarm Manager'. Open the object type drop-down.,,"Objective 1: The row reads 'Alarm Manager'.
+Objective 2: The drop-down offers 'Alarms'. Record the other entries.",,
+,,,,,,,,,,,,,Select 'Alarms'. Click 'ON Alarm A'.,,Objective 3: 'ON Alarm A' is in the list. The header shows 'ON Alarm A' with 'Alarm Manager' and 'Alarm' beneath it. The tab buttons are 'Commands' and 'Properties'.,,
+,"[GLASS-ON-044] Services - Rule Engine: rules are listed, match Settings, follow deletion",Draft,"The setup test [GLASS-ON-001] 'Object Navigator setup: sub-systems, contexts, rule and alarms (run once)' has been run once. 'Door 1' means the Simulator A door of 'ON Context A'.
+
+From the setup test: 'ON Context A' and 'ON Rule A'.","Objectives:
+1. Selecting 'Rule Engine' shows its object types, including 'Rules'.
+2. Every configured rule is listed under 'Rules', and each can be selected and shows its details.
+3. The rules listed are the same as in Settings > Rules.
+4. A rule deleted in Settings > Rules is no longer listed.",/Glass/Object Navigator,High,,Positive,,,,,Go to Settings > Rules. Click 'Add Rule'. Enter the data. Click 'Save'.,"Name: ON Rule B
+Event type: click 'Select…', pick Simulator A and 'Door Forced', click OK
+Context: click 'Select…', pick 'ON Context A', click OK
+Action Create Alarm: Name ON Alarm B, Severity Low",Setup step: 'ON Rule B' is in the rule list.,,
+,,,,,,,,,,,,,Click 'Object Navigator'. Click the 'Services' tab. Click 'Rule Engine'. Open the object type drop-down.,,Objective 1: The drop-down offers 'Rules'. Record the other entries.,,
+,,,,,,,,,,,,,"Select 'Rules'. Click 'ON Rule A', then 'ON Rule B'.",,"Objective 2: Both rules are listed, and every other configured rule too. Each shows its name in the header and its tabs. Record the tabs.",,
+,,,,,,,,,,,,,Go to Settings > Rules and read the names of the rules.,,Objective 3: The names are the same as in the 'Rules' list of the Object Navigator.,,
+,,,,,,,,,,,,,"In Settings > Rules delete 'ON Rule B'. Click 'Object Navigator', 'Services', 'Rule Engine', 'Rules'.",,Objective 4: 'ON Rule B' is no longer listed. 'ON Rule A' is.,,
+,[GLASS-ON-045] Services - Configuration: contexts are listed and show the Context view,Draft,"The setup test [GLASS-ON-001] 'Object Navigator setup: sub-systems, contexts, rule and alarms (run once)' has been run once. 'Door 1' means the Simulator A door of 'ON Context A'.
+
+From the setup test: 'ON Context A' and 'ON Context B'.","Objectives:
+1. Selecting 'Configuration' shows its object types, including 'Contexts'.
+2. 'ON Context A' and 'ON Context B' are listed under 'Contexts'.
+3. Selecting 'ON Context A' shows a Context view of its 3 objects grouped by type: 'Camera' 1 and 'Door' 2.
+4. The view is the same as the one in the Context Viewer for 'ON Context A'.",/Glass/Object Navigator,High,,Positive,,,,,Click 'Object Navigator'. Click the 'Services' tab. Click 'Configuration'. Open the object type drop-down.,,Objective 1: The drop-down offers 'Contexts'. Record the other entries.,,
+,,,,,,,,,,,,,Select 'Contexts'. Click 'ON Context A'.,,"Objective 2: 'ON Context A' and 'ON Context B' are listed, with any other contexts.
+Objective 3: The right pane shows the Context view with the buttons 'All' 3, 'Camera' 1 and 'Door' 2.",,
+,,,,,,,,,,,,,Click 'Door' in the Context view.,,Objective 3: Only the 2 doors are shown.,,
+,,,,,,,,,,,,,Click 'Context Viewer' and click 'ON Context A'.,,"Objective 4: The Context Viewer shows the same buttons 'All' 3, 'Camera' 1 and 'Door' 2 and the same objects.",,
+,[GLASS-ON-046] Services - Configuration: a deleted or unreadable context is reported,Draft,"The setup test [GLASS-ON-001] 'Object Navigator setup: sub-systems, contexts, rule and alarms (run once)' has been run once. 'Door 1' means the Simulator A door of 'ON Context A'.
+
+From the setup test: 'ON Context A' and 'ON Context B'.
+
+Also needed:
+- A PowerShell window is open on the Glass host, in the Glass folder that holds docker-compose.yml and devcompose.ps1. If Glass was started with devcompose.ps1, use '.\devcompose.ps1 stop <service>' and '.\devcompose.ps1 start <service>' in place of 'docker compose stop <service>' and 'docker compose start <service>'.","Objectives:
+1. 'ON Context A' and 'ON Context B' are listed, and selecting 'ON Context A' shows its Door.
+2. Selecting a context deleted in another tab says that the context no longer exists.
+3. Selecting a context while the Configuration service is stopped says that the context could not be loaded.
+4. After the Configuration service is running again, 'ON Context A' shows its Door again.",/Glass/Object Navigator,Normal,,Error_Handling,,,,,"Open Settings > Contexts in a second browser tab. In the first tab click 'Object Navigator', 'Services', 'Configuration', select 'Contexts'. Click 'ON Context A'.",,Objective 1: The list holds 'ON Context A' and 'ON Context B'. The Context view shows the Door of 'ON Context A'.,,
+,,,,,,,,,,,,,"In the second tab delete 'ON Context B'. In the first tab click 'ON Context B', which is still listed there.",,"Objective 2: The right pane says that 'ON Context B' no longer exists.
+If the header shows the name and the area below it is empty with no message, record a defect (silent failure).",,
+,,,,,,,,,,,,,Stop the Configuration service. Click 'ON Context A'.,docker compose stop configuration,"Objective 3: The right pane says that 'ON Context A' could not be loaded.
+If the header shows the name and the area below it is empty with no message, record a defect (silent failure).",,
+,,,,,,,,,,,,,"Start the Configuration service. Click 'ON Context B', then 'ON Context A'.",docker compose start configuration,Objective 4: The Context view shows the Door of 'ON Context A' again.,,
+,,,,,,,,,,,,,Start the Configuration service if it is stopped. In Settings > Contexts add 'ON Context B' again with the first Simulator A door.,"docker compose start configuration
+Name: ON Context B
+Simulator A: the first Door",'ON Context B' is in the context list and its entry shows 1 object.,,
+,[GLASS-ON-047] Object list: an object added or deleted at the source,Draft,"The setup test [GLASS-ON-001] 'Object Navigator setup: sub-systems, contexts, rule and alarms (run once)' has been run once. 'Door 1' means the Simulator A door of 'ON Context A'.
+
+From the setup test: Simulator A.","Objectives:
+1. A camera added at the source is listed after the user selects another object type and then 'Cameras' again, without restarting Glass.
+2. A camera deleted at the source stays listed until the list is read again; selecting it before that shows the copy the list holds, with no error and no crash.
+3. After the list is read again, the deleted camera is not listed.",/Glass/Object Navigator,High,,Risk-Based,,,,,"Click 'Object Navigator', 'Simulator A', 'Cameras'. Read the badge.",,Setup step: the number of cameras is recorded.,,
+,,,,,,,,,,,,,Add a camera named 'ON New Camera' at the source. Look at the open list in Glass.,Setup method needed: how to add and delete a camera in the System Simulator (the old test recorded only the Live tab),"Objective 1: Record whether 'ON New Camera' is listed.
+If the list does not show it, and nothing says the list may be out of date, record a user-confusion issue.",,
+,,,,,,,,,,,,,"Select 'Doors' in the object type drop-down, then 'Cameras'.",,Objective 1: 'ON New Camera' is listed and the badge is one more than in step 1.,,
+,,,,,,,,,,,,,"Delete 'ON New Camera' at the source. In Glass, click 'ON New Camera' in the open list.",,"Objective 2: 'ON New Camera' is still listed. Selecting it shows its name and the properties the list held, with no error message and no crash.",,
+,,,,,,,,,,,,,"Select 'Doors', then 'Cameras'.",,Objective 3: 'ON New Camera' is no longer listed and the badge is the number recorded in step 1.,,
+,[GLASS-ON-048] Disconnected sub-system: the object list says it cannot be read,Draft,"The setup test [GLASS-ON-001] 'Object Navigator setup: sub-systems, contexts, rule and alarms (run once)' has been run once. 'Door 1' means the Simulator A door of 'ON Context A'.
+
+From the setup test: Simulator A.
+
+Also needed:
+- A PowerShell window is open on the Glass host, in the Glass folder that holds docker-compose.yml and devcompose.ps1. If Glass was started with devcompose.ps1, use '.\devcompose.ps1 stop <service>' and '.\devcompose.ps1 start <service>' in place of 'docker compose stop <service>' and 'docker compose start <service>'.","Objectives:
+1. When the System Simulator is stopped, the object list does not present an old list as current, and a message says that 'Simulator A' is unavailable.
+2. After the System Simulator is started again, the objects load without restarting Glass.",/Glass/Object Navigator,High,,Error_Handling,,,,,"Click 'Object Navigator', 'Simulator A', 'Doors'.",,Setup step: the Simulator A doors are listed.,,
+,,,,,,,,,,,,,"Stop the System Simulator. Click 'XProtect A', then 'Simulator A', then select 'Doors'.",docker compose stop systemsimulator,"Objective 1: No list from before is shown as current, and a message says that 'Simulator A' is unavailable.
+If the list is only empty ('No Doors Found') and nothing says that 'Simulator A' is unavailable, record a defect (silent failure).",,
+,,,,,,,,,,,,,"Start the System Simulator. Wait until 'Simulator A' shows connected. Select 'Cameras', then 'Doors'.",docker compose start systemsimulator,Objective 2: The Simulator A doors are listed. Record how long 'Simulator A' took to show connected.,,
+,,,,,,,,,,,,,Start the System Simulator if it is stopped.,docker compose start systemsimulator,'Simulator A' shows connected.,,
+,"[GLASS-ON-049] Suspended sub-system: Object Navigator, Context Viewer, alarm and rule",Draft,"The setup test [GLASS-ON-001] 'Object Navigator setup: sub-systems, contexts, rule and alarms (run once)' has been run once. 'Door 1' means the Simulator A door of 'ON Context A'.
+
+From the setup test: XProtect A.","Objectives:
+1. With XProtect A suspended, its cameras are not listed and the pane tells the user why.
+2. The Context Viewer tiles of its cameras show a loading circle and, after 5 seconds, 'Video not available'.
+3. The camera tiles of its alarm show 'Video not available' and the rest of the alarm detail loads.
+4. No alarm is created while it is suspended.
+5. With the correct password, the cameras are listed, video plays in the Context Viewer and in the alarm, and a new event creates an alarm.",/Glass/Object Navigator,Normal,,Error_Handling,,,,,Go to Settings > Contexts. Click 'Add Context'. Add the data. Click 'Add Context'.,"Name: ON XProtect Context
+XProtect A: the first 2 cameras with live video",Setup step: 'ON XProtect Context' is in the context list with 2 objects.,,
+,,,,,,,,,,,,,Go to Settings > Rules. Click 'Add Rule'. Enter the data. Click 'Save'.,"Name: ON XProtect Rule
+Event type: click 'Select…', pick XProtect A and an event type that a camera of the context raises, click OK
+Context: click 'Select…', pick 'ON XProtect Context', click OK
+Action Create Alarm: Name ON XProtect Alarm, Severity Medium
+Data needed: the event type",Setup step: 'ON XProtect Rule' is in the rule list.,,
+,,,,,,,,,,,,,Raise the rule's event on a camera of the context. Click 'Alarm' in the left bar.,Setup method needed: how to raise an XProtect event from the test environment; use any means it provides and record how,Setup step: the 'Alarm' activity lists 'ON XProtect Alarm' with related camera tiles.,,
+,,,,,,,,,,,,,"Go to Settings > Sub-Systems. Edit 'XProtect A', enter a wrong password and click 'Save Anyway'.",Wrong password: Wrong-Password1,Setup step: 'XProtect A' shows that it is suspended.,,
+,,,,,,,,,,,,,"Click 'Object Navigator', 'XProtect A', select 'Cameras'.",,"Objective 1: No camera is listed. Record what is shown in place of the list.
+If nothing says that 'XProtect A' is suspended, record a user-confusion issue.",,
+,,,,,,,,,,,,,Click 'Context Viewer' and click 'ON XProtect Context'.,,"Objective 2: Each camera tile shows a loading circle, then 'Video not available' after about 5 seconds. Record any other message.",,
+,,,,,,,,,,,,,Click 'Alarm' and select 'ON XProtect Alarm'.,,Objective 3: Its camera tiles show 'Video not available'. The rest of the alarm detail is shown.,,
+,,,,,,,,,,,,,Raise the rule's event again on the XProtect server. Look at the alarm list.,Setup method needed: as in step 3,Objective 4: No new alarm is created.,,
+,,,,,,,,,,,,,"Edit 'XProtect A' with the correct password and save. Click 'Object Navigator', 'XProtect A', 'Cameras'.",Password: Firewall1@,Objective 5: The cameras are listed.,,
+,,,,,,,,,,,,,"Click 'Context Viewer', 'ON XProtect Context'. Click 'Alarm' and 'ON XProtect Alarm'. Raise the rule's event again.",Setup method needed: as in step 3,"Objective 5: Video plays in the Context Viewer and in the alarm, and a new alarm 'ON XProtect Alarm' is listed.",,
+,,,,,,,,,,,,,Make sure 'XProtect A' has the password 'Firewall1@'. In Settings > Rules delete 'ON XProtect Rule'. In Settings > Contexts delete 'ON XProtect Context'.,,"'XProtect A' shows connected, and the rule and the context are no longer listed.",,
+,"[GLASS-ON-050] Restricted sub-system account: only permitted objects, refused commands",Draft,"The setup test [GLASS-ON-001] 'Object Navigator setup: sub-systems, contexts, rule and alarms (run once)' has been run once. 'Door 1' means the Simulator A door of 'ON Context A'.
+
+From the setup test: XProtect A.","Objectives:
+1. With a restricted account, only the objects the account may see are listed.
+2. A command the account may not run is refused, the object's state does not change, and Glass tells the user that it was refused.",/Glass/Object Navigator,Normal,,Negative,,,,,"Go to Settings > Sub-Systems. Edit 'XProtect A' to use the restricted account and save. Click 'Object Navigator', 'XProtect A' and browse each object type.","Data needed: a restricted XProtect A account that sees only some objects, and a command it may not run. Only TEST and SA are recorded. Record the account used",Objective 1: Only the objects the account may see are listed. Record the numbers shown in the badges.,,
+,,,,,,,,,,,,,Run the command the account may not run.,,"Objective 2: The sub-system refuses the command and the object's state does not change. A message says that the command was refused.
+If nothing on screen says so, record a defect (silent failure).",,
+,,,,,,,,,,,,,Edit 'XProtect A' again with the user name 'TEST' and the password 'Firewall1@' and save.,,'XProtect A' shows connected.,,
+,"[GLASS-ON-051] Object list: a very large list scrolls, selects and rebuilds",Draft,"The setup test [GLASS-ON-001] 'Object Navigator setup: sub-systems, contexts, rule and alarms (run once)' has been run once. 'Door 1' means the Simulator A door of 'ON Context A'.","Objectives:
+1. Scrolling a very large list fills in rows without long blank gaps.
+2. Selecting an object at the start, the middle and the end of the list loads its details; the times are recorded.
+3. Switching away from the list and back repeatedly rebuilds it each time without growing slower.",/Glass/Object Navigator,High,,Risk-Based,,,,,Click 'Object Navigator'. Select the sub-system and object type in the data. Scroll the whole list.,"Data needed: a sub-system with several thousand objects of one type. Record the sub-system, the type and the count",Objective 1: Rows fill in while scrolling. Record the longest time a gap stayed blank.,,
+,,,,,,,,,,,,,"Select an object at the start, one in the middle and one at the end of the list. Note the time to the details each time.",,Objective 2: Each selection loads its details. Record the three times.,,
+,,,,,,,,,,,,,"Select another sub-system, then the sub-system of step 1 and its large type, 5 times. Note the time for the list each time.",,Objective 3: The list is rebuilt each time. Record the 5 times; they do not keep growing.,,
+,[GLASS-ON-052] Object type switch: loading text and only the last selection shows,Draft,"The setup test [GLASS-ON-001] 'Object Navigator setup: sub-systems, contexts, rule and alarms (run once)' has been run once. 'Door 1' means the Simulator A door of 'ON Context A'.
+
+From the setup test: Simulator A.","Objectives:
+1. While a type loads, the list reads 'Loading <Type>s...'.
+2. The time until each type's list is filled is recorded.
+3. After several quick switches, only the last type's objects are listed; an earlier request does not replace them.",/Glass/Object Navigator,Normal,,Risk-Based,,,,,"Click 'Object Navigator', 'Simulator A'. Switch between 'Cameras', 'Doors', 'Alarms' and 'Credential Holders' one at a time. Watch each list load.",,"Objective 1: 'Loading <Type>s...' shows while each list loads. Record whether it was seen for each type.
+Objective 2: Record the time until each list is filled.",,
+,,,,,,,,,,,,,"Switch quickly, 6 switches in about 3 seconds: 'Cameras', 'Doors', 'Alarms', 'Credential Holders', 'Cameras', 'Doors'. Stop on 'Doors'.",,"Objective 3: Only Simulator A doors are listed, and the drop-down reads 'Doors'. No row of another type appears later.",,
+,[GLASS-ON-053] Services: every service offers a 'Global Service Object' with one object,Draft,"The setup test [GLASS-ON-001] 'Object Navigator setup: sub-systems, contexts, rule and alarms (run once)' has been run once. 'Door 1' means the Simulator A door of 'ON Context A'.","Objectives:
+1. A service's object type drop-down offers 'Global Service Objects'.
+2. 'Global Service Objects' lists exactly one object, named after the service.
+3. That object offers the 'Commands' and 'Properties' tabs, and its header shows the service name.
+4. Translators with their own service-scoped types are listed on the 'Services' tab as well.",/Glass/Object Navigator,Normal,,Positive,,,,,"Click 'Object Navigator', the 'Services' tab, 'Rule Engine'. Open the object type drop-down.",,Objective 1: The drop-down offers 'Global Service Objects' as well as 'Rules'.,,
+,,,,,,,,,,,,,Select 'Global Service Objects'. Click its object.,,"Objective 2: Exactly one object is listed; the badge reads 1. Record its name.
+Objective 3: The header shows the object's name with 'Rule Engine' and 'Global Service Object' beneath it. The tab buttons are 'Commands' and 'Properties'.",,
+,,,,,,,,,,,,,Click 'Alarm Manager' and select 'Global Service Objects'.,,"Objective 1: The drop-down offers 'Global Service Objects'.
+Objective 2: Exactly one object is listed. Record its name.",,
+,,,,,,,,,,,,,Read all the rows of the 'Services' tab. Click a row that is a translator.,Data needed: the names of the translator services shown on the 'Services' tab (record them),Objective 4: The 'Services' tab lists the translators. Their drop-down offers 'Global Service Objects' and 'Sub-Systems'. Record the entries.,,
+,"[GLASS-ON-054] Object list: a new type or sub-system clears search, parent, selection",Draft,"The setup test [GLASS-ON-001] 'Object Navigator setup: sub-systems, contexts, rule and alarms (run once)' has been run once. 'Door 1' means the Simulator A door of 'ON Context A'.
+
+From the setup test: Simulator A.
+
+Also needed:
+- Window width matters in this test: window at least 1280 pixels wide unless a step changes it.","Objectives:
+1. Choosing another object type empties the search box, clears the parent choice and the selected object.
+2. Choosing another sub-system does the same and selects the new sub-system's first type.",/Glass/Object Navigator,Normal,,Edge_Case,,,,,"Click 'Object Navigator', 'Simulator A', 'Cameras'. Type 'a' in the search box. Click the first camera in the list.",Data needed: a camera whose name contains the letter a,"Setup step: the list is narrowed and the first camera is highlighted, with its details.",,
+,,,,,,,,,,,,,Select 'Doors' in the object type drop-down.,,Objective 1: The search box is empty. The list shows all the doors and no door is highlighted. The right pane reads 'No Door Selected'.,,
+,,,,,,,,,,,,,"Select 'Badges'. Click 'Select Credential Holder', choose any holder and click 'Select'. Select 'Doors', then 'Badges'.",,Objective 1: The header reads 'Select a Credential Holder to view Badges.' again. No holder is chosen and no badge is listed.,,
+,,,,,,,,,,,,,Select 'Cameras'. Type 'a' in the search box. Click 'XProtect A'.,,"Objective 2: The search box is empty, the first object type of XProtect A is selected with its list, and the right pane asks for an object.",,
+,[GLASS-ON-055] Pane dividers: drag to resize the three panes within their limits,Draft,"The setup test [GLASS-ON-001] 'Object Navigator setup: sub-systems, contexts, rule and alarms (run once)' has been run once. 'Door 1' means the Simulator A door of 'ON Context A'.
+
+From the setup test: Simulator A.
+
+Also needed:
+- Window width matters in this test: window at least 1280 pixels wide unless a step changes it.","Objectives:
+1. Dragging the first divider sets the left pane's width between 120 and 500 pixels.
+2. Dragging the second divider sets the middle pane's width between 180 and 1200 pixels.",/Glass/Object Navigator,Low,,Edge_Case,,,,,"Click 'Object Navigator', 'Simulator A', 'Cameras' and click the first camera. Open the developer tools in a separate window (Dock side: undock). Open 'Elements' and hover the left pane to read its width.",Window width: at least 1920 pixels,"Setup step: the width of the left pane is recorded, about 300 pixels, and the middle pane about 700 pixels.",,
+,,,,,,,,,,,,,Drag the first divider (between the left and the middle pane) as far left as possible. Read the left pane's width.,,Objective 1: The left pane is 120 pixels wide.,,
+,,,,,,,,,,,,,Drag the first divider as far right as possible. Read the left pane's width.,,Objective 1: The left pane is 500 pixels wide.,,
+,,,,,,,,,,,,,Drag the second divider (between the middle and the right pane) as far left as possible. Read the middle pane's width.,,Objective 2: The middle pane is 180 pixels wide.,,
+,,,,,,,,,,,,,Drag the second divider as far right as possible. Read the middle pane's width.,,Objective 2: The middle pane is 1200 pixels wide.,,
+,,,,,,,,,,,,,Refresh Glass with F5 and close the developer tools.,,The panes are back to about 300 and 700 pixels.,,
+,[GLASS-ON-056] Object tabs: the selected tab is kept when another object is selected,Draft,"The setup test [GLASS-ON-001] 'Object Navigator setup: sub-systems, contexts, rule and alarms (run once)' has been run once. 'Door 1' means the Simulator A door of 'ON Context A'.
+
+From the setup test: Simulator A and Door 1.","Objectives:
+1. Selecting 'Properties' on one object and then selecting another object of the same type keeps the 'Properties' tab selected.
+2. Selecting an object of another type keeps the 'Properties' tab selected when that object has the tab in the same position.",/Glass/Object Navigator,Normal,,Positive,,,,,"Click 'Object Navigator', 'Simulator A', select 'Event Types' and click the first event type. Open the 'Properties' tab.",,Setup step: The 'Properties' tab is selected and shows the properties of the event type.,,
+,,,,,,,,,,,,,Click the second event type in the list.,,Objective 1: The 'Properties' tab is still selected and shows the properties of the second event type.,,
+,,,,,,,,,,,,,Select 'Doors' and click Door 1.,,Objective 2: The 'Properties' tab is still selected and shows the properties of Door 1.,,

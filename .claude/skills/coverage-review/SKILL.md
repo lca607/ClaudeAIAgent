@@ -1,11 +1,9 @@
 ---
 name: coverage-review
-description: >
-  Review a QA plan or test suite for missing risk, requirement, negative,
-  boundary, integration, state, permission, and recovery coverage.
+description: Review a QA plan or test suite for missing risk, requirement, negative, boundary, integration, state, permission, and recovery coverage.
 ---
 
-# QA Coverage Review
+# QA coverage review
 
 Review the proposed work independently.
 
@@ -33,7 +31,3 @@ Return:
 - Coverage that is intentionally excluded
 
 Distinguish between coverage of approved requirements and provisional candidate requirements.
-
-# Repository Restrictions
-
-Do not modify source code.

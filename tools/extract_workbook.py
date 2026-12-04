@@ -3,12 +3,12 @@
 Reads every tab of  Glass Application Directory.xlsx  and writes a frozen copy
 the QA agent can read with ordinary text tools:
 
-    output/<run-id>/baseline/requirements.json   machine-readable, with metadata
-    output/<run-id>/baseline/requirements.md     human-readable, one section per tab
-    output/<run-id>/baseline/changes_since_snapshot.md
+    work/baseline/requirements.json   machine-readable, with metadata
+    work/baseline/requirements.md     human-readable, one section per tab
+    work/baseline/changes_since_snapshot.md
                                                  rows added / removed / changed vs
                                                  TestPlan/_req_snapshot_latest.json
-    output/<run-id>/baseline/branch_report.md / .json
+    work/baseline/branch_report.md / .json
                                                  how the checked-out Glass branch
                                                  differs from main (tools/branch_report.py)
 
@@ -18,8 +18,7 @@ The workbook and the Glass repo are only READ. Nothing is written outside
 ClaudeAIAgent/output.
 
 Requirement IDs are  "<Tab>|<n>"  where n is the 1-based data-row number on that
-tab, matching the "<Tab>|<n>|<claim>" ids used in TestPlan/_req_derivation_*.json.
-They are POSITIONAL: inserting or deleting a workbook row renumbers the rows below
+tab. They are POSITIONAL: inserting or deleting a workbook row renumbers the rows below
 it. Each row also carries a content fingerprint so a renumbered row can be matched.
 
 Usage:
@@ -39,7 +38,7 @@ import openpyxl
 sys.path.insert(0, str(Path(__file__).resolve().parent))   # works under python -I too
 import branch_report  # noqa: E402
 
-DEFAULT_WORKBOOK = Path(r"C:\Users\lca\Repos\glass\docs\GlassTestingDocs\Glass Application Directory.xlsx")
+DEFAULT_WORKBOOK = Path(r"C:\Users\lca\Repos\glass\qa\glass-manual-test-plan\Glass Application Directory.xlsx")
 AGENT_ROOT = Path(__file__).resolve().parent.parent
 COLUMNS = ["UI Area", "Area Section", "Item", "Secondary Item",
            "PreCondition", "Action", "Secondary Action", "Requirements"]
@@ -55,7 +54,7 @@ def clean(v):
 
 def git(repo, *args):
     try:
-        return subprocess.run(["git", "-C", str(repo), *args], capture_output=True,
+        return subprocess.run([branch_report.git_exe(), "-C", str(repo), *args], capture_output=True,
                               text=True, check=True).stdout.strip()
     except (OSError, subprocess.CalledProcessError):
         return "unknown"
@@ -125,7 +124,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--workbook", type=Path, default=DEFAULT_WORKBOOK)
     ap.add_argument("--out", type=Path, default=None,
-                    help="output folder (default: ClaudeAIAgent/output/<run-id>/baseline)")
+                    help="output folder (default: ClaudeAIAgent/work/baseline)")
     a = ap.parse_args()
 
     wbp = a.workbook.resolve()
@@ -156,9 +155,9 @@ def main():
         meta["workbook_has_uncommitted_changes"] = bool(git(repo, "status", "--porcelain", "--", rel))
 
     run_id = f"{dt.date.today().isoformat()}_{sha}"
-    out = (a.out or AGENT_ROOT / "output" / run_id / "baseline").resolve()
-    if not str(out).lower().startswith(str((AGENT_ROOT / "output").resolve()).lower()):
-        sys.exit(f"Refusing to write outside ClaudeAIAgent/output: {out}")
+    out = (a.out or AGENT_ROOT / "work" / "baseline").resolve()
+    if not any(str(out).lower().startswith(str((AGENT_ROOT / r).resolve()).lower()) for r in ("output", "work")):
+        sys.exit(f"Refusing to write outside ClaudeAIAgent/output and ClaudeAIAgent/work: {out}")
     out.mkdir(parents=True, exist_ok=True)
 
     tabs, problems = read_workbook(wbp)
@@ -215,7 +214,7 @@ def main():
         for w in branch["warnings"]:
             print(f"WARNING: {w}")
         if branch["warnings"]:
-            print("See branch_report.md. Tell the user about these warnings before analysing.")
+            print("See branch_report.md. Tell the user about these warnings before analyzing.")
     print(f"Written to: {out}")
 
 

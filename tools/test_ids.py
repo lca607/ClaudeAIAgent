@@ -1,29 +1,24 @@
-"""GLS test IDs: registry, assignment, old-to-new mapping and archive list.
+"""GLASS test IDs: registry and assignment.
 
 The registry (_test_id_registry.json) records every ID ever issued, so IDs are never
-reused. The approved copy lives in glass/docs/GlassTestingDocs/TestPlan/. This tool
+reused. The approved copy lives in glass/qa/glass-manual-test-plan/TestPlan/. This tool
 reads it (or a newer draft) and writes updated drafts under ClaudeAIAgent/output.
 
 Commands:
   assign  <changes.json> [--registry <file>]
-      Fills missing test ids in the change set and writes changes.assigned.json and an
-      updated registry draft next to it.
-  mapping <master.xlsx> [--out <folder>]
-      Writes id-mapping.csv (old test -> replacement) and archive-list.csv (old Zephyr
-      keys to archive in Zephyr after the new tests are imported).
+      Fills missing test ids, writes them back into the change set (so re-runs and
+      revisions keep them), and writes changes.assigned.json and an updated registry
+      draft next to it. Tests that already have an id keep it.
 """
 import argparse
-import csv
 import re
 import sys
 from pathlib import Path
 
-import openpyxl
-
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import testplan_model as m  # noqa: E402
 
-ID_RE = re.compile(r"^GLS-(HP|AM|CV|ON|ST|GC)-(\d{3,})$")
+ID_RE = re.compile(r"^GLASS-(HP|AM|CV|ON|ST|GC)-(\d{3,})$")
 REGISTRY_SCHEMA = "glass-test-id-registry/1"
 
 
@@ -36,8 +31,21 @@ def load_registry(path):
     return {"schema": REGISTRY_SCHEMA, "next": {}, "issued": {}}
 
 
+def run_registry_path(changes_path):
+    """The shared registry, work/_test_id_registry.json, when the change set sits in a suite folder under work/
+    (or under output/ for the self-test); else None."""
+    base = m.state_root(Path(changes_path).resolve().parent)
+    for root in (m.WORK_ROOT.resolve(), m.OUTPUT_ROOT.resolve()):
+        if base == root or root in base.parents:
+            return base / m.REGISTRY_NAME
+    return None
+
+
 def default_registry_path(changes_path):
-    """Newest draft next to the change set, else the approved copy in glass/docs."""
+    """The run-wide registry, else one next to the change set, else the approved copy in glass/qa/glass-manual-test-plan."""
+    run = run_registry_path(changes_path)
+    if run and run.is_file():
+        return run
     local = Path(changes_path).parent / m.REGISTRY_NAME
     return local if local.is_file() else m.DOCS_TESTPLAN / m.REGISTRY_NAME
 
@@ -68,10 +76,10 @@ def assign(changes_path, registry_path=None):
             issued.setdefault(t["id"], {"title": t.get("title", ""), "issued": m.stamp()})
             continue
         n = reg["next"].get(area, 1)
-        tid = f"GLS-{area}-{n:03d}"
+        tid = f"GLASS-{area}-{n:03d}"
         while tid in issued:
             n += 1
-            tid = f"GLS-{area}-{n:03d}"
+            tid = f"GLASS-{area}-{n:03d}"
         reg["next"][area] = n + 1
         t["id"] = tid
         issued[tid] = {"title": t.get("title", ""), "issued": m.stamp(),
@@ -80,32 +88,19 @@ def assign(changes_path, registry_path=None):
         seen.add(tid)
     if errors:
         sys.exit("IDs not assigned:\n  " + "\n  ".join(errors))
+    if new_ids:
+        # write the ids back into the change set too, so a re-run or a revision keeps them
+        m.write_json(Path(changes_path), ch)
     out_changes = m.write_json(Path(changes_path).with_name("changes.assigned.json"), ch)
-    out_reg = m.write_json(Path(changes_path).with_name(m.REGISTRY_NAME), reg)
+    # the updated registry goes back where it was read from (the run-wide file); a registry the user named is
+    # written back to that file; otherwise it starts next to the change set
+    named = Path(registry_path).resolve() if registry_path else None
+    if named and any(named == r or r in named.parents for r in (m.OUTPUT_ROOT.resolve(), m.WORK_ROOT.resolve())):
+        target = named
+    else:
+        target = run_registry_path(changes_path) or Path(changes_path).with_name(m.REGISTRY_NAME)
+    out_reg = m.write_json(target, reg)
     return out_changes, out_reg, new_ids
-
-
-def mapping(master, out_dir):
-    wb = openpyxl.load_workbook(master, read_only=True, data_only=True)
-    tests = m.read_all_tests(wb[m.ALL_TESTS_TAB])
-    wb.close()
-    out = m.safe_out(out_dir)
-    out.mkdir(parents=True, exist_ok=True)
-    legacy = [t for t in tests if t.get("legacy_ref")]
-    with open(m.safe_out(out / "id-mapping.csv"), "w", encoding="utf-8-sig", newline="") as fh:
-        w = csv.writer(fh, lineterminator="\n")
-        w.writerow(["Legacy Ref", "Suite", "Zephyr Key", "Old title", "Status", "Replaced by", "Notes"])
-        for t in legacy:
-            w.writerow([t["legacy_ref"], t["suite"], t["key"], t["name"], t["status"],
-                        " ".join(t["replaced_by"]), t["notes"]])
-    to_archive = [t for t in tests if t["status"] == m.RETIRED and t["key"]]
-    with open(m.safe_out(out / "archive-list.csv"), "w", encoding="utf-8-sig", newline="") as fh:
-        w = csv.writer(fh, lineterminator="\n")
-        w.writerow(["Zephyr Key", "Old title", "Suite", "Replaced by", "Reason / notes"])
-        for t in to_archive:
-            w.writerow([t["key"], t["name"], t["suite"], " ".join(t["replaced_by"]), t["notes"]])
-    no_key = sum(1 for t in tests if t["status"] == m.RETIRED and not t["key"])
-    return out / "id-mapping.csv", out / "archive-list.csv", len(to_archive), no_key
 
 
 def main():
@@ -114,19 +109,10 @@ def main():
     a1 = sub.add_parser("assign")
     a1.add_argument("changes", type=Path)
     a1.add_argument("--registry", type=Path)
-    a2 = sub.add_parser("mapping")
-    a2.add_argument("master", type=Path)
-    a2.add_argument("--out", type=Path)
     a = ap.parse_args()
-    if a.cmd == "assign":
-        c, r, ids = assign(a.changes, a.registry)
-        print(f"Assigned {len(ids)} new id(s): {', '.join(ids) or 'none'}")
-        print(f"Change set with ids: {c}\nRegistry draft: {r}")
-    else:
-        f1, f2, n, no_key = mapping(a.master, a.out or a.master.parent)
-        print(f"Mapping: {f1}\nArchive list: {f2} ({n} Zephyr key(s) to archive)")
-        if no_key:
-            print(f"Note: {no_key} retired test(s) have no Zephyr Key, so there is nothing to archive for them.")
+    c, r, ids = assign(a.changes, a.registry)
+    print(f"Assigned {len(ids)} new id(s): {', '.join(ids) or 'none'}")
+    print(f"Change set with ids: {c}\nRegistry draft: {r}")
 
 
 if __name__ == "__main__":

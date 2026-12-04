@@ -1,0 +1,3249 @@
+{
+  "schema": "glass-testplan-changes/1",
+  "area": "Object Navigator",
+  "run_id": "2026-12-01_Updates_2747",
+  "branch_basis": "branch Updates_2747 @ 6f47ba2d2f, 0 ahead / 206 behind origin/main @ 3fbbba08d9, last fetch 2026-11-17; main files were read at @ 37e6a6f532 (2026-10-26), not the current main; evidence files that differ from main (MediaAttachmentView.tsx, ObjectViewSelector.tsx, VideoBridgeView.tsx, playbackFlow.ts) were checked against origin/main read-only",
+  "setup_profiles": [
+    {
+      "id": "Setup-30",
+      "setup": "Glass running at https://app.localhost/ui. Sign in as glass / Firewall1 (administrator). Chrome or Edge, window at least 1280 pixels wide.",
+      "notes": "Sign-in only. Used by the one-time setup test. This suite can stand alone."
+    },
+    {
+      "id": "Setup-31",
+      "setup": "The setup test [GLASS-ON-001] 'Object Navigator setup: sub-systems, contexts, rule and alarms (run once)' has been run once. 'Door 1' means the Simulator A door of 'ON Context A'.",
+      "notes": "Used by every Object Navigator test after the setup test."
+    },
+    {
+      "id": "Setup-32",
+      "setup": "As Setup-31. A PowerShell window is open on the Glass host, in the Glass folder that holds docker-compose.yml and devcompose.ps1. If Glass was started with devcompose.ps1, use '.\\devcompose.ps1 stop <service>' and '.\\devcompose.ps1 start <service>' in place of 'docker compose stop <service>' and 'docker compose start <service>'.",
+      "notes": "For tests that stop and start a Glass service or container."
+    },
+    {
+      "id": "Setup-33",
+      "setup": "Sign in at https://app.localhost/ui as glass / Firewall1 (administrator). Chrome or Edge, window at least 1280 pixels wide. No sub-system has been added in this environment: run this test before the setup test [GLASS-ON-001] 'Object Navigator setup: sub-systems, contexts, rule and alarms (run once)'.",
+      "notes": "Empty system. Needed by the test with no sub-systems."
+    },
+    {
+      "id": "Setup-34",
+      "setup": "As Setup-32. The tester can edit the file environment/aspnetservices.env in the Glass folder and recreate a service with '.\\devcompose.ps1 up -d <service>'.",
+      "notes": "For tests that change a translator setting."
+    },
+    {
+      "id": "Setup-35",
+      "setup": "As Setup-31. Window width matters in this test: window at least 1280 pixels wide unless a step changes it.",
+      "notes": "For tests that depend on the window width."
+    }
+  ],
+  "tests": [
+    {
+      "id": "GLASS-ON-001",
+      "suite": "Object Navigator",
+      "title": "Object Navigator setup: sub-systems, contexts, rule and alarms (run once)",
+      "objective": [
+        "'Alarm', 'Context Viewer' and 'Object Navigator' are in the left navigation bar.",
+        "Sub-systems 'Simulator A', 'XProtect A' and 'OnGuard A' are in the sub-system list and connected.",
+        "'ON Context A' (3 objects: 1 XProtect A camera, 1 Simulator A door, 1 OnGuard A door) and 'ON Context B' (1 Simulator A door) are added.",
+        "'ON Rule A' creates the alarm 'ON Alarm A' when the Simulator A door of 'ON Context A' is forced open.",
+        "Simulator A has at least 2 alarms, and the object count of every type of each sub-system is recorded."
+      ],
+      "test_type": "Setup",
+      "priority": "High",
+      "precondition": "Setup-30",
+      "steps": [
+        {
+          "action": "Check the left navigation bar. Add any missing Activity with 'Add Activities'.",
+          "data": "Alarm\nContext Viewer\nObject Navigator",
+          "expected": "Objective 1: The left navigation bar shows 'Alarm', 'Context Viewer' and 'Object Navigator'."
+        },
+        {
+          "action": "Go to Settings > Sub-Systems. If 'Simulator A' is already in the sub-system list, keep it. Otherwise click 'Add Sub-System', enter the data and save.",
+          "data": "Name: Simulator A\nGateway: System Simulator\nHostname: systemsimulator (default)\nPort: 10443 (default)\nUsername: admin (default)\nPassword: admin",
+          "expected": "Objective 2: 'Simulator A' is in the sub-system list and its status shows it is connected.\nIf it does not connect, record an environment defect; the Object Navigator tests cannot run until it does."
+        },
+        {
+          "action": "If 'XProtect A' is already in the sub-system list, keep it. Otherwise click 'Add Sub-System', enter the data and save.",
+          "data": "Name: XProtect A\nGateway: Milestone XProtect\nHostname: 192.168.111.53\nPort: 443\nUse HTTPS (recommended): checked\nUsername: TEST\nPassword: Firewall1@",
+          "expected": "Objective 2: 'XProtect A' is in the sub-system list and its status shows it is connected.\nIf 'SSL Error' is shown or it does not connect, record an environment defect; for 'SSL Error', uncheck 'Validate SSL certificates (recommended)', save again and record that the server's certificate is not trusted."
+        },
+        {
+          "action": "If 'OnGuard A' is already in the sub-system list, keep it. Otherwise click 'Add Sub-System', enter the data and save.",
+          "data": "Name: OnGuard A\nGateway: LenelS2 OnGuard\nHostname: 192.168.111.54\nPort: 8080\nUsername: SA\nPassword: Firewall1@",
+          "expected": "Objective 2: 'OnGuard A' is in the sub-system list and its status shows it is connected.\nIf 'SSL Error' is shown or it does not connect, record an environment defect; for 'SSL Error', uncheck 'Validate SSL certificates (recommended)', save again and record that the server's certificate is not trusted."
+        },
+        {
+          "action": "Go to Settings > Contexts. Click 'Add Context'. Enter the Name. Under 'Entities', pick 'Sub-system' and 'Object Type', then click each object in 'Available Objects'. Click 'Add Context'.",
+          "data": "Name: ON Context A\nXProtect A: the first Camera with live video\nSimulator A: the first Door listed in 'Available Objects' (record its name as Door 1)\nOnGuard A: the first Door listed in 'Available Objects' (record its name)",
+          "expected": "Objective 3: 'ON Context A' is in the context list and its entry shows 3 objects: the camera, Door 1 and the OnGuard A door."
+        },
+        {
+          "action": "Click 'Add Context'. Enter the Name. Add the object in the data. Click 'Add Context'.",
+          "data": "Name: ON Context B\nSimulator A: the first Door listed in 'Available Objects'",
+          "expected": "Objective 3: 'ON Context B' is in the context list and its entry shows 1 object."
+        },
+        {
+          "action": "Go to Settings > Rules. Click 'Add Rule'. Enter the data. Click 'Save'.",
+          "data": "Name: ON Rule A\nEvent type: click 'Select…', pick Simulator A and 'Door Forced', click OK\nContext: click 'Select…', pick 'ON Context A', click OK\nAction Create Alarm: Name ON Alarm A, Severity Medium",
+          "expected": "Objective 4: 'ON Rule A' is in the rule list."
+        },
+        {
+          "action": "Open the System Simulator web page. On the 'Live' tab, simulate Door 1 forced open, and the second door of Simulator A held open. Click 'Alarm' in the left bar.",
+          "data": "System Simulator: https://app.localhost/systemsimulator/\nDoor 1: the Simulator A door of 'ON Context A'\nData needed: whether Door 1 must be closed between two forced-open events for each to raise an alarm",
+          "expected": "Objective 4: The 'Alarm' activity lists 'ON Alarm A'. Record how many alarms are listed."
+        },
+        {
+          "action": "Click 'Object Navigator'. For each sub-system, select each object type in turn and read the count badge next to the search box.",
+          "data": "Simulator A, XProtect A, OnGuard A: every type in the object type drop-down",
+          "expected": "Objective 5: The 'Alarms' badge of Simulator A reads 2 or more. Record the badge of every type of each sub-system, and the number of alarms of XProtect A and OnGuard A."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [],
+      "code_exercised": [
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/settings/SubSystemSettingsView/SubSystemSettingsView.tsx:SubSystemSettingsView",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/settings/ContextSettingsView/AddOrEditContextDialog.tsx:AddOrEditContextDialog",
+        "Services/Glass.RuleEngine.Service/WebComponents/src/components/settings/RuleEngineSettings/AddOrEditRuleDialog.tsx:AddOrEditRuleDialog"
+      ],
+      "risk_ids": [],
+      "replaces": [],
+      "new": true,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-ON-002",
+      "suite": "Object Navigator",
+      "title": "Sub-System list: tabs, counts, alphabetical order and selection",
+      "objective": [
+        "Before a source is chosen, the middle pane reads 'Select a Source' and no detail pane is shown.",
+        "The left pane has a 'Sub-Systems' tab with the number of sub-systems and a 'Services' tab with a count.",
+        "Each sub-system row shows its icon, its name and its gateway name.",
+        "The rows are sorted alphabetically by name, not in the order they were added.",
+        "Selecting a row highlights it and fills the middle pane with that sub-system's object list; the detail pane asks for an object."
+      ],
+      "test_type": "Positive",
+      "priority": "High",
+      "precondition": "Setup-31",
+      "steps": [
+        {
+          "action": "Go to Settings > Sub-Systems and count the rows of the sub-system list.",
+          "data": "Sub-systems added in this order: Simulator A, XProtect A, OnGuard A",
+          "expected": "Setup step: the number of sub-systems in the list is recorded."
+        },
+        {
+          "action": "Click 'Object Navigator' in the left bar. Look at the middle and right panes.",
+          "data": "",
+          "expected": "Objective 1: The middle pane reads 'Select a Source' and 'Choose a source to explore its objects.'. No detail pane is shown."
+        },
+        {
+          "action": "Look at the header of the left pane.",
+          "data": "",
+          "expected": "Objective 2: The 'Sub-Systems' tab shows a count equal to the number recorded in step 1. A 'Services' tab beside it shows a count. Record the Services count."
+        },
+        {
+          "action": "Read each of the three sub-system rows.",
+          "data": "OnGuard A: LenelS2 OnGuard\nSimulator A: System Simulator\nXProtect A: Milestone XProtect",
+          "expected": "Objective 3: 'OnGuard A' shows 'LenelS2 OnGuard', 'Simulator A' shows 'System Simulator' and 'XProtect A' shows 'Milestone XProtect' under the name. Each row has an icon at its left."
+        },
+        {
+          "action": "Read the order of the rows from top to bottom.",
+          "data": "",
+          "expected": "Objective 4: 'OnGuard A' is above 'Simulator A', which is above 'XProtect A'. All rows are in alphabetical order of name."
+        },
+        {
+          "action": "Click 'Simulator A'.",
+          "data": "",
+          "expected": "Objective 5: Only the 'Simulator A' row is highlighted. The middle pane shows the object type drop-down, the search box and the list of the first object type; record the type.\nThe right pane reads 'No <Type> Selected' and 'Select an object from the list to view details, live video, and controls.'."
+        },
+        {
+          "action": "Click 'XProtect A', then 'OnGuard A'.",
+          "data": "",
+          "expected": "Objective 5: Each click highlights only that row and replaces the middle pane with that sub-system's first object type and its objects."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Object Navigator|1"
+      ],
+      "code_exercised": [
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/activities/ObjectNavigatorActivity/SubSystemPane.tsx:SubSystemPane (sort 72-80, tabs 150-212, rows 233-247)",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/activities/ObjectNavigatorActivity/ObjectPane.tsx:ObjectPane (105-132)",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/activities/ObjectNavigatorActivity/ObjectDetailPane.tsx:ObjectDetailPane (111-142)"
+      ],
+      "risk_ids": [
+        "R47"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-ON-003",
+      "suite": "Object Navigator",
+      "title": "Sub-Systems tab: no sub-systems shows 'No Sub-Systems configured'",
+      "objective": [
+        "With no sub-systems added, the 'Sub-Systems' tab shows a count of 0 and 'No Sub-Systems configured'.",
+        "The middle pane reads 'Select a Source' and no detail pane is shown."
+      ],
+      "test_type": "Edge_Case",
+      "priority": "Normal",
+      "precondition": "Setup-33",
+      "steps": [
+        {
+          "action": "Click 'Object Navigator' in the left bar. Read the 'Sub-Systems' tab.",
+          "data": "No sub-system is added in this environment",
+          "expected": "Objective 1: The 'Sub-Systems' tab shows the count 0, and its list area reads 'No Sub-Systems configured'."
+        },
+        {
+          "action": "Look at the middle and right panes.",
+          "data": "",
+          "expected": "Objective 2: The middle pane reads 'Select a Source' and 'Choose a source to explore its objects.'. No detail pane is shown."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Object Navigator|1"
+      ],
+      "code_exercised": [
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/activities/ObjectNavigatorActivity/SubSystemPane.tsx:SubSystemPane (empty state 228-231)",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/activities/ObjectNavigatorActivity/ObjectPane.tsx:ObjectPane (105-132)"
+      ],
+      "risk_ids": [
+        "R47"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-ON-004",
+      "suite": "Object Navigator",
+      "title": "Services tab: count, alphabetical order and service id",
+      "objective": [
+        "The 'Services' tab shows a count equal to the number of rows in its list.",
+        "The services are sorted alphabetically by the name shown.",
+        "The line under each service name is the service id.",
+        "'Alarm Manager', 'Configuration', 'Media Attachment Storage' and 'Rule Engine' are listed.",
+        "Selecting a service highlights its row and fills the middle pane with that service's objects."
+      ],
+      "test_type": "Positive",
+      "priority": "High",
+      "precondition": "Setup-31",
+      "steps": [
+        {
+          "action": "Click 'Object Navigator' in the left bar. Click the 'Services' tab. Count the rows.",
+          "data": "Data needed: the name and id of every service that exposes objects in this environment (record them at the first run)",
+          "expected": "Objective 1: The 'Services' tab count equals the number of rows. Record the rows."
+        },
+        {
+          "action": "Read the names of the rows from top to bottom.",
+          "data": "",
+          "expected": "Objective 2: The names are in alphabetical order. The order does not follow the service ids."
+        },
+        {
+          "action": "Read the line under each service name.",
+          "data": "",
+          "expected": "Objective 3: Each row's second line is that service's id. Record each name and id."
+        },
+        {
+          "action": "Look for the four services in the data.",
+          "data": "Alarm Manager\nConfiguration\nMedia Attachment Storage\nRule Engine",
+          "expected": "Objective 4: The four services are listed under exactly these names."
+        },
+        {
+          "action": "Click 'Rule Engine'.",
+          "data": "",
+          "expected": "Objective 5: Only the 'Rule Engine' row is highlighted. The 'Services' tab stays shown. The middle pane shows the object type drop-down and the objects of the first type; record the type."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Object Navigator|1",
+        "Object Navigator|34"
+      ],
+      "code_exercised": [
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/activities/ObjectNavigatorActivity/SubSystemPane.tsx:SubSystemPane (sort 63-80, service rows 254-265)",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/activities/ObjectNavigatorActivity/ObjectNavigatorActivity.tsx:ObjectNavigatorActivity (service discovery 200-275)"
+      ],
+      "risk_ids": [
+        "R54"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-ON-005",
+      "suite": "Object Navigator",
+      "title": "Object types: each sub-system offers only its own types",
+      "objective": [
+        "Choosing a sub-system selects its first object type and shows the search box and the list.",
+        "Simulator A offers exactly 9 types: Alarms, Alarm States, Badges, Cameras, Credential Holders, Doors, Event Types, Export Jobs and Web Pages.",
+        "OnGuard A offers exactly 7 types: Alarms, Alarm States, Badges, Credential Holders, Doors, Event Types and Web Pages.",
+        "XProtect A offers exactly 11 types: Alarms, Alarm States, Buildings, Cameras, Event Types, Export Jobs, Levels, Map Overlays, PTZ Presets, Smart Maps and Web Pages.",
+        "Every type can be selected and shows its objects, or 'No <Type>s Found'.",
+        "An object selected on each sub-system shows that sub-system's name in the detail pane header."
+      ],
+      "test_type": "Positive",
+      "priority": "High",
+      "precondition": "Setup-31",
+      "steps": [
+        {
+          "action": "Click 'Object Navigator'. Click 'Simulator A'. Look at the middle pane.",
+          "data": "",
+          "expected": "Objective 1: The first object type is selected, the search box reads 'Search <Type>s...' and the list shows. Record the type."
+        },
+        {
+          "action": "Open the object type drop-down.",
+          "data": "",
+          "expected": "Objective 2: The drop-down lists exactly Alarms, Alarm States, Badges, Cameras, Credential Holders, Doors, Event Types, Export Jobs and Web Pages, in this order."
+        },
+        {
+          "action": "Select each of the 9 types in turn.",
+          "data": "",
+          "expected": "Objective 5: Each type shows its objects, or 'No <Type>s Found'. 'Badges' asks for a Credential Holder first. Record the types that are empty."
+        },
+        {
+          "action": "Select any object of any type.",
+          "data": "",
+          "expected": "Objective 6: The detail pane header shows the object's name, with 'Simulator A' on its second line."
+        },
+        {
+          "action": "Click 'OnGuard A'. Open the object type drop-down.",
+          "data": "",
+          "expected": "Objective 1: The first object type is selected and its list shows.\nObjective 3: The drop-down lists exactly Alarms, Alarm States, Badges, Credential Holders, Doors, Event Types and Web Pages, in this order."
+        },
+        {
+          "action": "Select each of the 7 types in turn, then select any object.",
+          "data": "",
+          "expected": "Objective 5: Each type shows its objects, or 'No <Type>s Found'.\nObjective 6: The detail pane header shows 'OnGuard A' on its second line."
+        },
+        {
+          "action": "Click 'XProtect A'. Open the object type drop-down.",
+          "data": "",
+          "expected": "Objective 1: The first object type is selected and its list shows.\nObjective 4: The drop-down lists exactly Alarms, Alarm States, Buildings, Cameras, Event Types, Export Jobs, Levels, Map Overlays, PTZ Presets, Smart Maps and Web Pages, in this order."
+        },
+        {
+          "action": "Select each of the 11 types in turn, then select any object of a type that lists objects.",
+          "data": "",
+          "expected": "Objective 5: Each type shows its objects, or 'No <Type>s Found'. 'Buildings', 'Levels' and 'PTZ Presets' ask for a parent first.\nObjective 6: The detail pane header shows 'XProtect A' on its second line."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Object Navigator|1",
+        "Object Navigator|4",
+        "Object Navigator|12",
+        "Object Navigator|22"
+      ],
+      "code_exercised": [
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/activities/ObjectNavigatorActivity/ObjectNavigatorActivity.tsx:ObjectNavigatorActivity (types 301-320)",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/activities/ObjectNavigatorActivity/ObjectPane.tsx:ObjectPane (type select 161-177)",
+        "Translators/SystemSimulator/Glass.Translator.SystemSimulator.Service/Providers/ObjectDefinitionsProvider.cs:GetObjectDefinitions (84-97)",
+        "Translators/OnGuard/Glass.Translator.OnGuard.Service/Providers/ObjectDefinitionsProvider.cs:GetObjectDefinitions (75-87)",
+        "Translators/XProtect/Glass.Translator.XProtect.Service/Providers/ObjectDefinitionsProvider.cs:GetObjectDefinitions (21-37)"
+      ],
+      "risk_ids": [
+        "R47"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-ON-006",
+      "suite": "Object Navigator",
+      "title": "Object list: search, no match and clearing the search",
+      "objective": [
+        "The search box reads 'Search Cameras...' and a badge shows the number of cameras.",
+        "A term found in some camera names narrows the list to the cameras whose name contains it.",
+        "A term no camera name contains shows 'No Cameras Found' and hides the detail pane.",
+        "Clearing the search brings back the full list and the detail pane."
+      ],
+      "test_type": "Edge_Case",
+      "priority": "Normal",
+      "precondition": "Setup-31 and Setup-35. From the setup test: Simulator A.",
+      "steps": [
+        {
+          "action": "Click 'Object Navigator', 'Simulator A', then select 'Cameras' in the object type drop-down. Click the first camera.",
+          "data": "Record the camera name",
+          "expected": "Objective 1: The search box reads 'Search Cameras...'. A badge beside it shows the number of cameras; record it. The first camera is highlighted and the detail pane shows it."
+        },
+        {
+          "action": "Type the first 3 letters of the first camera's name in the search box.",
+          "data": "Search: the first 3 letters of the camera name",
+          "expected": "Objective 2: The list shows only cameras whose name contains the text, including the first camera. Record the number of rows and the badge. Record how long the list took to filter.\nIf it has not filtered after 10 seconds, record a defect (silent failure)."
+        },
+        {
+          "action": "Replace the text.",
+          "data": "Search: zzzz-no-match",
+          "expected": "Objective 3: The list reads 'No Cameras Found'. The detail pane is hidden."
+        },
+        {
+          "action": "Clear the search box.",
+          "data": "",
+          "expected": "Objective 4: The full list of cameras is back, with the same number as in step 1. The detail pane is shown again."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Object Navigator|1",
+        "Object Navigator|16"
+      ],
+      "code_exercised": [
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/activities/ObjectNavigatorActivity/ObjectPane.tsx:ObjectPane (search 178-184, badge 185-201)",
+        "TranslatorSdk/Glass.WebFramework.React/src/hooks/usePagedGlassObjects.ts:usePagedGlassObjects (debounce 84-90, fetch 126-178)",
+        "TranslatorSdk/Glass.WebFramework.React/src/components/GlassComponents/GlassModernObjectList.tsx:GlassModernObjectList (185-189)"
+      ],
+      "risk_ids": [
+        "R50"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-ON-007",
+      "suite": "Object Navigator",
+      "title": "Object list: 20 per page, scrolling, server search and type switch",
+      "objective": [
+        "The first page lists 20 objects, and the badge shows the total, which is more than 40.",
+        "Scrolling to the end of the loaded rows appends the next 20 objects; the list is not rebuilt and the selection is kept.",
+        "A search term that only an object beyond the loaded pages contains lists that object.",
+        "Switching the object type while a page is loading lists only the new type's objects."
+      ],
+      "test_type": "Positive",
+      "priority": "High",
+      "precondition": "Setup-31",
+      "steps": [
+        {
+          "action": "Click 'Object Navigator'. Select the sub-system and object type in the data. Select the object in row 3.",
+          "data": "Data needed: a sub-system and object type with more than 40 objects; the name of an object in row 41 or later. Record the sub-system, the type and the name",
+          "expected": "Objective 1: The badge shows the total; record it. Row 3 is highlighted and the detail pane shows it."
+        },
+        {
+          "action": "Scroll the list to the end of the loaded rows.",
+          "data": "",
+          "expected": "Objective 1: The first 20 rows are in ascending order of name; record the names of rows 1 and 20.\nObjective 2: Rows 21 to 40 are added below row 20, with no row repeated. Row 3 is still highlighted and the detail pane still shows it."
+        },
+        {
+          "action": "Type the name of the object in row 41 or later in the search box.",
+          "data": "Search: the name recorded in step 1",
+          "expected": "Objective 3: The list shows that object, which was not loaded before. The list starts again from the first page of matches. Record how long the list took to filter.\nIf it has not filtered after 10 seconds, record a defect (silent failure)."
+        },
+        {
+          "action": "Clear the search box. Scroll to the end of the loaded rows and immediately select another object type in the drop-down.",
+          "data": "",
+          "expected": "Objective 4: Only objects of the newly selected type are listed. No row of the previous type is added later."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Object Navigator|1"
+      ],
+      "code_exercised": [
+        "TranslatorSdk/Glass.WebFramework.React/src/hooks/usePagedGlassObjects.ts:usePagedGlassObjects (loadMore 186-220, fetch 126-178)",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/activities/ObjectNavigatorActivity/ObjectNavigatorActivity.tsx:ObjectNavigatorActivity (page size 49, browse 149-178)"
+      ],
+      "risk_ids": [
+        "R50"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": "Data needed: no object type with more than 40 objects is recorded on the three sub-systems."
+    },
+    {
+      "id": "GLASS-ON-008",
+      "suite": "Object Navigator",
+      "title": "Object list: the next page cannot be loaded while scrolling",
+      "objective": [
+        "When the next page cannot be loaded, the 20 objects already listed and the selected object stay shown.",
+        "The user is told that more objects could not be loaded.",
+        "After the translator is running again, scrolling adds the next page after the 20 objects, with no repeated row and no gap."
+      ],
+      "test_type": "Error_Handling",
+      "priority": "Normal",
+      "precondition": "Setup-32",
+      "steps": [
+        {
+          "action": "Click 'Object Navigator'. Select the sub-system and object type in the data. Select the object in row 3.",
+          "data": "Data needed: a sub-system with an object type of more than 20 objects. Its translator: translator-systemsimulator, translator-xprotect or translator-onguard",
+          "expected": "Setup step: 20 rows are listed and row 3 is highlighted."
+        },
+        {
+          "action": "Stop the translator of that sub-system. Scroll the list to the end of the loaded rows.",
+          "data": "docker compose stop <translator>",
+          "expected": "Objective 1: The 20 rows stay listed and row 3 stays highlighted. The loading circle at the foot of the list goes away and no row is added.\nObjective 2: A message says that more objects could not be loaded.\nIf nothing on screen says so, record a defect (silent failure)."
+        },
+        {
+          "action": "Start the translator. Scroll up a few rows, then back to the end of the loaded rows.",
+          "data": "docker compose start <translator>",
+          "expected": "Objective 3: Rows 21 to 40 are added after row 20. No row is repeated and none is missing; record the names of rows 20 and 21."
+        }
+      ],
+      "cleanup": [
+        {
+          "action": "Start the translator if it is stopped.",
+          "data": "docker compose start <translator>",
+          "expected": "The translator is running and the sub-system shows connected."
+        }
+      ],
+      "requirement_ids": [
+        "Object Navigator|1"
+      ],
+      "code_exercised": [
+        "TranslatorSdk/Glass.WebFramework.React/src/hooks/usePagedGlassObjects.ts:usePagedGlassObjects (loadMore catch 215-218)",
+        "TranslatorSdk/Glass.WebFramework.React/src/components/GlassComponents/GlassModernObjectList.tsx:GlassModernObjectList (footer 190-196)"
+      ],
+      "risk_ids": [
+        "R48",
+        "R50"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": "Data needed as in the paging test."
+    },
+    {
+      "id": "GLASS-ON-009",
+      "suite": "Object Navigator",
+      "title": "Parent picker: a required parent gates the list; change or clear it",
+      "objective": [
+        "With no parent chosen, Badges are not listed; the header reads 'Select a Credential Holder to view Badges.' with a 'Select Credential Holder' button.",
+        "The picker is titled 'Select Credential Holder'; 'Select' is unavailable until a holder is chosen, and 'Cancel' closes it without a choice.",
+        "After a holder is chosen, the header reads 'Credential Holder: <name>' and only that holder's badges are listed.",
+        "'Change Credential Holder' replaces the list with the new holder's badges; none of the previous holder's remain.",
+        "'Clear' returns to the state with no parent chosen."
+      ],
+      "test_type": "Positive",
+      "priority": "Normal",
+      "precondition": "Setup-31. From the setup test: Simulator A.",
+      "steps": [
+        {
+          "action": "Click 'Object Navigator', 'Simulator A', then select 'Badges' in the object type drop-down.",
+          "data": "Data needed: two Simulator A credential holders that each have at least one badge (record their names and badges)",
+          "expected": "Objective 1: The header reads 'Select a Credential Holder to view Badges.' with a 'Select Credential Holder' button. The list area reads 'Select a Credential Holder to load Badges.'. No badge is listed."
+        },
+        {
+          "action": "Click 'Select Credential Holder'. Read the pop-up window. Click 'Cancel'.",
+          "data": "",
+          "expected": "Objective 2: The pop-up window is titled 'Select Credential Holder', has a search box reading 'Search Credential Holders...' and reads 'Select a Credential Holder to filter the object list.'. 'Select' is unavailable. 'Cancel' closes the pop-up window and the header is unchanged."
+        },
+        {
+          "action": "Click 'Select Credential Holder'. Click the first holder in the data.",
+          "data": "",
+          "expected": "Objective 2: The pop-up window reads 'Selected Credential Holder: <name>' and 'Select' is available."
+        },
+        {
+          "action": "Click 'Select'.",
+          "data": "",
+          "expected": "Objective 3: The header reads 'Credential Holder: <name>', with 'Clear' and 'Change Credential Holder'. Only that holder's badges are listed."
+        },
+        {
+          "action": "Click 'Change Credential Holder'. Pick the second holder in the data. Click 'Select'.",
+          "data": "",
+          "expected": "Objective 4: The header reads the second holder's name. The list holds that holder's badges and none of the first holder's."
+        },
+        {
+          "action": "Click 'Clear'.",
+          "data": "",
+          "expected": "Objective 5: The header reads 'Select a Credential Holder to view Badges.' again and no badge is listed."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Object Navigator|1"
+      ],
+      "code_exercised": [
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/activities/ObjectNavigatorActivity/ObjectPane.tsx:ObjectPane (parent bar 204-255, list gate 257-278)",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/activities/ObjectNavigatorActivity/ParentObjectDialog.tsx:ParentObjectDialog (114-205)",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/shared/parentRelation.ts:requiresParentSelection"
+      ],
+      "risk_ids": [
+        "R51"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-ON-010",
+      "suite": "Object Navigator",
+      "title": "Parent picker: the holder list loads 20 at a time and searches the server",
+      "objective": [
+        "The picker lists 20 credential holders; scrolling adds the next 20.",
+        "A search term only a holder beyond the loaded pages contains lists that holder.",
+        "Choosing that holder closes the picker and lists its badges."
+      ],
+      "test_type": "Positive",
+      "priority": "Normal",
+      "precondition": "Setup-31. From the setup test: Simulator A.",
+      "steps": [
+        {
+          "action": "Click 'Object Navigator', 'Simulator A', select 'Badges', click 'Select Credential Holder'. Scroll to the end of the loaded rows.",
+          "data": "Data needed: more than 40 Simulator A credential holders, and the name of a holder in row 41 or later (record it)",
+          "expected": "Objective 1: Rows 21 to 40 are added below row 20 in ascending order of name, with no row repeated."
+        },
+        {
+          "action": "Type the name of the holder in row 41 or later in the picker's search box. Wait 1 s.",
+          "data": "Search: the name recorded in step 1",
+          "expected": "Objective 2: The picker lists that holder, which was not loaded before."
+        },
+        {
+          "action": "Click that holder, then 'Select'.",
+          "data": "",
+          "expected": "Objective 3: The picker closes. The header reads 'Credential Holder: <name>' and the badges of that holder are listed."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Object Navigator|1"
+      ],
+      "code_exercised": [
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/activities/ObjectNavigatorActivity/ParentObjectDialog.tsx:ParentObjectDialog (paging 84-98, list 181-193)"
+      ],
+      "risk_ids": [
+        "R50",
+        "R51"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": "Data needed: no Simulator A object type with more than 40 credential holders is recorded."
+    },
+    {
+      "id": "GLASS-ON-011",
+      "suite": "Object Navigator",
+      "title": "Smart Map and Building: a Smart Map is needed for Buildings",
+      "objective": [
+        "Smart Maps are listed without a parent bar; a Smart Map offers no commands and shows ID and Name.",
+        "Buildings are not listed until a Smart Map is chosen; the header reads 'Select a Smart Map to view Buildings.' with a 'Select Smart Map' button.",
+        "After a Smart Map is chosen, its buildings are listed; a building offers no commands and shows ID, Name, ParentID, GeoShape and Order."
+      ],
+      "test_type": "Positive",
+      "priority": "Normal",
+      "precondition": "Setup-31. From the setup test: XProtect A.",
+      "steps": [
+        {
+          "action": "Click 'Object Navigator', 'XProtect A', select 'Smart Maps' and click the first Smart Map.",
+          "data": "Data needed: an XProtect A Smart Map with a building, a level and a map overlay (record their names)",
+          "expected": "Objective 1: The list shows the Smart Maps. No parent bar is shown above the list."
+        },
+        {
+          "action": "Open the 'Commands' tab, then the 'Properties' tab.",
+          "data": "",
+          "expected": "Objective 1: 'Commands' offers no command. 'Properties' lists ID and Name. Record the labels."
+        },
+        {
+          "action": "Select 'Buildings' in the object type drop-down.",
+          "data": "",
+          "expected": "Objective 2: The header reads 'Select a Smart Map to view Buildings.' with a 'Select Smart Map' button. No building is listed."
+        },
+        {
+          "action": "Click 'Select Smart Map', choose the Smart Map in the data and click 'Select'. Click the first building.",
+          "data": "",
+          "expected": "Objective 3: The header reads 'Smart Map: <name>'. The buildings of that Smart Map are listed."
+        },
+        {
+          "action": "Open the 'Commands' tab, then the 'Properties' tab of the building.",
+          "data": "",
+          "expected": "Objective 3: 'Commands' offers no command. 'Properties' lists ID, Name, ParentID, GeoShape and Order. Record the labels."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Object Navigator|30",
+        "Object Navigator|31"
+      ],
+      "code_exercised": [
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/activities/ObjectNavigatorActivity/ObjectPane.tsx:ObjectPane (204-278)",
+        "Translators/XProtect/Glass.Translator.XProtect.Client/XProtectObjectDefinitions.cs:Map, Building (76-95)"
+      ],
+      "risk_ids": [
+        "R53",
+        "R51"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": "Data needed: no Smart Map fixture ships with the repository."
+    },
+    {
+      "id": "GLASS-ON-012",
+      "suite": "Object Navigator",
+      "title": "Level: the Building picker needs a Smart Map",
+      "objective": [
+        "The header reads 'Select a Building to view Levels.' with a 'Select Building' button until a building is chosen.",
+        "In the 'Select Building' picker a Smart Map is needed first; 'Clear' resets the Smart Map choice.",
+        "After a building is chosen, its levels are listed; a level offers no commands and shows ID, Name, ParentID, Order and ObjectIds."
+      ],
+      "test_type": "Edge_Case",
+      "priority": "Normal",
+      "precondition": "Setup-31. From the setup test: XProtect A.",
+      "steps": [
+        {
+          "action": "Click 'Object Navigator', 'XProtect A', then select 'Levels'.",
+          "data": "Data needed: the XProtect A Smart Map, building and level recorded in the Smart Map test",
+          "expected": "Objective 1: The header reads 'Select a Building to view Levels.' with a 'Select Building' button. No level is listed."
+        },
+        {
+          "action": "Click 'Select Building'. Read the picker.",
+          "data": "",
+          "expected": "Objective 2: The picker is titled 'Select Building' and reads 'Select a Smart Map to view Buildings.' with a 'Select Smart Map' button. No building is listed."
+        },
+        {
+          "action": "Click 'Select Smart Map', choose the Smart Map and click 'Select'. Then click 'Clear'.",
+          "data": "",
+          "expected": "Objective 2: After 'Select', the picker lists the buildings of that Smart Map. After 'Clear', it reads 'Select a Smart Map to view Buildings.' again."
+        },
+        {
+          "action": "Choose the Smart Map again, click the building, then 'Select' in the 'Select Building' picker. Click the first level.",
+          "data": "",
+          "expected": "Objective 3: The header reads 'Building: <name>'. The levels of that building are listed."
+        },
+        {
+          "action": "Open the 'Commands' tab, then the 'Properties' tab of the level.",
+          "data": "",
+          "expected": "Objective 3: 'Commands' offers no command. 'Properties' lists ID, Name, ParentID, Order and ObjectIds. Record the labels."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Object Navigator|32"
+      ],
+      "code_exercised": [
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/activities/ObjectNavigatorActivity/ParentObjectDialog.tsx:ParentObjectDialog (nested picker 143-169, 206-220)",
+        "Translators/XProtect/Glass.Translator.XProtect.Client/XProtectObjectDefinitions.cs:Level (96-102)"
+      ],
+      "risk_ids": [
+        "R53",
+        "R51"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": "Data needed as in the Smart Map test."
+    },
+    {
+      "id": "GLASS-ON-013",
+      "suite": "Object Navigator",
+      "title": "Map Overlay: optional Level filter and image on Identity",
+      "objective": [
+        "Map Overlays are listed unfiltered; the header reads 'Showing all Map Overlays. Narrow by Level.' with a 'Filter by Level' button.",
+        "Choosing a Level narrows the list; the header reads 'Level: <name>' with 'Clear' and 'Change Level'.",
+        "A selected overlay opens on 'Identity' with its image; 'Commands' offers none; 'Properties' shows ID, Name, ParentID, GeoShape, Order and IsVisible."
+      ],
+      "test_type": "Positive",
+      "priority": "Normal",
+      "precondition": "Setup-31 and Setup-35. From the setup test: XProtect A.",
+      "steps": [
+        {
+          "action": "Click 'Object Navigator', 'XProtect A', then select 'Map Overlays'.",
+          "data": "Data needed: the XProtect A Smart Map, building, level and overlay recorded in the Smart Map test",
+          "expected": "Objective 1: The overlays are listed with no Level chosen. The header reads 'Showing all Map Overlays. Narrow by Level.' with a 'Filter by Level' button."
+        },
+        {
+          "action": "Click 'Filter by Level'. In the 'Select Level' picker choose the Building (with its Smart Map), then the Level, and click 'Select'.",
+          "data": "",
+          "expected": "Objective 2: The header reads 'Level: <name>' with 'Clear' and 'Change Level'. The list holds only that level's overlays; record the number."
+        },
+        {
+          "action": "Click 'Clear'.",
+          "data": "",
+          "expected": "Objective 2: The header reads 'Showing all Map Overlays. Narrow by Level.' again and the full list is back."
+        },
+        {
+          "action": "Click an overlay.",
+          "data": "",
+          "expected": "Objective 3: The overlay opens on the 'Identity' tab and shows its image. Record the tabs offered."
+        },
+        {
+          "action": "Open the 'Commands' tab, then the 'Properties' tab.",
+          "data": "",
+          "expected": "Objective 3: 'Commands' offers no command. 'Properties' lists ID, Name, ParentID, GeoShape, Order and IsVisible. Record the labels."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Object Navigator|33"
+      ],
+      "code_exercised": [
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/activities/ObjectNavigatorActivity/ObjectPane.tsx:ObjectPane (parent bar 215-240)",
+        "Translators/XProtect/Glass.Translator.XProtect.Client/XProtectObjectDefinitions.cs:MapOverlay (104-116, parentRequired false)",
+        "Services/Glass.WebComponents.Service/WebComponents/src/webComponentMetadataProvider.ts:getWebComponents (Identity filter HasImage)"
+      ],
+      "risk_ids": [
+        "R53",
+        "R51"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-ON-014",
+      "suite": "Object Navigator",
+      "title": "Object detail: header, tabs and copying a property value",
+      "objective": [
+        "The detail pane header shows the object's name, the sub-system name and the object type name.",
+        "An object type with no special view shows the 'Commands' and 'Properties' tabs only.",
+        "Hovering a property row shows a copy button; its tooltip reads 'Copy', then 'Copied!' after a click, and pasting gives the value."
+      ],
+      "test_type": "Positive",
+      "priority": "Normal",
+      "precondition": "Setup-31. From the setup test: Simulator A.",
+      "steps": [
+        {
+          "action": "Click 'Object Navigator', 'Simulator A', select 'Event Types' and click the first event type.",
+          "data": "Record the event type name",
+          "expected": "Objective 1: The header shows the event type's name with 'Simulator A' and 'Event Type' beneath it.\nObjective 2: Hovering the tab buttons shows only 'Commands' and 'Properties'."
+        },
+        {
+          "action": "Select 'Alarm States' and click the first alarm state.",
+          "data": "",
+          "expected": "Objective 1: The header shows the alarm state's name with 'Simulator A' and 'Alarm State' beneath it.\nObjective 2: The tab buttons are again only 'Commands' and 'Properties'."
+        },
+        {
+          "action": "Open the 'Properties' tab. Hover the first property row. Read the tooltip of its copy button. Click the button. Read the tooltip.",
+          "data": "",
+          "expected": "Objective 3: A copy button shows on the row. Its tooltip reads 'Copy', and 'Copied!' after the click."
+        },
+        {
+          "action": "Click the search box above the list and paste with Ctrl+V.",
+          "data": "",
+          "expected": "Objective 3: The pasted text is the value of the property row. Record it."
+        }
+      ],
+      "cleanup": [
+        {
+          "action": "Clear the search box.",
+          "data": "",
+          "expected": "The search box is empty and the list is complete."
+        }
+      ],
+      "requirement_ids": [
+        "Object Navigator|2"
+      ],
+      "code_exercised": [
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/activities/ObjectNavigatorActivity/ObjectDetailPane.tsx:ObjectDetailPane (144-196)",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/shared/ObjectViewSelector/ObjectViewSelector.tsx:ObjectViewSelector (117-175)",
+        "TranslatorSdk/Glass.WebFramework.React/src/components/GlassComponents/GlassModernWidget.tsx:copy tooltip (56)"
+      ],
+      "risk_ids": [
+        "R47"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-ON-015",
+      "suite": "Object Navigator",
+      "title": "Object detail - Commands: command button, argument section and Execute",
+      "objective": [
+        "A command with no arguments is a button with its icon and name ('Unlock' on an OnGuard A door).",
+        "A command with arguments is a section holding its argument fields and a play button 'Execute' ('Change State' on a Simulator A alarm); clicking its title closes and opens it.",
+        "While a command runs, its tooltip reads 'Executing...'."
+      ],
+      "test_type": "Positive",
+      "priority": "High",
+      "precondition": "Setup-31. From the setup test: OnGuard A.",
+      "steps": [
+        {
+          "action": "Click 'Object Navigator', 'OnGuard A', select 'Doors', click the first door and open its 'Commands' tab.",
+          "data": "Record the door name and whether its padlock icon reads Locked",
+          "expected": "Objective 1: 'Unlock' is shown as a button with a padlock icon and the name 'Unlock'."
+        },
+        {
+          "action": "Click 'Unlock'. At once hover the button.",
+          "data": "",
+          "expected": "Objective 3: The tooltip reads 'Executing...' while the command runs. Record how long it showed.\nIf the door does not unlock and nothing on screen says so, record a defect (silent failure)."
+        },
+        {
+          "action": "Click 'Simulator A', select 'Alarms', click the first alarm and open its 'Commands' tab.",
+          "data": "",
+          "expected": "Objective 2: A 'Change State' section shows an 'Alarm State' field reading 'Select Alarm State…', a 'Notes' field and a play button whose tooltip reads 'Execute'."
+        },
+        {
+          "action": "Click the title 'Change State' twice.",
+          "data": "",
+          "expected": "Objective 2: The first click hides the 'Alarm State' and 'Notes' fields. The second click shows them again."
+        },
+        {
+          "action": "Click 'Select Alarm State…', pick a state other than the alarm's own, click 'OK'. Click the play button, then hover it.",
+          "data": "Record the alarm's own state first (Properties tab, AlarmStateId)",
+          "expected": "Objective 3: The play button tooltip reads 'Executing...' while the command runs, and the button is unavailable. Record how long it showed.\nIf the change fails and nothing on screen says so, record a defect (silent failure)."
+        }
+      ],
+      "cleanup": [
+        {
+          "action": "Change the alarm back to the state recorded in step 5.",
+          "data": "",
+          "expected": "The alarm's AlarmStateId reads the recorded state."
+        }
+      ],
+      "requirement_ids": [
+        "Object Navigator|3"
+      ],
+      "code_exercised": [
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/widgets/DynamicCommandsView/DynamicCommandsView.tsx:DynamicCommandsView (handleCommand 332-362, simple 457-486, argument 489-545)"
+      ],
+      "risk_ids": [
+        "R49"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-ON-016",
+      "suite": "Object Navigator",
+      "title": "Object detail - Commands: a command that fails is reported to the user",
+      "objective": [
+        "When a command fails, the user is told that it failed, and the button returns to normal.",
+        "After the translator is running again, the same command succeeds without refreshing Glass."
+      ],
+      "test_type": "Error_Handling",
+      "priority": "High",
+      "precondition": "Setup-32. From the setup test: OnGuard A.",
+      "steps": [
+        {
+          "action": "Click 'Object Navigator', 'OnGuard A', select 'Doors', click the first door and open its 'Commands' tab.",
+          "data": "",
+          "expected": "Setup step: 'Unlock' is shown and the door's padlock icon reads Locked."
+        },
+        {
+          "action": "Stop the OnGuard translator. Click 'Unlock'.",
+          "data": "docker compose stop translator-onguard",
+          "expected": "Objective 1: A message says that the command failed. The 'Unlock' button returns to normal.\nIf nothing on screen says so, record a defect (silent failure)."
+        },
+        {
+          "action": "Start the OnGuard translator. Look at the sub-system status until 'OnGuard A' shows connected. Click 'Unlock'.",
+          "data": "docker compose start translator-onguard",
+          "expected": "Objective 2: The door unlocks and its padlock icon reads Unlocked, with no page refresh. Record how long 'OnGuard A' took to show connected.\nIf nothing shows that the command was sent, record a user-confusion issue."
+        }
+      ],
+      "cleanup": [
+        {
+          "action": "Start the OnGuard translator if it is stopped.",
+          "data": "docker compose start translator-onguard",
+          "expected": "'OnGuard A' shows connected."
+        }
+      ],
+      "requirement_ids": [
+        "Object Navigator|3"
+      ],
+      "code_exercised": [
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/widgets/DynamicCommandsView/DynamicCommandsView.tsx:DynamicCommandsView (handleCommand catch 359-361)",
+        "Translators/OnGuard/Glass.Translator.OnGuard.Service/Providers/CommandsProvider.cs:DoorUnlockCommand"
+      ],
+      "risk_ids": [
+        "R48",
+        "R49"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-ON-017",
+      "suite": "Object Navigator",
+      "title": "Object detail - Commands: the command list cannot be loaded",
+      "objective": [
+        "When the command list cannot be loaded, the 'Commands' tab says so and does not read 'No commands available'.",
+        "After the translator is running again, the door's 'Unlock' button is shown."
+      ],
+      "test_type": "Error_Handling",
+      "priority": "High",
+      "precondition": "Setup-32. From the setup test: OnGuard A.",
+      "steps": [
+        {
+          "action": "Click 'Object Navigator', 'OnGuard A', select 'Doors', click the first door and open its 'Commands' tab.",
+          "data": "Data needed: OnGuard A has at least two doors (record their names)",
+          "expected": "Setup step: 'Unlock' is shown as a button."
+        },
+        {
+          "action": "Stop the OnGuard translator. Click the second door in the list already loaded and open its 'Commands' tab.",
+          "data": "docker compose stop translator-onguard",
+          "expected": "Objective 1: The 'Commands' tab says that the commands could not be loaded.\nIf it reads only 'No commands available', the same text as a type with no commands, record a defect (silent failure)."
+        },
+        {
+          "action": "Start the OnGuard translator. Wait until 'OnGuard A' shows connected. Click the first door.",
+          "data": "docker compose start translator-onguard",
+          "expected": "Objective 2: 'Unlock' is shown as a button. Record how long 'OnGuard A' took to show connected."
+        }
+      ],
+      "cleanup": [
+        {
+          "action": "Start the OnGuard translator if it is stopped.",
+          "data": "docker compose start translator-onguard",
+          "expected": "'OnGuard A' shows connected."
+        }
+      ],
+      "requirement_ids": [
+        "Object Navigator|3"
+      ],
+      "code_exercised": [
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/widgets/DynamicCommandsView/DynamicCommandsView.tsx:DynamicCommandsView (command definitions 372-437, empty state 441-455)"
+      ],
+      "risk_ids": [
+        "R48"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-ON-018",
+      "suite": "Object Navigator",
+      "title": "Object detail - Commands: a command sent to a suspended sub-system",
+      "objective": [
+        "A command sent to a suspended sub-system is refused with a message that says the sub-system is suspended.",
+        "After the correct password is restored, 'Unlock' unlocks the door and its state icon updates."
+      ],
+      "test_type": "Error_Handling",
+      "priority": "High",
+      "precondition": "Setup-31. From the setup test: OnGuard A.",
+      "steps": [
+        {
+          "action": "Click 'Object Navigator', 'OnGuard A', select 'Doors', click the first door and open its 'Commands' tab.",
+          "data": "",
+          "expected": "Setup step: 'Unlock' is shown and the door's padlock icon reads Locked."
+        },
+        {
+          "action": "Open a second browser tab. Go to Settings > Sub-Systems. Edit 'OnGuard A', enter a wrong password and click 'Save Anyway'.",
+          "data": "Wrong password: Wrong-Password1",
+          "expected": "Setup step: 'OnGuard A' shows that it is suspended."
+        },
+        {
+          "action": "In the first tab click 'Unlock'.",
+          "data": "",
+          "expected": "Objective 1: A message says that 'OnGuard A' is suspended. The door does not unlock.\nIf nothing on screen says so and the button returns to normal, record a defect (silent failure)."
+        },
+        {
+          "action": "In the second tab edit 'OnGuard A' with the correct password and save. In the first tab click 'Unlock' again.",
+          "data": "Password: Firewall1@",
+          "expected": "Objective 2: The door unlocks and its state icon reads Unlocked."
+        }
+      ],
+      "cleanup": [
+        {
+          "action": "Make sure 'OnGuard A' has the password 'Firewall1@'.",
+          "data": "",
+          "expected": "'OnGuard A' shows connected."
+        }
+      ],
+      "requirement_ids": [
+        "Object Navigator|3"
+      ],
+      "code_exercised": [
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/widgets/DynamicCommandsView/DynamicCommandsView.tsx:DynamicCommandsView (handleCommand 332-362)"
+      ],
+      "risk_ids": [
+        "R48",
+        "R49"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-ON-019",
+      "suite": "Object Navigator",
+      "title": "Alarm: list, 'Change State', states and properties on each sub-system",
+      "objective": [
+        "Simulator A lists its alarms; an alarm opens on 'Commands' with 'Change State', 'Alarm State', 'Notes' and a play button; the state picker offers exactly New, In progress, On hold and Closed.",
+        "OnGuard A does the same, with exactly New, In progress and Acknowledged.",
+        "XProtect A does the same, with the alarm states of its server.",
+        "The 'Properties' tab of an alarm on each sub-system lists Id, Name, AlarmStateId, AttachedObjects, LastModifiedUtc, the Source details and TimestampUtc."
+      ],
+      "test_type": "Positive",
+      "priority": "High",
+      "precondition": "Setup-31",
+      "steps": [
+        {
+          "action": "Click 'Object Navigator', 'Simulator A', select 'Alarms' and click the first alarm.",
+          "data": "",
+          "expected": "Objective 1: The list shows the Simulator A alarms; the badge reads 2 or more. The alarm opens on 'Commands' with a 'Change State' section holding 'Alarm State', 'Notes' and a play button."
+        },
+        {
+          "action": "Click 'Alarm State' (it reads 'Select Alarm State…'). Read the states in the 'Select Alarm State' pop-up window. Click 'Cancel'.",
+          "data": "",
+          "expected": "Objective 1: The pop-up window lists exactly New, In progress, On hold and Closed."
+        },
+        {
+          "action": "Open the 'Properties' tab.",
+          "data": "",
+          "expected": "Objective 4: The tab lists rows for Id, Name, AlarmStateId, AttachedObjects, LastModifiedUtc, Source and TimestampUtc. Record the exact labels."
+        },
+        {
+          "action": "Click 'OnGuard A', select 'Alarms' and click the first alarm.",
+          "data": "Data needed: OnGuard A has at least one alarm",
+          "expected": "Objective 2: The list shows the OnGuard A alarms. The alarm opens on 'Commands' with 'Change State', 'Alarm State', 'Notes' and a play button."
+        },
+        {
+          "action": "Click 'Alarm State'. Read the states in the pop-up window. Click 'Cancel'. Open the 'Properties' tab.",
+          "data": "",
+          "expected": "Objective 2: The pop-up window lists exactly New, In progress and Acknowledged.\nObjective 4: The tab lists rows for Id, Name, AlarmStateId, AttachedObjects, LastModifiedUtc, Source and TimestampUtc. Record the exact labels."
+        },
+        {
+          "action": "Click 'XProtect A', select 'Alarms' and click the first alarm.",
+          "data": "Data needed: XProtect A has at least one alarm",
+          "expected": "Objective 3: The list shows the XProtect A alarms. The alarm opens on 'Commands' with 'Change State', 'Alarm State', 'Notes' and a play button."
+        },
+        {
+          "action": "Click 'Alarm State'. Read the states in the pop-up window. Click 'Cancel'. Open the 'Properties' tab.",
+          "data": "",
+          "expected": "Objective 3: The pop-up window lists the alarm states of the XProtect A server. Record them.\nObjective 4: The tab lists rows for Id, Name, AlarmStateId, AttachedObjects, LastModifiedUtc, Source and TimestampUtc. Record the exact labels."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Object Navigator|5",
+        "Object Navigator|13",
+        "Object Navigator|23"
+      ],
+      "code_exercised": [
+        "Translators/SystemSimulator/Glass.Translator.SystemSimulator.Service/Providers/CommandsProvider.cs:AlarmChangeState (41-85)",
+        "Translators/OnGuard/Glass.Translator.OnGuard.Service/Providers/AlarmStatesProvider.cs:GetAlarmStates (26-48)",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/widgets/ObjectPropertiesView/ObjectPropertiesView.tsx:ObjectPropertiesView (22-52, 76-91)"
+      ],
+      "risk_ids": [
+        "R47"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": "Data needed: alarms on OnGuard A and XProtect A."
+    },
+    {
+      "id": "GLASS-ON-020",
+      "suite": "Object Navigator",
+      "title": "Alarm: 'Change State' is applied and kept after page refresh (Simulator A)",
+      "objective": [
+        "After 'Change State' with a chosen state, the alarm's AlarmStateId reads the id of that state.",
+        "After Glass is refreshed the alarm still reads the chosen state, and the other alarm is unchanged."
+      ],
+      "test_type": "Positive",
+      "priority": "High",
+      "precondition": "Setup-31. From the setup test: Simulator A.",
+      "steps": [
+        {
+          "action": "Click 'Object Navigator', 'Simulator A', select 'Alarm States'. Click each state and read its ID on the 'Properties' tab.",
+          "data": "States: New, In progress, On hold, Closed",
+          "expected": "Setup step: the ID of each of the 4 states is recorded."
+        },
+        {
+          "action": "Select 'Alarms'. On the first and the second alarm read AlarmStateId on the 'Properties' tab.",
+          "data": "",
+          "expected": "Setup step: the AlarmStateId of both alarms is recorded, with the state name each id belongs to."
+        },
+        {
+          "action": "On the first alarm open 'Commands'. Click 'Alarm State', pick a state other than its own, click 'OK'. Type a note. Click the play button.",
+          "data": "Notes: Object Navigator test",
+          "expected": "Objective 1: The 'Alarm State' field shows the chosen state. Record whether anything showed that the change was sent.\nIf the change fails and nothing on screen says so, record a defect (silent failure)."
+        },
+        {
+          "action": "Open the 'Properties' tab of the first alarm.",
+          "data": "",
+          "expected": "Objective 1: AlarmStateId reads the ID recorded for the chosen state."
+        },
+        {
+          "action": "Press F5 to refresh Glass. Click 'Object Navigator', 'Simulator A', 'Alarms'. Read AlarmStateId of the first and the second alarm.",
+          "data": "Optional: Setup method needed: how to read an alarm's state on the System Simulator web page; if found, check it there too",
+          "expected": "Objective 2: The first alarm reads the chosen state's ID. The second alarm reads the ID recorded in step 2."
+        }
+      ],
+      "cleanup": [
+        {
+          "action": "Change the first alarm back to its original state.",
+          "data": "",
+          "expected": "The first alarm's AlarmStateId reads the ID recorded in step 2."
+        }
+      ],
+      "requirement_ids": [
+        "Object Navigator|13"
+      ],
+      "code_exercised": [
+        "Translators/SystemSimulator/Glass.Translator.SystemSimulator.Service/Providers/CommandsProvider.cs:AlarmChangeState (41-85, 87-98)",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/widgets/DynamicCommandsView/DynamicCommandsView.tsx:DynamicCommandsView (handleCommand 332-362)"
+      ],
+      "risk_ids": [
+        "R49"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": "Setup method needed: the old test also checked the state in the System Simulator's own page; how to read it there is not recorded."
+    },
+    {
+      "id": "GLASS-ON-021",
+      "suite": "Object Navigator",
+      "title": "Alarm: 'Change State' with no state or no notes is refused",
+      "objective": [
+        "With no Alarm State chosen, 'Change State' is not sent: the play button is unavailable or a message says that an Alarm State is required (Simulator A, OnGuard A and XProtect A).",
+        "'Acknowledged' on an OnGuard A alarm with empty Notes is not sent: a message says that notes are required.",
+        "'Acknowledged' with notes is accepted, and the alarm reads the 'Acknowledged' state."
+      ],
+      "test_type": "Negative",
+      "priority": "High",
+      "precondition": "Setup-31",
+      "steps": [
+        {
+          "action": "Click 'Object Navigator', 'Simulator A', select 'Alarms', click the first alarm. Read AlarmStateId on 'Properties', then open 'Commands'. Leave 'Alarm State' empty, type a note and click the play button.",
+          "data": "Notes: No state chosen",
+          "expected": "Objective 1: The command is not sent. Either the play button is unavailable, or a message says that an Alarm State is required.\nIf the command is sent and nothing on screen says it was refused, record a defect (silent failure)."
+        },
+        {
+          "action": "Select the second alarm, then the first alarm again. Read AlarmStateId on 'Properties'.",
+          "data": "",
+          "expected": "Objective 1: AlarmStateId is the one read in step 1."
+        },
+        {
+          "action": "Click 'OnGuard A', select 'Alarms', click the first alarm. Open 'Commands'. Leave 'Alarm State' empty, type a note and click the play button.",
+          "data": "Data needed: two OnGuard A alarms that are not yet acknowledged. Notes: No state chosen",
+          "expected": "Objective 1: The command is not sent, with a message or an unavailable play button.\nIf the command is sent and nothing on screen says it was refused, record a defect (silent failure)."
+        },
+        {
+          "action": "Click 'XProtect A', select 'Alarms', click the first alarm. Open 'Commands'. Leave 'Alarm State' empty, type a note and click the play button.",
+          "data": "Data needed: an XProtect A alarm. Notes: No state chosen",
+          "expected": "Objective 1: The command is not sent, with a message or an unavailable play button.\nIf the command is sent and nothing on screen says it was refused, record a defect (silent failure)."
+        },
+        {
+          "action": "Click 'OnGuard A', 'Alarms', the first alarm. On 'Commands' choose 'Acknowledged' in 'Alarm State', leave 'Notes' empty and click the play button.",
+          "data": "",
+          "expected": "Objective 2: The command is not sent and a message says that notes are required. The alarm is not acknowledged.\nIf the alarm is acknowledged without notes and nothing on screen says it was refused, record a defect (silent failure)."
+        },
+        {
+          "action": "Click the second OnGuard A alarm. Choose 'Acknowledged', enter the note and click the play button. Open 'Properties'.",
+          "data": "Notes: Acknowledged by test\nSetup method needed: how to read an alarm's acknowledgement and notes on 192.168.111.54 outside Glass",
+          "expected": "Objective 3: The alarm is accepted: AlarmStateId reads the ID of 'Acknowledged'. Record how the notes were checked."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Object Navigator|5",
+        "Object Navigator|23"
+      ],
+      "code_exercised": [
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/widgets/DynamicCommandsView/DynamicCommandsView.tsx:DynamicCommandsView (handleCommand 332-362, no validation)",
+        "Translators/OnGuard/Glass.Translator.OnGuard.Service/Providers/AlarmStatesProvider.cs:GetAlarmStates (Acknowledged requires notes 46-48)",
+        "Translators/OnGuard/Glass.Translator.OnGuard.Service/Providers/CommandsProvider.cs:AlarmChangeState (66-77)"
+      ],
+      "risk_ids": [
+        "R49"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-ON-022",
+      "suite": "Object Navigator",
+      "title": "Alarm State: listed on each sub-system, no commands, properties",
+      "objective": [
+        "Simulator A lists exactly the alarm states New, In progress, On hold and Closed.",
+        "OnGuard A lists exactly New, In progress and Acknowledged.",
+        "XProtect A lists the alarm states of its server.",
+        "An alarm state offers no commands.",
+        "The 'Properties' tab of an alarm state lists ID, Name, RestrictTransitionsToAlarmStateIds, SupportsNotes and WellknownAlarmState."
+      ],
+      "test_type": "Positive",
+      "priority": "High",
+      "precondition": "Setup-31",
+      "steps": [
+        {
+          "action": "Click 'Object Navigator', 'Simulator A', select 'Alarm States'. Read the list. Click the first state and open its 'Commands' tab.",
+          "data": "",
+          "expected": "Objective 1: The list holds exactly New, In progress, On hold and Closed.\nObjective 4: The 'Commands' tab offers no command."
+        },
+        {
+          "action": "Open the 'Properties' tab.",
+          "data": "",
+          "expected": "Objective 5: The tab lists rows for ID, Name, RestrictTransitionsToAlarmStateIds, SupportsNotes and WellknownAlarmState. Record the exact labels and values."
+        },
+        {
+          "action": "Click 'OnGuard A', select 'Alarm States'. Read the list. Click the first state and open its 'Commands' tab.",
+          "data": "",
+          "expected": "Objective 2: The list holds exactly New, In progress and Acknowledged.\nObjective 4: The 'Commands' tab offers no command."
+        },
+        {
+          "action": "Open the 'Properties' tab.",
+          "data": "",
+          "expected": "Objective 5: The tab lists rows for ID, Name, RestrictTransitionsToAlarmStateIds, SupportsNotes and WellknownAlarmState. Record the exact labels and values."
+        },
+        {
+          "action": "Click 'XProtect A', select 'Alarm States'. Read the list. Click the first state and open its 'Commands' tab.",
+          "data": "",
+          "expected": "Objective 3: The list holds the alarm states of the XProtect A server. Record them.\nObjective 4: The 'Commands' tab offers no command."
+        },
+        {
+          "action": "Open the 'Properties' tab.",
+          "data": "",
+          "expected": "Objective 5: The tab lists rows for ID, Name, RestrictTransitionsToAlarmStateIds, SupportsNotes and WellknownAlarmState. Record the exact labels and values."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Object Navigator|6",
+        "Object Navigator|14",
+        "Object Navigator|24"
+      ],
+      "code_exercised": [
+        "Translators/SystemSimulator/Glass.Translator.SystemSimulator.Service/Providers/AlarmStatesProvider.cs:GetAlarmStates (32-55)",
+        "Translators/OnGuard/Glass.Translator.OnGuard.Service/Providers/AlarmStatesProvider.cs:GetAlarmStates (26-48)",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/widgets/DynamicCommandsView/DynamicCommandsView.tsx:DynamicCommandsView (empty state 441-455)"
+      ],
+      "risk_ids": [
+        "R47"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-ON-023",
+      "suite": "Object Navigator",
+      "title": "Event Type: listed on each sub-system, no commands, ID and Name",
+      "objective": [
+        "Each sub-system lists its event types.",
+        "An event type offers no commands.",
+        "The 'Properties' tab of an event type lists ID and Name."
+      ],
+      "test_type": "Positive",
+      "priority": "Normal",
+      "precondition": "Setup-31",
+      "steps": [
+        {
+          "action": "Click 'Object Navigator', 'Simulator A', select 'Event Types'. Click the first event type. Open its 'Commands' tab, then its 'Properties' tab.",
+          "data": "",
+          "expected": "Objective 1: The list shows the Simulator A event types. Record the badge.\nObjective 2: The 'Commands' tab offers no command.\nObjective 3: The 'Properties' tab lists ID and Name. Record the labels."
+        },
+        {
+          "action": "Click 'OnGuard A', select 'Event Types'. Click the first event type. Open its 'Commands' tab, then its 'Properties' tab.",
+          "data": "",
+          "expected": "Objective 1: The list shows the OnGuard A event types. Record the badge.\nObjective 2: The 'Commands' tab offers no command.\nObjective 3: The 'Properties' tab lists ID and Name. Record the labels."
+        },
+        {
+          "action": "Click 'XProtect A', select 'Event Types'. Click the first event type. Open its 'Commands' tab, then its 'Properties' tab.",
+          "data": "",
+          "expected": "Objective 1: The list shows the XProtect A event types. Record the badge.\nObjective 2: The 'Commands' tab offers no command.\nObjective 3: The 'Properties' tab lists ID and Name. Record the labels."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Object Navigator|10",
+        "Object Navigator|19",
+        "Object Navigator|26"
+      ],
+      "code_exercised": [
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/widgets/ObjectPropertiesView/ObjectPropertiesView.tsx:ObjectPropertiesView (66-122)",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/widgets/DynamicCommandsView/DynamicCommandsView.tsx:DynamicCommandsView (empty state 441-455)"
+      ],
+      "risk_ids": [
+        "R47"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-ON-024",
+      "suite": "Object Navigator",
+      "title": "Web Page: external link or embedded page, no commands, properties",
+      "objective": [
+        "Each sub-system lists its web pages.",
+        "An OnGuard A web page is shown as a link with 'This page is hosted externally and opens in a new tab.'.",
+        "The System Simulator web page is shown inside the pane.",
+        "A web page offers no commands.",
+        "The 'Properties' tab of a web page lists ID, Name, WebUri and RouteKind of the address."
+      ],
+      "test_type": "Positive",
+      "priority": "Normal",
+      "precondition": "Setup-31",
+      "steps": [
+        {
+          "action": "Click 'Object Navigator', 'Simulator A', select 'Web Pages' and click the page 'System Simulator WebUI'.",
+          "data": "Data needed: the name of the Simulator A web page, if it is not 'System Simulator WebUI'",
+          "expected": "Objective 1: The list shows the Simulator A web pages.\nObjective 3: The page is shown inside the right pane, with no link text. Record the tabs offered."
+        },
+        {
+          "action": "Open the 'Commands' tab, then the 'Properties' tab.",
+          "data": "",
+          "expected": "Objective 4: The 'Commands' tab offers no command.\nObjective 5: The 'Properties' tab lists ID, Name, WebUri and RouteKind. Record the exact labels and the RouteKind."
+        },
+        {
+          "action": "Click 'OnGuard A', select 'Web Pages' and click the first page.",
+          "data": "Data needed: OnGuard A has at least one web page",
+          "expected": "Objective 1: The list shows the OnGuard A web pages.\nObjective 2: The pane shows a link to the page and the text 'This page is hosted externally and opens in a new tab.'."
+        },
+        {
+          "action": "Open the 'Commands' tab, then the 'Properties' tab.",
+          "data": "",
+          "expected": "Objective 4: The 'Commands' tab offers no command.\nObjective 5: The 'Properties' tab lists ID, Name, WebUri and RouteKind. Record the exact labels and the RouteKind."
+        },
+        {
+          "action": "Click 'XProtect A', select 'Web Pages' and click the first page. Open the 'Commands' tab, then the 'Properties' tab.",
+          "data": "",
+          "expected": "Objective 1: The list shows the XProtect A web pages. Record whether the page is a link or shown inside the pane.\nObjective 4: The 'Commands' tab offers no command.\nObjective 5: The 'Properties' tab lists ID, Name, WebUri and RouteKind."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Object Navigator|11",
+        "Object Navigator|20",
+        "Object Navigator|27"
+      ],
+      "code_exercised": [
+        "TranslatorSdk/Glass.WebFramework.React/src/components/GlassComponents/GlassModernUriView.tsx:GlassModernUriView (external text 62)",
+        "Translators/SystemSimulator/Glass.Translator.SystemSimulator.Service/Providers/WebPagesProvider.cs (34-37)"
+      ],
+      "risk_ids": [
+        "R47"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-ON-025",
+      "suite": "Object Navigator",
+      "title": "Badge: the badges of a credential holder, no commands, ParentID",
+      "objective": [
+        "After a Credential Holder is chosen, its badges are listed (Simulator A and OnGuard A).",
+        "A badge offers no commands.",
+        "The 'Properties' tab of a badge lists ID, Name and ParentID, and the ParentID is the ID of the chosen holder.",
+        "A holder with no badges shows 'No Badges Found'."
+      ],
+      "test_type": "Positive",
+      "priority": "Normal",
+      "precondition": "Setup-31",
+      "steps": [
+        {
+          "action": "Click 'Object Navigator', 'Simulator A', select 'Credential Holders', click the holder with badges and read its ID on 'Properties'.",
+          "data": "Data needed: a Simulator A credential holder with badges and one without (record their names)",
+          "expected": "Setup step: the ID of the Simulator A holder with badges is recorded."
+        },
+        {
+          "action": "Click 'OnGuard A', select 'Credential Holders', click the holder with badges and read its ID on 'Properties'.",
+          "data": "Data needed: an OnGuard A credential holder with badges and one without (record their names)",
+          "expected": "Setup step: the ID of the OnGuard A holder with badges is recorded."
+        },
+        {
+          "action": "Click 'Simulator A', select 'Badges'. Click 'Select Credential Holder', pick the holder with badges, click 'Select'. Click the first badge.",
+          "data": "",
+          "expected": "Objective 1: The list holds the badges of that holder."
+        },
+        {
+          "action": "Open the 'Commands' tab, then the 'Properties' tab of the badge.",
+          "data": "",
+          "expected": "Objective 2: The 'Commands' tab offers no command.\nObjective 3: 'Properties' lists ID, Name and ParentID. ParentID equals the ID recorded in step 1."
+        },
+        {
+          "action": "Click 'Change Credential Holder', pick the holder without badges, click 'Select'.",
+          "data": "",
+          "expected": "Objective 4: The list reads 'No Badges Found'."
+        },
+        {
+          "action": "Click 'OnGuard A', select 'Badges'. Choose the holder with badges with 'Select Credential Holder'. Click the first badge. Open its 'Commands' tab, then its 'Properties' tab.",
+          "data": "",
+          "expected": "Objective 1: The list holds the badges of that holder.\nObjective 2: The 'Commands' tab offers no command.\nObjective 3: 'Properties' lists ID, Name and ParentID. ParentID equals the ID recorded in step 2."
+        },
+        {
+          "action": "Click 'Change Credential Holder', pick the holder without badges, click 'Select'.",
+          "data": "",
+          "expected": "Objective 4: The list reads 'No Badges Found'."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Object Navigator|7",
+        "Object Navigator|15"
+      ],
+      "code_exercised": [
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/activities/ObjectNavigatorActivity/ObjectPane.tsx:ObjectPane (204-278)",
+        "TranslatorSdk/Glass.WebFramework.React/src/components/GlassComponents/GlassModernObjectList.tsx:GlassModernObjectList (185-189)"
+      ],
+      "risk_ids": [
+        "R51"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": "Data needed: credential holders with and without badges are not recorded for Simulator A or OnGuard A."
+    },
+    {
+      "id": "GLASS-ON-026",
+      "suite": "Object Navigator",
+      "title": "Credential Holder: Identity tab, photo, badges, properties",
+      "objective": [
+        "Each sub-system lists its credential holders (Simulator A and OnGuard A).",
+        "A holder opens on 'Identity' with its photo, its name and one label per badge.",
+        "A holder with no badges shows 'No badges assigned'.",
+        "Each selected holder shows its own photo; the previous holder's photo is never left on screen.",
+        "A holder offers no commands.",
+        "The 'Properties' tab of a holder lists ID and Name."
+      ],
+      "test_type": "Positive",
+      "priority": "High",
+      "precondition": "Setup-31",
+      "steps": [
+        {
+          "action": "Click 'Object Navigator', 'Simulator A', select 'Credential Holders' and click a holder with a photo and badges.",
+          "data": "Data needed: Simulator A holders with a photo, with badges and without badges (record their names)",
+          "expected": "Objective 1: The list shows the Simulator A credential holders.\nObjective 2: The pane opens on 'Identity' with the photo, the name and one label per badge."
+        },
+        {
+          "action": "Click a holder with no badges.",
+          "data": "",
+          "expected": "Objective 3: The 'Identity' tab shows 'No badges assigned'."
+        },
+        {
+          "action": "Click 3 different holders in turn, one after the other.",
+          "data": "",
+          "expected": "Objective 4: Each holder shows its own photo. No holder shows the photo of the one selected before."
+        },
+        {
+          "action": "Open the 'Commands' tab, then the 'Properties' tab.",
+          "data": "",
+          "expected": "Objective 5: The 'Commands' tab offers no command.\nObjective 6: The 'Properties' tab lists ID and Name. Record the labels."
+        },
+        {
+          "action": "Click 'OnGuard A', select 'Credential Holders' and click a holder with badges.",
+          "data": "Data needed: OnGuard A holders with a photo, with badges and without badges (record their names)",
+          "expected": "Objective 1: The list shows the OnGuard A credential holders.\nObjective 2: The pane opens on 'Identity' with the photo, the name and one label per badge."
+        },
+        {
+          "action": "Click a holder with no badges, then a holder with a photo.",
+          "data": "",
+          "expected": "Objective 3: The first holder shows 'No badges assigned'.\nObjective 4: The second holder shows its own photo, not the first holder's."
+        },
+        {
+          "action": "Open the 'Commands' tab, then the 'Properties' tab.",
+          "data": "",
+          "expected": "Objective 5: The 'Commands' tab offers no command.\nObjective 6: The 'Properties' tab lists ID and Name."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Object Navigator|8",
+        "Object Navigator|17"
+      ],
+      "code_exercised": [
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/widgets/ObjectIdentityView/ObjectIdentityView.tsx:ObjectIdentityView (60-317, no badges 312)"
+      ],
+      "risk_ids": [
+        "R47"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": "Data needed: credential holders with and without photo and badges."
+    },
+    {
+      "id": "GLASS-ON-027",
+      "suite": "Object Navigator",
+      "title": "Credential Holder: a photo and badges that cannot be loaded are reported",
+      "objective": [
+        "When the photo and badges cannot be loaded, the 'Identity' tab says so and looks different from a holder with no badges.",
+        "After the translator is running again, the second holder's photo and badge labels are shown."
+      ],
+      "test_type": "Error_Handling",
+      "priority": "Normal",
+      "precondition": "Setup-32. From the setup test: Simulator A.",
+      "steps": [
+        {
+          "action": "Click 'Object Navigator', 'Simulator A', select 'Credential Holders' and click the first holder.",
+          "data": "Data needed: two Simulator A holders that each have a photo and at least one badge (record their names)",
+          "expected": "Setup step: the photo, the name and one label per badge are shown."
+        },
+        {
+          "action": "Stop the System Simulator translator. Click the second holder in the list already loaded.",
+          "data": "docker compose stop translator-systemsimulator",
+          "expected": "Objective 1: The 'Identity' tab says that the photo and badges could not be loaded.\nIf it shows a placeholder icon and 'No badges assigned' with no failure message, record a defect (silent failure)."
+        },
+        {
+          "action": "Start the translator. Wait until 'Simulator A' shows connected. Click the first holder, then the second holder.",
+          "data": "docker compose start translator-systemsimulator",
+          "expected": "Objective 2: The second holder's photo and badge labels are shown. Record how long 'Simulator A' took to show connected."
+        }
+      ],
+      "cleanup": [
+        {
+          "action": "Start the System Simulator translator if it is stopped.",
+          "data": "docker compose start translator-systemsimulator",
+          "expected": "'Simulator A' shows connected."
+        }
+      ],
+      "requirement_ids": [
+        "Object Navigator|17"
+      ],
+      "code_exercised": [
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/widgets/ObjectIdentityView/ObjectIdentityView.tsx:ObjectIdentityView (load 60-170, failure swallowed)"
+      ],
+      "risk_ids": [
+        "R48"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-ON-028",
+      "suite": "Object Navigator",
+      "title": "Door: state icons, commands, properties and live updates",
+      "objective": [
+        "Each sub-system lists its doors.",
+        "The door header shows icons for Locked or Unlocked and Open or Closed.",
+        "A Simulator A door offers 'Unlock' and 'Lock'; an OnGuard A door offers only 'Unlock'.",
+        "After a command from Glass, the lock icon changes to the opposite state.",
+        "After a change made at the source, the icons update without refreshing the page.",
+        "The 'Properties' tab of a door lists ID and Name."
+      ],
+      "test_type": "Positive",
+      "priority": "High",
+      "precondition": "Setup-31. From the setup test: Simulator A and Door 1.",
+      "steps": [
+        {
+          "action": "Click 'Object Navigator', 'Simulator A', select 'Doors' and click Door 1. Hover each state icon in the header.",
+          "data": "Setup method needed: how to read a door's status on the System Simulator web page, to compare it with the icons",
+          "expected": "Objective 1: The list shows the Simulator A doors.\nObjective 2: The icons read Locked or Unlocked, and Open or Closed, in their tooltips. Record them."
+        },
+        {
+          "action": "Open the 'Commands' tab.",
+          "data": "",
+          "expected": "Objective 3: The tab shows the buttons 'Unlock' and 'Lock'."
+        },
+        {
+          "action": "Click the command opposite to the lock state read in step 1 ('Unlock' if Locked, 'Lock' if Unlocked). Watch the padlock icon.",
+          "data": "",
+          "expected": "Objective 4: The padlock icon changes to the opposite state and its tooltip reads that state. Record how long it took.\nIf it does not change and nothing says the command failed, record a defect (silent failure)."
+        },
+        {
+          "action": "Open the System Simulator web page. On the 'Live' tab simulate Door 1 forced open. Watch the header of Door 1 in Glass.",
+          "data": "System Simulator: https://app.localhost/systemsimulator/\nSetup method needed: how to return Door 1 to closed and locked after a forced open (the Live tab only raises events)",
+          "expected": "Objective 5: The header shows the Open icon and a warning icon whose tooltip reads 'Forced Open', with no page refresh. Record how long it took."
+        },
+        {
+          "action": "Open the 'Properties' tab of Door 1.",
+          "data": "",
+          "expected": "Objective 6: The tab lists ID and Name. Record the labels."
+        },
+        {
+          "action": "Click 'OnGuard A', select 'Doors', click the first door and open its 'Commands' tab.",
+          "data": "",
+          "expected": "Objective 1: The list shows the OnGuard A doors.\nObjective 3: The tab shows only the button 'Unlock'."
+        },
+        {
+          "action": "Click 'Unlock'. Watch the padlock icon.",
+          "data": "",
+          "expected": "Objective 4: The padlock icon changes to Unlocked. Record how long it took, and when OnGuard locked the door again.\nIf it does not change and nothing says the command failed, record a defect (silent failure)."
+        }
+      ],
+      "cleanup": [
+        {
+          "action": "Return Door 1 to its first state: click the command that restores the lock state read in step 1.",
+          "data": "",
+          "expected": "Door 1's padlock icon reads the state read in step 1."
+        }
+      ],
+      "requirement_ids": [
+        "Object Navigator|9",
+        "Object Navigator|18"
+      ],
+      "code_exercised": [
+        "TranslatorSdk/Glass.WebFramework.React/src/components/GlassComponents/GlassModernObjectTileHeader.tsx:GlassModernObjectTileHeader (state icons 270-290)",
+        "Translators/SystemSimulator/Glass.Translator.SystemSimulator.Service/Providers/CommandsProvider.cs:DoorLockCommand, DoorUnlockCommand",
+        "Translators/OnGuard/Glass.Translator.OnGuard.Service/Providers/CommandsProvider.cs:DoorUnlockCommand"
+      ],
+      "risk_ids": [
+        "R47",
+        "R49"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": "Setup method needed: how to read the door status and how to clear a forced-open event at the source."
+    },
+    {
+      "id": "GLASS-ON-029",
+      "suite": "Object Navigator",
+      "title": "Camera (Simulator A): listed, no video tab, Export Video, properties",
+      "objective": [
+        "Simulator A lists its cameras.",
+        "A camera offers only the 'Commands' and 'Properties' tabs, and no video tab.",
+        "'Commands' shows an 'Export Video' section with 'Start time (UTC)', 'End time (UTC)', 'Retention (seconds)' and a play button.",
+        "The 'Properties' tab lists ID, Name, Description and PtzEnabled."
+      ],
+      "test_type": "Positive",
+      "priority": "High",
+      "precondition": "Setup-31. From the setup test: Simulator A.",
+      "steps": [
+        {
+          "action": "Click 'Object Navigator', 'Simulator A', select 'Cameras' and click the first camera. Hover the tab buttons.",
+          "data": "",
+          "expected": "Objective 1: The list shows the Simulator A cameras. Record the badge.\nObjective 2: The tab buttons are only 'Commands' and 'Properties'. No video tab is offered; this is expected, because a Simulator camera offers only Export Video."
+        },
+        {
+          "action": "Open the 'Commands' tab.",
+          "data": "",
+          "expected": "Objective 3: An 'Export Video' section shows 'Start time (UTC)', 'End time (UTC)' and 'Retention (seconds)' fields and a play button whose tooltip reads 'Execute'."
+        },
+        {
+          "action": "Open the 'Properties' tab.",
+          "data": "",
+          "expected": "Objective 4: The tab lists ID, Name, Description and PtzEnabled. Record the exact labels and values."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Object Navigator|16"
+      ],
+      "code_exercised": [
+        "Translators/SystemSimulator/Glass.Translator.SystemSimulator.Service/Providers/ObjectDefinitionsProvider.cs:Camera (11-19)",
+        "TranslatorSdk/Glass.Translator.ServiceImpl/Providers/ExportVideoCommand.cs:CreateDefinition (41-53)",
+        "Services/Glass.WebComponents.Service/WebComponents/src/webComponentMetadataProvider.ts:getWebComponents (Video Bridge filter VideoStreaming)"
+      ],
+      "risk_ids": [
+        "R47"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-ON-030",
+      "suite": "Object Navigator",
+      "title": "Export Video: missing or invalid arguments are refused (Simulator A)",
+      "objective": [
+        "With Start time and End time empty, a message says that both are required.",
+        "With an End time earlier than, or equal to, the Start time, a message says that the Start time must be earlier.",
+        "With Retention (seconds) 0 or -5, a message says that it must be at least 1.",
+        "None of the refused attempts creates an export job.",
+        "A valid range with Retention empty creates exactly one export job named 'Export <start> – <end>' with the times entered, in UTC."
+      ],
+      "test_type": "Negative",
+      "priority": "High",
+      "precondition": "Setup-31. From the setup test: Simulator A.",
+      "steps": [
+        {
+          "action": "Click 'Object Navigator', 'Simulator A', select 'Export Jobs'. Read the list.",
+          "data": "",
+          "expected": "Setup step: the export jobs listed (names and badge) are recorded."
+        },
+        {
+          "action": "Select 'Cameras', click the first camera and open its 'Commands' tab. Leave 'Start time (UTC)' and 'End time (UTC)' empty and click the play button.",
+          "data": "",
+          "expected": "Objective 1: A message says that Start time and End time are required.\nIf nothing on screen says so and the button returns to normal, record a defect (silent failure)."
+        },
+        {
+          "action": "Enter an End time earlier than the Start time. Click the play button.",
+          "data": "Start time (UTC): 10 minutes ago\nEnd time (UTC): 15 minutes ago",
+          "expected": "Objective 2: A message says that the Start time must be earlier than the End time.\nIf nothing on screen says so, record a defect (silent failure)."
+        },
+        {
+          "action": "Enter the same value in Start time and End time. Click the play button.",
+          "data": "Start time (UTC) and End time (UTC): 10 minutes ago",
+          "expected": "Objective 2: A message says that the Start time must be earlier than the End time.\nIf nothing on screen says so, record a defect (silent failure)."
+        },
+        {
+          "action": "Enter a valid range. Enter Retention (seconds) 0 and click the play button. Repeat with -5.",
+          "data": "Start time (UTC): 15 minutes ago\nEnd time (UTC): 10 minutes ago",
+          "expected": "Objective 3: A message says that Retention (seconds) must be at least 1, for 0 and for -5.\nIf the field accepts the value and nothing on screen says it was refused, record a defect (silent failure)."
+        },
+        {
+          "action": "Select 'Export Jobs'. Read the list.",
+          "data": "",
+          "expected": "Objective 4: The list is the one recorded in step 1: none of the refused attempts created a job."
+        },
+        {
+          "action": "Select 'Cameras', click the same camera, open 'Commands', enter the valid range with Retention (seconds) empty and click the play button. Select 'Export Jobs'.",
+          "data": "Start time (UTC): 15 minutes ago\nEnd time (UTC): 10 minutes ago",
+          "expected": "Objective 5: Exactly one new job is listed, named 'Export <start> – <end>' with the times entered, in UTC. Record its name.\nIf the export fails and nothing on screen says so, record a defect (silent failure)."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Object Navigator|16",
+        "Object Navigator|21"
+      ],
+      "code_exercised": [
+        "TranslatorSdk/Glass.Translator.ServiceImpl/Providers/ExportVideoCommand.cs:ExportVideoCommand (80-104)",
+        "TranslatorSdk/Glass.Translator.ServiceImpl/Providers/ExportJobProvider.cs:StartExportJobAsync (124-187)"
+      ],
+      "risk_ids": [
+        "R49",
+        "R55"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-ON-031",
+      "suite": "Object Navigator",
+      "title": "Export Job (Simulator A): a failed upload and a completed job",
+      "objective": [
+        "'Export Jobs' lists the newest job first, named 'Export <start> – <end>' with both times in UTC.",
+        "With the media storage service stopped, a new job ends with Status Error, an Error text with the reason, and an empty MediaAttachmentId.",
+        "The 'Properties' tab of a job lists Id, Name, SourceCameraId, StartTimeUtc, EndTimeUtc, Status, CreatedUtc, CompletedUtc and MediaAttachmentId.",
+        "After the media storage service is running again, a new job reaches Status Completed with MediaAttachmentId filled in, and the failed job stays Error."
+      ],
+      "test_type": "Error_Handling",
+      "priority": "High",
+      "precondition": "Setup-32. From the setup test: Simulator A.",
+      "steps": [
+        {
+          "action": "Stop the media storage service. Click 'Object Navigator', 'Simulator A', 'Cameras', click the first camera, open 'Commands', enter the data and click the play button.",
+          "data": "docker compose stop media-storage\nStart time (UTC): 15 minutes ago\nEnd time (UTC): 10 minutes ago\nRetention (seconds): empty",
+          "expected": "Setup step: the export is started. Record whether anything showed that it started.\nIf the export fails and nothing on screen says so, record a defect (silent failure)."
+        },
+        {
+          "action": "Select 'Export Jobs'. Click the newest job and open its 'Properties' tab. Click the job again until Status is no longer Running.",
+          "data": "",
+          "expected": "Objective 1: The newest job is listed first, named 'Export <start> – <end>' with the times of step 1, in UTC.\nObjective 2: Status reads Error, Error holds the reason the upload failed and MediaAttachmentId is empty. Record the Error text."
+        },
+        {
+          "action": "Read all the rows of the job's 'Properties' tab.",
+          "data": "",
+          "expected": "Objective 3: The tab lists Id, Name, SourceCameraId, StartTimeUtc, EndTimeUtc, Status, CreatedUtc, CompletedUtc and MediaAttachmentId. Record the exact labels."
+        },
+        {
+          "action": "Start the media storage service. Select 'Cameras', click the same camera and run 'Export Video' again. Select 'Export Jobs'. Click the newest job and open 'Properties'. Click it again until Status is no longer Running.",
+          "data": "docker compose start media-storage\nStart time (UTC): 25 minutes ago\nEnd time (UTC): 20 minutes ago",
+          "expected": "Objective 4: The new job is listed first and Status reads Completed with MediaAttachmentId filled in. The job of step 1 is still listed with Status Error.\nIf the export fails and nothing on screen says so, record a defect (silent failure)."
+        }
+      ],
+      "cleanup": [
+        {
+          "action": "Start the media storage service if it is stopped.",
+          "data": "docker compose start media-storage",
+          "expected": "The service is running."
+        }
+      ],
+      "requirement_ids": [
+        "Object Navigator|21"
+      ],
+      "code_exercised": [
+        "TranslatorSdk/Glass.Translator.ServiceImpl/Providers/ExportJobProvider.cs:GetExportJobsAsync (196-231), ExportAndUploadAsync (251-325), Project (400)"
+      ],
+      "risk_ids": [
+        "R55",
+        "R48"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-ON-032",
+      "suite": "Object Navigator",
+      "title": "Export Job (XProtect A): an export is listed and completes",
+      "objective": [
+        "An 'Export Video' started on an XProtect A camera appears under 'Export Jobs', named 'Export <start> – <end>'.",
+        "The job's 'Properties' tab lists Id, Name, SourceCameraId, StartTimeUtc, EndTimeUtc, Status, CreatedUtc, CompletedUtc and MediaAttachmentId.",
+        "The job reaches Status Completed with MediaAttachmentId filled in."
+      ],
+      "test_type": "Positive",
+      "priority": "Normal",
+      "precondition": "Setup-31. From the setup test: XProtect A.",
+      "steps": [
+        {
+          "action": "Click 'Object Navigator', 'XProtect A', 'Cameras', click the camera in the data, open 'Commands', enter the range and click the play button.",
+          "data": "Data needed: an XProtect A camera and a 5-minute range that is recorded (record both)",
+          "expected": "Setup step: the export is started. Record whether anything showed that it started.\nIf the export fails and nothing on screen says so, record a defect (silent failure)."
+        },
+        {
+          "action": "Select 'Export Jobs'. Click the newest job.",
+          "data": "",
+          "expected": "Objective 1: The newest job is listed, named 'Export <start> – <end>' with the range entered."
+        },
+        {
+          "action": "Open the 'Properties' tab. Click the job again until Status is no longer Running.",
+          "data": "",
+          "expected": "Objective 2: The tab lists Id, Name, SourceCameraId, StartTimeUtc, EndTimeUtc, Status, CreatedUtc, CompletedUtc and MediaAttachmentId. Record the exact labels.\nObjective 3: Status reads Completed and MediaAttachmentId is filled in. Record how long it took."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Object Navigator|25",
+        "Object Navigator|29"
+      ],
+      "code_exercised": [
+        "TranslatorSdk/Glass.Translator.ServiceImpl/Providers/ExportJobProvider.cs:GetExportJobsAsync (196-231)"
+      ],
+      "risk_ids": [
+        "R55"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": "Data needed: the recorded time ranges of the XProtect A cameras are not recorded."
+    },
+    {
+      "id": "GLASS-ON-033",
+      "suite": "Object Navigator",
+      "title": "Camera (XProtect A): tabs, live video, Export Video and properties",
+      "objective": [
+        "XProtect A lists its cameras.",
+        "A camera offers the tabs 'Video Bridge' (selected first), 'Commands' and 'Properties', and no 'Video (WebRTC)' tab.",
+        "Every camera shows a loading circle, then live moving video; no camera is left with a black pane.",
+        "One camera selected for 5 minutes keeps playing.",
+        "'Commands' offers an 'Export Video' command.",
+        "The 'Properties' tab lists ID, Name, Description and PtzEnabled, and GeoLocation when the camera has a position."
+      ],
+      "test_type": "Positive",
+      "priority": "High",
+      "precondition": "Setup-31. From the setup test: XProtect A.",
+      "steps": [
+        {
+          "action": "Click 'Object Navigator', 'XProtect A', select 'Cameras' and click the first camera.",
+          "data": "Data needed: the number of XProtect A cameras with live video (record it)",
+          "expected": "Objective 1: The list shows the XProtect A cameras. Record the badge."
+        },
+        {
+          "action": "Hover the tab buttons.",
+          "data": "",
+          "expected": "Objective 2: The tab buttons are 'Video Bridge' (highlighted), 'Commands' and 'Properties'. There is no 'Video (WebRTC)' button."
+        },
+        {
+          "action": "Click each camera in turn. Watch the video of each for 10 s.",
+          "data": "",
+          "expected": "Objective 3: Each camera shows a loading circle, then live moving video. No camera shows a black or empty pane.\nIf a camera stays black, frozen or empty with no message, record a defect (silent failure)."
+        },
+        {
+          "action": "Leave one camera selected for 5 minutes.",
+          "data": "",
+          "expected": "Objective 4: The video keeps moving. It does not freeze and does not return to the loading circle.\nIf the video freezes or returns to the loading circle, record a defect (silent failure)."
+        },
+        {
+          "action": "Open the 'Commands' tab.",
+          "data": "",
+          "expected": "Objective 5: An 'Export Video' section is shown with 'Start time (UTC)', 'End time (UTC)' and 'Retention (seconds)' fields and a play button."
+        },
+        {
+          "action": "Open the 'Properties' tab.",
+          "data": "",
+          "expected": "Objective 6: The tab lists ID, Name, Description and PtzEnabled. A camera with a position also lists GeoLocation. Record the exact labels and whether GeoLocation is shown."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Object Navigator|25"
+      ],
+      "code_exercised": [
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/widgets/VideoBridgeView/VideoBridgeView.tsx:VideoBridgeView",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/shared/ObjectViewSelector/ObjectViewSelector.tsx:ObjectViewSelector (media player unmount 151-152)",
+        "Translators/XProtect/Glass.Translator.XProtect.Client/XProtectObjectDefinitions.cs:Camera (11-23)"
+      ],
+      "risk_ids": [
+        "R52"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": "Data needed: the number of cameras on 192.168.111.53 is not recorded."
+    },
+    {
+      "id": "GLASS-ON-034",
+      "suite": "Object Navigator",
+      "title": "Video Bridge: PLAYBACK, jumps, speed, time picker, snapshot, copy frame",
+      "objective": [
+        "'PLAYBACK' starts 60 seconds before the current time, paused, at speed 1x.",
+        "'Play', '-10s' and '+1m' update the time label.",
+        "Speed 4x makes playback run at 4x.",
+        "'Select playback time' with a recorded time and 'Go' moves playback to that time.",
+        "'LIVE' returns the player to live video.",
+        "'Take a snapshot of what you are viewing' downloads a PNG named 'MMDDYYYY HHMMSS - <camera>.png'.",
+        "'Copy the current frame to the clipboard' pastes the frame, or shows 'Could not copy the frame to the clipboard.'."
+      ],
+      "test_type": "Positive",
+      "priority": "High",
+      "precondition": "Setup-31. From the setup test: XProtect A.",
+      "steps": [
+        {
+          "action": "Click 'Object Navigator', 'XProtect A', 'Cameras', click the camera in the data. Click 'PLAYBACK' on the LIVE/PLAYBACK toggle.",
+          "data": "Data needed: an XProtect A camera with recordings, and a recorded time (record both)",
+          "expected": "Objective 1: Playback starts, paused, at speed 1x. The time label reads about one minute before the current time."
+        },
+        {
+          "action": "Press Play, then '-10s', then '+1m'.",
+          "data": "",
+          "expected": "Objective 2: The time label changes after each of the three clicks, by about the jump."
+        },
+        {
+          "action": "Set Speed to 4x.",
+          "data": "",
+          "expected": "Objective 3: Playback runs at 4x; the time label advances about 4 s for each second."
+        },
+        {
+          "action": "Click 'Select playback time', choose the recorded time and click 'Go'.",
+          "data": "",
+          "expected": "Objective 4: Playback moves to the chosen time and the time label reads it."
+        },
+        {
+          "action": "Click 'LIVE'.",
+          "data": "",
+          "expected": "Objective 5: The player shows live video again."
+        },
+        {
+          "action": "Click 'Take a snapshot of what you are viewing'.",
+          "data": "",
+          "expected": "Objective 6: A PNG named 'MMDDYYYY HHMMSS - <camera>.png' downloads. Record the file name.\nIf nothing downloads and nothing on screen says so, record a defect (silent failure)."
+        },
+        {
+          "action": "Click 'Copy the current frame to the clipboard'. Paste into an image editor.",
+          "data": "",
+          "expected": "Objective 7: The frame is pasted. If the browser refuses access, 'Could not copy the frame to the clipboard.' shows.\nIf neither happens, record a defect (silent failure)."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Object Navigator|25"
+      ],
+      "code_exercised": [
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/widgets/VideoBridgeView/VideoBridgeView.tsx:VideoBridgeView (jumps 117-125, speeds 128, snapshot 2240, copy 2248, picker 2115-2150)",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/widgets/VideoBridgeView/playbackFlow.ts:LIVE_EDGE_PLAYBACK_BACKOFF_MS"
+      ],
+      "risk_ids": [
+        "R52"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": "Data needed: the cameras of 192.168.111.53 with recordings are not recorded."
+    },
+    {
+      "id": "GLASS-ON-035",
+      "suite": "Object Navigator",
+      "title": "Video Bridge: controls show for pointer, keyboard focus, tap or open menu",
+      "objective": [
+        "The controls are hidden while the pointer is away, and appear while it is over the video; a click on the video does not keep them visible.",
+        "After the 'Toggle live and playback mode' button is clicked with the mouse and the pointer leaves, the controls hide.",
+        "While a control has keyboard focus, the controls are visible.",
+        "The controls stay visible while 'Select playback time' or the speed menu is open.",
+        "On a touch screen the first tap shows the controls and the second hides them."
+      ],
+      "test_type": "Positive",
+      "priority": "Normal",
+      "precondition": "Setup-31. From the setup test: XProtect A.",
+      "steps": [
+        {
+          "action": "Click 'Object Navigator', 'XProtect A', 'Cameras', click the first camera. Move the pointer over the video, click the video (not a control), then move the pointer away.",
+          "data": "",
+          "expected": "Objective 1: The controls appear while the pointer is over the video and hide when it leaves. The click does not keep them visible."
+        },
+        {
+          "action": "Click 'Toggle live and playback mode' with the mouse. Move the pointer away from the video.",
+          "data": "",
+          "expected": "Objective 2: The controls hide when the pointer leaves, although the clicked button keeps focus."
+        },
+        {
+          "action": "With the pointer away from the video, press Tab until a control has keyboard focus.",
+          "data": "",
+          "expected": "Objective 3: The controls appear and stay visible while a control has keyboard focus."
+        },
+        {
+          "action": "Click 'Select playback time'. Move the pointer away from the video. Close the picker. Open the speed menu and move the pointer away.",
+          "data": "",
+          "expected": "Objective 4: The controls stay visible while the picker is open, and while the speed menu is open."
+        },
+        {
+          "action": "Turn on touch emulation in the browser's developer tools (device mode). Tap the video, then tap it again.",
+          "data": "",
+          "expected": "Objective 5: The first tap shows the controls and they stay visible. The second tap hides them."
+        }
+      ],
+      "cleanup": [
+        {
+          "action": "Turn off device mode and close the developer tools.",
+          "data": "",
+          "expected": "The page shows in normal mode."
+        }
+      ],
+      "requirement_ids": [
+        "Object Navigator|25"
+      ],
+      "code_exercised": [
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/widgets/VideoBridgeView/VideoBridgeView.tsx:VideoBridgeView (controlsVisible 2123, speed menu 2313, controls fade 2489)"
+      ],
+      "risk_ids": [
+        "R52"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": "Developer tools: simulate data - touch emulation to produce a tap; no manual action on a desktop browser produces a touch event."
+    },
+    {
+      "id": "GLASS-ON-036",
+      "suite": "Object Navigator",
+      "title": "Video Bridge: no recording, end of recording and a gap in the recording",
+      "objective": [
+        "'Select playback time' with a time that has no recording shows 'No recording available at <time>.' and the player stays usable.",
+        "Playing at 4x towards the end of the recording shows 'Reached the end of recording. Playback speed set to 1x.', the speed drops to 1x, then 'End of recording.' shows.",
+        "Playback started at a position with no recorded video shows 'No recorded video'.",
+        "Playback across a gap in the recording continues, and the time label jumps past the gap."
+      ],
+      "test_type": "Edge_Case",
+      "priority": "Normal",
+      "precondition": "Setup-31. From the setup test: XProtect A.",
+      "steps": [
+        {
+          "action": "Click 'Object Navigator', 'XProtect A', 'Cameras', click the camera in the data. Click 'PLAYBACK'. Click 'Select playback time', choose the time with no recording and click 'Go'.",
+          "data": "Data needed: an XProtect A camera whose last recording ended before now; a time with no recording; a time with no recorded video; a camera with a known gap. Record the camera, the end time of the last recording, and the start and end of the gap",
+          "expected": "Objective 1: 'No recording available at <time>.' shows. Pressing Play afterwards still starts playback."
+        },
+        {
+          "action": "Choose a time 1 minute before the end of the last recording. Set Speed to 4x. Press Play. Watch for 2 minutes.",
+          "data": "",
+          "expected": "Objective 2: 'Reached the end of recording. Playback speed set to 1x.' shows and the speed reads 1x. Then 'End of recording.' shows."
+        },
+        {
+          "action": "Start playback at the position with no recorded video.",
+          "data": "",
+          "expected": "Objective 3: The player shows 'No recorded video'."
+        },
+        {
+          "action": "In the camera list click the camera with the gap. Click 'PLAYBACK'. Choose a time 30 seconds before the gap with 'Select playback time' and 'Go'. Press Play. Watch until the gap has passed.",
+          "data": "The camera with the gap, as recorded in step 1",
+          "expected": "Objective 4: Playback continues across the gap with no error message. The time label jumps from the start of the gap to its end."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Object Navigator|25"
+      ],
+      "code_exercised": [
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/widgets/VideoBridgeView/VideoBridgeView.tsx:VideoBridgeView (no recording 1715, end of recording 626-654 and 1740, no recorded video 2414)"
+      ],
+      "risk_ids": [
+        "R52"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": "Data needed: no recording end time, gap or time without recording is recorded for the cameras of 192.168.111.53."
+    },
+    {
+      "id": "GLASS-ON-037",
+      "suite": "Object Navigator",
+      "title": "Video Bridge: live video while the source is unreachable",
+      "objective": [
+        "When the translator stops, the player shows a loading circle and, after about 5 seconds, 'Video not available'.",
+        "When the translator is started again, video resumes by itself, without selecting the camera again.",
+        "With the video bridge switched off on the translator, the same 'Video not available' state shows and the player keeps retrying."
+      ],
+      "test_type": "Error_Handling",
+      "priority": "High",
+      "precondition": "Setup-34. From the setup test: XProtect A.",
+      "steps": [
+        {
+          "action": "Click 'Object Navigator', 'XProtect A', 'Cameras' and click the first camera.",
+          "data": "",
+          "expected": "Setup step: live, moving video is shown."
+        },
+        {
+          "action": "Stop the XProtect translator. Watch the video. Record the seconds until 'Video not available' shows.",
+          "data": "docker compose stop translator-xprotect",
+          "expected": "Objective 1: A loading circle shows, then 'Video not available' above it after about 5 seconds. Record the time.\nIf the video freezes with no message, record a defect (silent failure)."
+        },
+        {
+          "action": "Start the XProtect translator. Do not touch the player. Record the seconds until video resumes.",
+          "data": "docker compose start translator-xprotect",
+          "expected": "Objective 2: Video resumes by itself and the camera is still selected. Record the time."
+        },
+        {
+          "action": "Switch the video bridge off on the translator and select the camera again. Watch the video.",
+          "data": "Add VideoTransport__Enabled=false to environment/aspnetservices.env, then recreate: .\\devcompose.ps1 up -d translator-xprotect",
+          "expected": "Objective 3: A loading circle shows, then 'Video not available' after about 5 seconds, and it stays while the player retries."
+        }
+      ],
+      "cleanup": [
+        {
+          "action": "Remove VideoTransport__Enabled from environment/aspnetservices.env (it was not in the file) and recreate the translator the same way.",
+          "data": ".\\devcompose.ps1 up -d translator-xprotect",
+          "expected": "Live video plays again for the camera."
+        }
+      ],
+      "requirement_ids": [
+        "Object Navigator|25"
+      ],
+      "code_exercised": [
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/widgets/VideoBridgeView/VideoBridgeView.tsx:VideoBridgeView (unavailable message 2416-2433)",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/widgets/VideoBridgeView/playbackFlow.ts (5000 ms)"
+      ],
+      "risk_ids": [
+        "R52"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-ON-038",
+      "suite": "Object Navigator",
+      "title": "Video Bridge: recovery in PLAYBACK, after a pause and after a camera outage",
+      "objective": [
+        "When the translator stops during playback, the player shows a loading circle and, after 5 seconds, 'Video not available', and stays in PLAYBACK.",
+        "When the translator is started again, playback resumes by itself, still in PLAYBACK, from about the time noted when it stopped.",
+        "A paused playback continues from the paused position after two minutes.",
+        "When a camera goes offline in LIVE, the player shows a loading circle and, after 5 seconds, 'Video not available'; when the camera is back, live video resumes by itself."
+      ],
+      "test_type": "Error_Handling",
+      "priority": "High",
+      "precondition": "Setup-32. From the setup test: XProtect A.",
+      "steps": [
+        {
+          "action": "Click 'Object Navigator', 'XProtect A', 'Cameras', click the camera in the data, click 'PLAYBACK', choose a recorded time with 'Select playback time', click 'Go' and press Play.",
+          "data": "Data needed: an XProtect A camera with recordings and a recorded time (record both)",
+          "expected": "Setup step: recorded video plays and the time label advances."
+        },
+        {
+          "action": "Stop the XProtect translator while playback runs. Note the time label. Wait 10 seconds.",
+          "data": "docker compose stop translator-xprotect",
+          "expected": "Objective 1: A loading circle shows, then 'Video not available' after about 5 seconds. The player stays in PLAYBACK."
+        },
+        {
+          "action": "Start the XProtect translator. Wait without touching the player.",
+          "data": "docker compose start translator-xprotect",
+          "expected": "Objective 2: Playback resumes by itself, still in PLAYBACK, without selecting the camera again. The time label continues from about the time noted in step 2, not from live and not from the time chosen in step 1."
+        },
+        {
+          "action": "Press Pause. Wait 2 minutes. Press Play.",
+          "data": "",
+          "expected": "Objective 3: Playback continues from the paused position."
+        },
+        {
+          "action": "Click 'LIVE'. Take the camera offline on the XProtect server while the translator keeps running. Wait 10 seconds.",
+          "data": "Setup method needed: how to take a camera on 192.168.111.53 offline; use any means the test environment provides and record how",
+          "expected": "Objective 4: A loading circle shows, then 'Video not available' after about 5 seconds."
+        },
+        {
+          "action": "Bring the camera back online. Wait.",
+          "data": "",
+          "expected": "Objective 4: Live video resumes by itself, without selecting the camera again."
+        }
+      ],
+      "cleanup": [
+        {
+          "action": "Start the XProtect translator if it is stopped, and bring the camera back online if it is offline.",
+          "data": "docker compose start translator-xprotect",
+          "expected": "Live video plays for the camera."
+        }
+      ],
+      "requirement_ids": [
+        "Object Navigator|25"
+      ],
+      "code_exercised": [
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/widgets/VideoBridgeView/VideoBridgeView.tsx:VideoBridgeView (reconnect, unavailable message 2416-2433)"
+      ],
+      "risk_ids": [
+        "R52"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": "Setup method needed: no way to take a camera on 192.168.111.53 offline is recorded."
+    },
+    {
+      "id": "GLASS-ON-039",
+      "suite": "Object Navigator",
+      "title": "Camera (XProtect A): 'Video (WebRTC)' tab only when enabled",
+      "objective": [
+        "With the shipped setting, a camera offers 'Video Bridge', 'Commands' and 'Properties', and no 'Video (WebRTC)' tab.",
+        "A Context Viewer tile of that camera still streams live video.",
+        "With the WebRTC viewer enabled, the tabs are 'Video Bridge', 'Video (WebRTC)', 'Commands' and 'Properties', and 'Video Bridge' is still selected first.",
+        "Only the selected video tab shows video; switching tabs starts the other one again."
+      ],
+      "test_type": "Regression",
+      "priority": "Normal",
+      "precondition": "Setup-34. From the setup test: XProtect A and 'ON Context A'.",
+      "steps": [
+        {
+          "action": "Click 'Object Navigator', 'XProtect A', 'Cameras', click the camera of 'ON Context A'. Hover the tab buttons.",
+          "data": "The translator runs with the shipped setting (WebRtcViewer__Enabled=false)",
+          "expected": "Objective 1: The tab buttons are 'Video Bridge', 'Commands' and 'Properties'. There is no 'Video (WebRTC)' button."
+        },
+        {
+          "action": "Click 'Context Viewer' and click 'ON Context A'.",
+          "data": "",
+          "expected": "Objective 2: The camera tile shows live, moving video."
+        },
+        {
+          "action": "Enable the WebRTC viewer. Wait until 'XProtect A' shows connected. Click 'Object Navigator', 'XProtect A', 'Cameras' and the same camera. Hover the tab buttons.",
+          "data": "Set WebRtcViewer__Enabled=true in environment/aspnetservices.env, then recreate: .\\devcompose.ps1 up -d translator-xprotect",
+          "expected": "Objective 3: The tab buttons are 'Video Bridge', 'Video (WebRTC)', 'Commands' and 'Properties'. 'Video Bridge' is highlighted."
+        },
+        {
+          "action": "Click 'Video (WebRTC)', then 'Video Bridge'.",
+          "data": "",
+          "expected": "Objective 4: Only the selected tab shows video. Each tab shows a loading circle, then live video, each time it is selected."
+        }
+      ],
+      "cleanup": [
+        {
+          "action": "Restore WebRtcViewer__Enabled to false in environment/aspnetservices.env and recreate the translator.",
+          "data": ".\\devcompose.ps1 up -d translator-xprotect",
+          "expected": "The tab buttons of the camera are 'Video Bridge', 'Commands' and 'Properties'."
+        }
+      ],
+      "requirement_ids": [
+        "Object Navigator|25"
+      ],
+      "code_exercised": [
+        "Translators/XProtect/Glass.Translator.XProtect.Service/WebComponents/src/webComponentMetadataProvider.ts:getWebComponents (9-21)",
+        "Translators/XProtect/Glass.Translator.XProtect.Service/Providers/ObjectDefinitionsProvider.cs:GetCameraDefinition (44)"
+      ],
+      "risk_ids": [
+        "R52"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-ON-040",
+      "suite": "Object Navigator",
+      "title": "Video (WebRTC) tab: toolbar, recording, jumps, unreachable source",
+      "objective": [
+        "Hovering the video shows a toolbar with 'Take simple snapshots of what you are viewing', 'Copy single images to the clipboard', 'Start Recording' and a Live/Playback toggle.",
+        "'Start Recording' changes to 'Stop Recording'; stopping downloads a .webm file.",
+        "In live mode 'Back 10', Play/Pause and 'Forward 10' are unavailable with the tooltip 'disabled in live mode'.",
+        "In playback 'Back 10' and 'Forward 10' jump 10 seconds each way and the toolbar stays visible.",
+        "When the source cannot be reached, the tab tells the user so.",
+        "After the translator is running again, live video replaces the placeholder by itself."
+      ],
+      "test_type": "Positive",
+      "priority": "Normal",
+      "precondition": "Setup-34. From the setup test: XProtect A.",
+      "steps": [
+        {
+          "action": "Enable the WebRTC viewer. Click 'Object Navigator', 'XProtect A', 'Cameras', click the first camera and its 'Video (WebRTC)' tab. Hover the video.",
+          "data": "Set WebRtcViewer__Enabled=true in environment/aspnetservices.env, then recreate: .\\devcompose.ps1 up -d translator-xprotect\nData needed: at least 2 XProtect A cameras with live video (record how many)",
+          "expected": "Objective 1: A toolbar shows 'Take simple snapshots of what you are viewing', 'Copy single images to the clipboard', 'Start Recording' and a Live/Playback toggle."
+        },
+        {
+          "action": "Click 'Start Recording', wait 10 seconds, then click 'Stop Recording'.",
+          "data": "",
+          "expected": "Objective 2: The button reads 'Stop Recording' while recording. Stopping downloads a .webm file.\nIf nothing downloads and nothing on screen says so, record a defect (silent failure)."
+        },
+        {
+          "action": "In live mode, hover 'Back 10', Play/Pause and 'Forward 10'.",
+          "data": "",
+          "expected": "Objective 3: The three controls are unavailable and their tooltip reads 'disabled in live mode'."
+        },
+        {
+          "action": "Switch to playback. Click 'Back 10' and 'Forward 10'.",
+          "data": "",
+          "expected": "Objective 4: Playback jumps 10 seconds back and forward. The toolbar stays visible."
+        },
+        {
+          "action": "Stop the XProtect translator. Watch the 'Video (WebRTC)' tab for 2 minutes. Record when, or whether, a message appears.",
+          "data": "docker compose stop translator-xprotect",
+          "expected": "Objective 5: A message says that the video is unavailable.\nIf the tab stays on the Milestone logo with no message, record a defect (silent failure)."
+        },
+        {
+          "action": "With the translator still stopped, click another camera in the list already loaded and its 'Video (WebRTC)' tab. Start the translator. Watch for 30 seconds.",
+          "data": "docker compose start translator-xprotect",
+          "expected": "Objective 6: Live video replaces the Milestone logo by itself, without selecting the camera again.\nIf the logo stays, record a defect (silent failure)."
+        },
+        {
+          "action": "Click the first camera, then the second camera again.",
+          "data": "",
+          "expected": "Objective 6: Live video loads in the 'Video (WebRTC)' tab. Record whether it loaded only after the camera was selected again."
+        }
+      ],
+      "cleanup": [
+        {
+          "action": "Restore WebRtcViewer__Enabled to false in environment/aspnetservices.env and recreate the translator.",
+          "data": ".\\devcompose.ps1 up -d translator-xprotect",
+          "expected": "The camera offers no 'Video (WebRTC)' tab."
+        }
+      ],
+      "requirement_ids": [
+        "Object Navigator|25"
+      ],
+      "code_exercised": [
+        "Translators/XProtect/Glass.Translator.XProtect.Service/WebComponents/src/webComponentMetadataProvider.ts:getWebComponents (9-21)"
+      ],
+      "risk_ids": [
+        "R52",
+        "R48"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-ON-041",
+      "suite": "Object Navigator",
+      "title": "PTZ Preset: listed for a camera, 'GoTo' moves the camera",
+      "objective": [
+        "PTZ Presets are listed for the camera chosen with 'Select Camera'.",
+        "A preset's 'Commands' tab shows a 'GoTo' button with its icon.",
+        "'GoTo' shows the tooltip 'Executing...' while it runs, and the camera moves to the preset's position.",
+        "Another preset of the same camera moves the camera to that preset's position."
+      ],
+      "test_type": "Positive",
+      "priority": "High",
+      "precondition": "Setup-31. From the setup test: XProtect A.",
+      "steps": [
+        {
+          "action": "Click 'Object Navigator', 'XProtect A', select 'PTZ Presets'. Click 'Select Camera', choose the camera in the data and click 'Select'.",
+          "data": "XProtect A camera 'Canon VB-M40 (192.168.101.64)' with at least 2 PTZ presets (add presets on the XProtect server if it has fewer; record their names)",
+          "expected": "Objective 1: The header reads 'Camera: <name>' and the list holds the presets of that camera."
+        },
+        {
+          "action": "Click the first preset and open its 'Commands' tab.",
+          "data": "",
+          "expected": "Objective 2: A 'GoTo' button with its icon is shown."
+        },
+        {
+          "action": "In a second browser tab open Object Navigator, XProtect A, Cameras and the same camera on 'Video Bridge'. In the first tab click 'GoTo'. Watch the video in the second tab.",
+          "data": "",
+          "expected": "Objective 3: The tooltip reads 'Executing...' while the command runs. The video shows the camera moving to the first preset's position.\nIf the camera does not move and nothing on screen says 'GoTo' failed, record a defect (silent failure)."
+        },
+        {
+          "action": "Click another preset of the same camera, open 'Commands' and click 'GoTo'.",
+          "data": "",
+          "expected": "Objective 4: The camera moves to the second preset's position.\nIf the camera does not move and nothing on screen says 'GoTo' failed, record a defect (silent failure)."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Object Navigator|28"
+      ],
+      "code_exercised": [
+        "Translators/XProtect/Glass.Translator.XProtect.Client/XProtectObjectDefinitions.cs:PtzPreset (25-31)",
+        "Translators/XProtect/Glass.Translator.XProtect.Service/Providers/CommandsProvider.cs (24-31)"
+      ],
+      "risk_ids": [
+        "R49"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-ON-042",
+      "suite": "Object Navigator",
+      "title": "Services - Media Attachment Storage: preview and 'Unable to load media'",
+      "objective": [
+        "The service row reads 'Media Attachment Storage'.",
+        "Selecting it offers the object type 'Media Attachments'.",
+        "Selecting a media attachment opens a 'Media' tab that previews its content.",
+        "When the content cannot be loaded, the tab reads 'Unable to load media' and 'The media attachment content could not be retrieved.'.",
+        "After the service is running again, the preview loads again.",
+        "A media type that cannot be previewed reads 'Preview not available' and 'This media type (<type>) cannot be previewed.'."
+      ],
+      "test_type": "Positive",
+      "priority": "Normal",
+      "precondition": "Setup-32. From the setup test: Simulator A.",
+      "steps": [
+        {
+          "action": "Click 'Object Navigator', 'Simulator A', 'Cameras', click the first camera, open 'Commands'. Run 'Export Video' twice with the two ranges. Select 'Export Jobs' and wait until both jobs show Status Completed.",
+          "data": "Range 1: Start time (UTC) 15 minutes ago, End time (UTC) 10 minutes ago\nRange 2: Start time (UTC) 25 minutes ago, End time (UTC) 20 minutes ago",
+          "expected": "Setup step: two export jobs show Status Completed, so two media attachments exist.\nIf an export fails and nothing on screen says so, record a defect (silent failure)."
+        },
+        {
+          "action": "Click the 'Services' tab. Click 'Media Attachment Storage'. Open the object type drop-down.",
+          "data": "",
+          "expected": "Objective 1: The row reads 'Media Attachment Storage'.\nObjective 2: The drop-down offers 'Media Attachments'. Record the other entries."
+        },
+        {
+          "action": "Select 'Media Attachments'. Click the first attachment.",
+          "data": "",
+          "expected": "Objective 3: A 'Media' tab shows a preview of the attachment. Record the content type."
+        },
+        {
+          "action": "Stop the media storage service. Click the second attachment.",
+          "data": "docker compose stop media-storage",
+          "expected": "Objective 4: The tab reads 'Unable to load media' and 'The media attachment content could not be retrieved.'.\nIf the tab stays empty with no message, record a defect (silent failure)."
+        },
+        {
+          "action": "Start the media storage service. Click the first attachment, then the second.",
+          "data": "docker compose start media-storage",
+          "expected": "Objective 5: Each attachment shows its preview again."
+        },
+        {
+          "action": "Click an attachment whose type cannot be previewed.",
+          "data": "Setup method needed: a media attachment of a type that cannot be previewed (only video attachments from Export Video are known)",
+          "expected": "Objective 6: The tab reads 'Preview not available' and 'This media type (<type>) cannot be previewed.'."
+        }
+      ],
+      "cleanup": [
+        {
+          "action": "Start the media storage service if it is stopped.",
+          "data": "docker compose start media-storage",
+          "expected": "The service is running."
+        }
+      ],
+      "requirement_ids": [
+        "Object Navigator|35"
+      ],
+      "code_exercised": [
+        "Services/Glass.MediaAttachmentStorage.Service/WebComponents/src/components/widgets/MediaAttachmentView/MediaAttachmentView.tsx:MediaAttachmentView (105-106, 150-151)",
+        "SharedComponents/Glass.MediaAttachmentStorage.ServiceImpl/Providers/ObjectDefinitionsProvider.cs:MediaAttachment"
+      ],
+      "risk_ids": [
+        "R54",
+        "R48"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": "Setup method needed: a media type that cannot be previewed."
+    },
+    {
+      "id": "GLASS-ON-043",
+      "suite": "Object Navigator",
+      "title": "Services - Alarm Manager: the 'Alarms' type lists Glass alarms",
+      "objective": [
+        "The service row reads 'Alarm Manager'.",
+        "Selecting it offers the object type 'Alarms'.",
+        "'ON Alarm A' is listed, and selecting it shows its name in the header and the 'Commands' and 'Properties' tabs."
+      ],
+      "test_type": "Positive",
+      "priority": "Normal",
+      "precondition": "Setup-31. From the setup test: 'ON Alarm A'.",
+      "steps": [
+        {
+          "action": "Click 'Object Navigator'. Click the 'Services' tab. Click 'Alarm Manager'. Open the object type drop-down.",
+          "data": "",
+          "expected": "Objective 1: The row reads 'Alarm Manager'.\nObjective 2: The drop-down offers 'Alarms'. Record the other entries."
+        },
+        {
+          "action": "Select 'Alarms'. Click 'ON Alarm A'.",
+          "data": "",
+          "expected": "Objective 3: 'ON Alarm A' is in the list. The header shows 'ON Alarm A' with 'Alarm Manager' and 'Alarm' beneath it. The tab buttons are 'Commands' and 'Properties'."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Object Navigator|36"
+      ],
+      "code_exercised": [
+        "Services/Glass.AlarmManager.Service/Providers/ObjectDefinitionsProvider.cs:Alarm (9-17)",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/activities/ObjectNavigatorActivity/ObjectNavigatorActivity.tsx:ObjectNavigatorActivity (service discovery 226-248)"
+      ],
+      "risk_ids": [
+        "R54"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-ON-044",
+      "suite": "Object Navigator",
+      "title": "Services - Rule Engine: rules are listed, match Settings, follow deletion",
+      "objective": [
+        "Selecting 'Rule Engine' shows its object types, including 'Rules'.",
+        "Every configured rule is listed under 'Rules', and each can be selected and shows its details.",
+        "The rules listed are the same as in Settings > Rules.",
+        "A rule deleted in Settings > Rules is no longer listed."
+      ],
+      "test_type": "Positive",
+      "priority": "High",
+      "precondition": "Setup-31. From the setup test: 'ON Context A' and 'ON Rule A'.",
+      "steps": [
+        {
+          "action": "Go to Settings > Rules. Click 'Add Rule'. Enter the data. Click 'Save'.",
+          "data": "Name: ON Rule B\nEvent type: click 'Select…', pick Simulator A and 'Door Forced', click OK\nContext: click 'Select…', pick 'ON Context A', click OK\nAction Create Alarm: Name ON Alarm B, Severity Low",
+          "expected": "Setup step: 'ON Rule B' is in the rule list."
+        },
+        {
+          "action": "Click 'Object Navigator'. Click the 'Services' tab. Click 'Rule Engine'. Open the object type drop-down.",
+          "data": "",
+          "expected": "Objective 1: The drop-down offers 'Rules'. Record the other entries."
+        },
+        {
+          "action": "Select 'Rules'. Click 'ON Rule A', then 'ON Rule B'.",
+          "data": "",
+          "expected": "Objective 2: Both rules are listed, and every other configured rule too. Each shows its name in the header and its tabs. Record the tabs."
+        },
+        {
+          "action": "Go to Settings > Rules and read the names of the rules.",
+          "data": "",
+          "expected": "Objective 3: The names are the same as in the 'Rules' list of the Object Navigator."
+        },
+        {
+          "action": "In Settings > Rules delete 'ON Rule B'. Click 'Object Navigator', 'Services', 'Rule Engine', 'Rules'.",
+          "data": "",
+          "expected": "Objective 4: 'ON Rule B' is no longer listed. 'ON Rule A' is."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Object Navigator|37"
+      ],
+      "code_exercised": [
+        "Services/Glass.RuleEngine.Service/Providers/ObjectDefinitionsProvider.cs:Rule (9-21)",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/activities/ObjectNavigatorActivity/ObjectNavigatorActivity.tsx:ObjectNavigatorActivity (service discovery 226-248)"
+      ],
+      "risk_ids": [
+        "R54"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-ON-045",
+      "suite": "Object Navigator",
+      "title": "Services - Configuration: contexts are listed and show the Context view",
+      "objective": [
+        "Selecting 'Configuration' shows its object types, including 'Contexts'.",
+        "'ON Context A' and 'ON Context B' are listed under 'Contexts'.",
+        "Selecting 'ON Context A' shows a Context view of its 3 objects grouped by type: 'Camera' 1 and 'Door' 2.",
+        "The view is the same as the one in the Context Viewer for 'ON Context A'."
+      ],
+      "test_type": "Positive",
+      "priority": "High",
+      "precondition": "Setup-31. From the setup test: 'ON Context A' and 'ON Context B'.",
+      "steps": [
+        {
+          "action": "Click 'Object Navigator'. Click the 'Services' tab. Click 'Configuration'. Open the object type drop-down.",
+          "data": "",
+          "expected": "Objective 1: The drop-down offers 'Contexts'. Record the other entries."
+        },
+        {
+          "action": "Select 'Contexts'. Click 'ON Context A'.",
+          "data": "",
+          "expected": "Objective 2: 'ON Context A' and 'ON Context B' are listed, with any other contexts.\nObjective 3: The right pane shows the Context view with the buttons 'All' 3, 'Camera' 1 and 'Door' 2."
+        },
+        {
+          "action": "Click 'Door' in the Context view.",
+          "data": "",
+          "expected": "Objective 3: Only the 2 doors are shown."
+        },
+        {
+          "action": "Click 'Context Viewer' and click 'ON Context A'.",
+          "data": "",
+          "expected": "Objective 4: The Context Viewer shows the same buttons 'All' 3, 'Camera' 1 and 'Door' 2 and the same objects."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Object Navigator|38"
+      ],
+      "code_exercised": [
+        "Services/Glass.Configuration.Service/WebComponents/src/components/widgets/ContextView/ContextView.tsx:ContextView (19-140)",
+        "Services/Glass.Configuration.Service/Providers/ObjectDefinitionsProvider.cs:Context (13-24)"
+      ],
+      "risk_ids": [
+        "R54"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-ON-046",
+      "suite": "Object Navigator",
+      "title": "Services - Configuration: a deleted or unreadable context is reported",
+      "objective": [
+        "'ON Context A' and 'ON Context B' are listed, and selecting 'ON Context A' shows its Door.",
+        "Selecting a context deleted in another tab says that the context no longer exists.",
+        "Selecting a context while the Configuration service is stopped says that the context could not be loaded.",
+        "After the Configuration service is running again, 'ON Context A' shows its Door again."
+      ],
+      "test_type": "Error_Handling",
+      "priority": "Normal",
+      "precondition": "Setup-32. From the setup test: 'ON Context A' and 'ON Context B'.",
+      "steps": [
+        {
+          "action": "Open Settings > Contexts in a second browser tab. In the first tab click 'Object Navigator', 'Services', 'Configuration', select 'Contexts'. Click 'ON Context A'.",
+          "data": "",
+          "expected": "Objective 1: The list holds 'ON Context A' and 'ON Context B'. The Context view shows the Door of 'ON Context A'."
+        },
+        {
+          "action": "In the second tab delete 'ON Context B'. In the first tab click 'ON Context B', which is still listed there.",
+          "data": "",
+          "expected": "Objective 2: The right pane says that 'ON Context B' no longer exists.\nIf the header shows the name and the area below it is empty with no message, record a defect (silent failure)."
+        },
+        {
+          "action": "Stop the Configuration service. Click 'ON Context A'.",
+          "data": "docker compose stop configuration",
+          "expected": "Objective 3: The right pane says that 'ON Context A' could not be loaded.\nIf the header shows the name and the area below it is empty with no message, record a defect (silent failure)."
+        },
+        {
+          "action": "Start the Configuration service. Click 'ON Context B', then 'ON Context A'.",
+          "data": "docker compose start configuration",
+          "expected": "Objective 4: The Context view shows the Door of 'ON Context A' again."
+        }
+      ],
+      "cleanup": [
+        {
+          "action": "Start the Configuration service if it is stopped. In Settings > Contexts add 'ON Context B' again with the first Simulator A door.",
+          "data": "docker compose start configuration\nName: ON Context B\nSimulator A: the first Door",
+          "expected": "'ON Context B' is in the context list and its entry shows 1 object."
+        }
+      ],
+      "requirement_ids": [
+        "Object Navigator|38"
+      ],
+      "code_exercised": [
+        "Services/Glass.Configuration.Service/WebComponents/src/components/widgets/ContextView/ContextView.tsx:ContextView (not found and error 100-118, null result 139)"
+      ],
+      "risk_ids": [
+        "R48"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-ON-047",
+      "suite": "Object Navigator",
+      "title": "Object list: an object added or deleted at the source",
+      "objective": [
+        "A camera added at the source is listed after the user selects another object type and then 'Cameras' again, without restarting Glass.",
+        "A camera deleted at the source stays listed until the list is read again; selecting it before that shows the copy the list holds, with no error and no crash.",
+        "After the list is read again, the deleted camera is not listed."
+      ],
+      "test_type": "Risk-Based",
+      "priority": "High",
+      "precondition": "Setup-31. From the setup test: Simulator A.",
+      "steps": [
+        {
+          "action": "Click 'Object Navigator', 'Simulator A', 'Cameras'. Read the badge.",
+          "data": "",
+          "expected": "Setup step: the number of cameras is recorded."
+        },
+        {
+          "action": "Add a camera named 'ON New Camera' at the source. Look at the open list in Glass.",
+          "data": "Setup method needed: how to add and delete a camera in the System Simulator (the old test recorded only the Live tab)",
+          "expected": "Objective 1: Record whether 'ON New Camera' is listed.\nIf the list does not show it, and nothing says the list may be out of date, record a user-confusion issue."
+        },
+        {
+          "action": "Select 'Doors' in the object type drop-down, then 'Cameras'.",
+          "data": "",
+          "expected": "Objective 1: 'ON New Camera' is listed and the badge is one more than in step 1."
+        },
+        {
+          "action": "Delete 'ON New Camera' at the source. In Glass, click 'ON New Camera' in the open list.",
+          "data": "",
+          "expected": "Objective 2: 'ON New Camera' is still listed. Selecting it shows its name and the properties the list held, with no error message and no crash."
+        },
+        {
+          "action": "Select 'Doors', then 'Cameras'.",
+          "data": "",
+          "expected": "Objective 3: 'ON New Camera' is no longer listed and the badge is the number recorded in step 1."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Object Navigator|1"
+      ],
+      "code_exercised": [
+        "TranslatorSdk/Glass.WebFramework.React/src/hooks/usePagedGlassObjects.ts:usePagedGlassObjects (reads on type or search change 126-178)",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/activities/ObjectNavigatorActivity/ObjectNavigatorActivity.tsx:ObjectNavigatorActivity (selected object 187-198)"
+      ],
+      "risk_ids": [
+        "R50"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": "Setup method needed: how to add and delete a camera in the System Simulator is not recorded."
+    },
+    {
+      "id": "GLASS-ON-048",
+      "suite": "Object Navigator",
+      "title": "Disconnected sub-system: the object list says it cannot be read",
+      "objective": [
+        "When the System Simulator is stopped, the object list does not present an old list as current, and a message says that 'Simulator A' is unavailable.",
+        "After the System Simulator is started again, the objects load without restarting Glass."
+      ],
+      "test_type": "Error_Handling",
+      "priority": "High",
+      "precondition": "Setup-32. From the setup test: Simulator A.",
+      "steps": [
+        {
+          "action": "Click 'Object Navigator', 'Simulator A', 'Doors'.",
+          "data": "",
+          "expected": "Setup step: the Simulator A doors are listed."
+        },
+        {
+          "action": "Stop the System Simulator. Click 'XProtect A', then 'Simulator A', then select 'Doors'.",
+          "data": "docker compose stop systemsimulator",
+          "expected": "Objective 1: No list from before is shown as current, and a message says that 'Simulator A' is unavailable.\nIf the list is only empty ('No Doors Found') and nothing says that 'Simulator A' is unavailable, record a defect (silent failure)."
+        },
+        {
+          "action": "Start the System Simulator. Wait until 'Simulator A' shows connected. Select 'Cameras', then 'Doors'.",
+          "data": "docker compose start systemsimulator",
+          "expected": "Objective 2: The Simulator A doors are listed. Record how long 'Simulator A' took to show connected."
+        }
+      ],
+      "cleanup": [
+        {
+          "action": "Start the System Simulator if it is stopped.",
+          "data": "docker compose start systemsimulator",
+          "expected": "'Simulator A' shows connected."
+        }
+      ],
+      "requirement_ids": [
+        "Object Navigator|1"
+      ],
+      "code_exercised": [
+        "TranslatorSdk/Glass.WebFramework.React/src/hooks/usePagedGlassObjects.ts:usePagedGlassObjects (first page catch 167-169)",
+        "TranslatorSdk/Glass.WebFramework.React/src/components/GlassComponents/GlassModernObjectList.tsx:GlassModernObjectList (185-189)"
+      ],
+      "risk_ids": [
+        "R48"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-ON-049",
+      "suite": "Object Navigator",
+      "title": "Suspended sub-system: Object Navigator, Context Viewer, alarm and rule",
+      "objective": [
+        "With XProtect A suspended, its cameras are not listed and the pane tells the user why.",
+        "The Context Viewer tiles of its cameras show a loading circle and, after 5 seconds, 'Video not available'.",
+        "The camera tiles of its alarm show 'Video not available' and the rest of the alarm detail loads.",
+        "No alarm is created while it is suspended.",
+        "With the correct password, the cameras are listed, video plays in the Context Viewer and in the alarm, and a new event creates an alarm."
+      ],
+      "test_type": "Error_Handling",
+      "priority": "Normal",
+      "precondition": "Setup-31. From the setup test: XProtect A.",
+      "steps": [
+        {
+          "action": "Go to Settings > Contexts. Click 'Add Context'. Add the data. Click 'Add Context'.",
+          "data": "Name: ON XProtect Context\nXProtect A: the first 2 cameras with live video",
+          "expected": "Setup step: 'ON XProtect Context' is in the context list with 2 objects."
+        },
+        {
+          "action": "Go to Settings > Rules. Click 'Add Rule'. Enter the data. Click 'Save'.",
+          "data": "Name: ON XProtect Rule\nEvent type: click 'Select…', pick XProtect A and an event type that a camera of the context raises, click OK\nContext: click 'Select…', pick 'ON XProtect Context', click OK\nAction Create Alarm: Name ON XProtect Alarm, Severity Medium\nData needed: the event type",
+          "expected": "Setup step: 'ON XProtect Rule' is in the rule list."
+        },
+        {
+          "action": "Raise the rule's event on a camera of the context. Click 'Alarm' in the left bar.",
+          "data": "Setup method needed: how to raise an XProtect event from the test environment; use any means it provides and record how",
+          "expected": "Setup step: the 'Alarm' activity lists 'ON XProtect Alarm' with related camera tiles."
+        },
+        {
+          "action": "Go to Settings > Sub-Systems. Edit 'XProtect A', enter a wrong password and click 'Save Anyway'.",
+          "data": "Wrong password: Wrong-Password1",
+          "expected": "Setup step: 'XProtect A' shows that it is suspended."
+        },
+        {
+          "action": "Click 'Object Navigator', 'XProtect A', select 'Cameras'.",
+          "data": "",
+          "expected": "Objective 1: No camera is listed. Record what is shown in place of the list.\nIf nothing says that 'XProtect A' is suspended, record a user-confusion issue."
+        },
+        {
+          "action": "Click 'Context Viewer' and click 'ON XProtect Context'.",
+          "data": "",
+          "expected": "Objective 2: Each camera tile shows a loading circle, then 'Video not available' after about 5 seconds. Record any other message."
+        },
+        {
+          "action": "Click 'Alarm' and select 'ON XProtect Alarm'.",
+          "data": "",
+          "expected": "Objective 3: Its camera tiles show 'Video not available'. The rest of the alarm detail is shown."
+        },
+        {
+          "action": "Raise the rule's event again on the XProtect server. Look at the alarm list.",
+          "data": "Setup method needed: as in step 3",
+          "expected": "Objective 4: No new alarm is created."
+        },
+        {
+          "action": "Edit 'XProtect A' with the correct password and save. Click 'Object Navigator', 'XProtect A', 'Cameras'.",
+          "data": "Password: Firewall1@",
+          "expected": "Objective 5: The cameras are listed."
+        },
+        {
+          "action": "Click 'Context Viewer', 'ON XProtect Context'. Click 'Alarm' and 'ON XProtect Alarm'. Raise the rule's event again.",
+          "data": "Setup method needed: as in step 3",
+          "expected": "Objective 5: Video plays in the Context Viewer and in the alarm, and a new alarm 'ON XProtect Alarm' is listed."
+        }
+      ],
+      "cleanup": [
+        {
+          "action": "Make sure 'XProtect A' has the password 'Firewall1@'. In Settings > Rules delete 'ON XProtect Rule'. In Settings > Contexts delete 'ON XProtect Context'.",
+          "data": "",
+          "expected": "'XProtect A' shows connected, and the rule and the context are no longer listed."
+        }
+      ],
+      "requirement_ids": [
+        "Object Navigator|25"
+      ],
+      "code_exercised": [
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/activities/ObjectNavigatorActivity/ObjectNavigatorActivity.tsx:ObjectNavigatorActivity (browse 149-178)",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/widgets/VideoBridgeView/VideoBridgeView.tsx:VideoBridgeView (unavailable message 2416-2433)"
+      ],
+      "risk_ids": [
+        "R48",
+        "R52"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": "Setup method needed: no procedure to raise an XProtect event from Glass's side is documented."
+    },
+    {
+      "id": "GLASS-ON-050",
+      "suite": "Object Navigator",
+      "title": "Restricted sub-system account: only permitted objects, refused commands",
+      "objective": [
+        "With a restricted account, only the objects the account may see are listed.",
+        "A command the account may not run is refused, the object's state does not change, and Glass tells the user that it was refused."
+      ],
+      "test_type": "Negative",
+      "priority": "Normal",
+      "precondition": "Setup-31. From the setup test: XProtect A.",
+      "steps": [
+        {
+          "action": "Go to Settings > Sub-Systems. Edit 'XProtect A' to use the restricted account and save. Click 'Object Navigator', 'XProtect A' and browse each object type.",
+          "data": "Data needed: a restricted XProtect A account that sees only some objects, and a command it may not run. Only TEST and SA are recorded. Record the account used",
+          "expected": "Objective 1: Only the objects the account may see are listed. Record the numbers shown in the badges."
+        },
+        {
+          "action": "Run the command the account may not run.",
+          "data": "",
+          "expected": "Objective 2: The sub-system refuses the command and the object's state does not change. A message says that the command was refused.\nIf nothing on screen says so, record a defect (silent failure)."
+        }
+      ],
+      "cleanup": [
+        {
+          "action": "Edit 'XProtect A' again with the user name 'TEST' and the password 'Firewall1@' and save.",
+          "data": "",
+          "expected": "'XProtect A' shows connected."
+        }
+      ],
+      "requirement_ids": [
+        "Object Navigator|1"
+      ],
+      "code_exercised": [
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/widgets/DynamicCommandsView/DynamicCommandsView.tsx:DynamicCommandsView (handleCommand 332-362)"
+      ],
+      "risk_ids": [
+        "R48",
+        "R49"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": "Data needed: no restricted account is recorded for 192.168.111.53 or 192.168.111.54."
+    },
+    {
+      "id": "GLASS-ON-051",
+      "suite": "Object Navigator",
+      "title": "Object list: a very large list scrolls, selects and rebuilds",
+      "objective": [
+        "Scrolling a very large list fills in rows without long blank gaps.",
+        "Selecting an object at the start, the middle and the end of the list loads its details; the times are recorded.",
+        "Switching away from the list and back repeatedly rebuilds it each time without growing slower."
+      ],
+      "test_type": "Risk-Based",
+      "priority": "High",
+      "precondition": "Setup-31",
+      "steps": [
+        {
+          "action": "Click 'Object Navigator'. Select the sub-system and object type in the data. Scroll the whole list.",
+          "data": "Data needed: a sub-system with several thousand objects of one type. Record the sub-system, the type and the count",
+          "expected": "Objective 1: Rows fill in while scrolling. Record the longest time a gap stayed blank."
+        },
+        {
+          "action": "Select an object at the start, one in the middle and one at the end of the list. Note the time to the details each time.",
+          "data": "",
+          "expected": "Objective 2: Each selection loads its details. Record the three times."
+        },
+        {
+          "action": "Select another sub-system, then the sub-system of step 1 and its large type, 5 times. Note the time for the list each time.",
+          "data": "",
+          "expected": "Objective 3: The list is rebuilt each time. Record the 5 times; they do not keep growing."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Object Navigator|1"
+      ],
+      "code_exercised": [
+        "TranslatorSdk/Glass.WebFramework.React/src/components/GlassComponents/GlassModernObjectList.tsx:GlassModernObjectList (virtual list 177-200)",
+        "TranslatorSdk/Glass.WebFramework.React/src/hooks/usePagedGlassObjects.ts:usePagedGlassObjects"
+      ],
+      "risk_ids": [
+        "R50"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": "Data needed: no object type with several thousand objects is recorded on the three sub-systems."
+    },
+    {
+      "id": "GLASS-ON-052",
+      "suite": "Object Navigator",
+      "title": "Object type switch: loading text and only the last selection shows",
+      "objective": [
+        "While a type loads, the list reads 'Loading <Type>s...'.",
+        "The time until each type's list is filled is recorded.",
+        "After several quick switches, only the last type's objects are listed; an earlier request does not replace them."
+      ],
+      "test_type": "Risk-Based",
+      "priority": "Normal",
+      "precondition": "Setup-31. From the setup test: Simulator A.",
+      "steps": [
+        {
+          "action": "Click 'Object Navigator', 'Simulator A'. Switch between 'Cameras', 'Doors', 'Alarms' and 'Credential Holders' one at a time. Watch each list load.",
+          "data": "",
+          "expected": "Objective 1: 'Loading <Type>s...' shows while each list loads. Record whether it was seen for each type.\nObjective 2: Record the time until each list is filled."
+        },
+        {
+          "action": "Switch quickly, 6 switches in about 3 seconds: 'Cameras', 'Doors', 'Alarms', 'Credential Holders', 'Cameras', 'Doors'. Stop on 'Doors'.",
+          "data": "",
+          "expected": "Objective 3: Only Simulator A doors are listed, and the drop-down reads 'Doors'. No row of another type appears later."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Object Navigator|1"
+      ],
+      "code_exercised": [
+        "TranslatorSdk/Glass.WebFramework.React/src/hooks/usePagedGlassObjects.ts:usePagedGlassObjects (request id 100-102, 138-173)",
+        "TranslatorSdk/Glass.WebFramework.React/src/components/GlassComponents/GlassModernObjectList.tsx:GlassModernObjectList (loading text 160-175)"
+      ],
+      "risk_ids": [
+        "R50"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-ON-053",
+      "suite": "Object Navigator",
+      "title": "Services: every service offers a 'Global Service Object' with one object",
+      "objective": [
+        "A service's object type drop-down offers 'Global Service Objects'.",
+        "'Global Service Objects' lists exactly one object, named after the service.",
+        "That object offers the 'Commands' and 'Properties' tabs, and its header shows the service name.",
+        "Translators with their own service-scoped types are listed on the 'Services' tab as well."
+      ],
+      "test_type": "Positive",
+      "priority": "Normal",
+      "precondition": "Setup-31",
+      "steps": [
+        {
+          "action": "Click 'Object Navigator', the 'Services' tab, 'Rule Engine'. Open the object type drop-down.",
+          "data": "",
+          "expected": "Objective 1: The drop-down offers 'Global Service Objects' as well as 'Rules'."
+        },
+        {
+          "action": "Select 'Global Service Objects'. Click its object.",
+          "data": "",
+          "expected": "Objective 2: Exactly one object is listed; the badge reads 1. Record its name.\nObjective 3: The header shows the object's name with 'Rule Engine' and 'Global Service Object' beneath it. The tab buttons are 'Commands' and 'Properties'."
+        },
+        {
+          "action": "Click 'Alarm Manager' and select 'Global Service Objects'.",
+          "data": "",
+          "expected": "Objective 1: The drop-down offers 'Global Service Objects'.\nObjective 2: Exactly one object is listed. Record its name."
+        },
+        {
+          "action": "Read all the rows of the 'Services' tab. Click a row that is a translator.",
+          "data": "Data needed: the names of the translator services shown on the 'Services' tab (record them)",
+          "expected": "Objective 4: The 'Services' tab lists the translators. Their drop-down offers 'Global Service Objects' and 'Sub-Systems'. Record the entries."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Object Navigator|34"
+      ],
+      "code_exercised": [
+        "TranslatorSdk/Glass.Core.Hosting/ServiceObject/ServiceObjectDefinitionsProvider.cs:Service (12-30)",
+        "TranslatorSdk/Glass.Core.Hosting/ServiceObject/ServiceObjectsProvider.cs (14-30)",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/activities/ObjectNavigatorActivity/ObjectNavigatorActivity.tsx:ObjectNavigatorActivity (service discovery 200-271)"
+      ],
+      "risk_ids": [
+        "R54"
+      ],
+      "replaces": [],
+      "new": true,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-ON-054",
+      "suite": "Object Navigator",
+      "title": "Object list: a new type or sub-system clears search, parent, selection",
+      "objective": [
+        "Choosing another object type empties the search box, clears the parent choice and the selected object.",
+        "Choosing another sub-system does the same and selects the new sub-system's first type."
+      ],
+      "test_type": "Edge_Case",
+      "priority": "Normal",
+      "precondition": "Setup-31 and Setup-35. From the setup test: Simulator A.",
+      "steps": [
+        {
+          "action": "Click 'Object Navigator', 'Simulator A', 'Cameras'. Type 'a' in the search box. Click the first camera in the list.",
+          "data": "Data needed: a camera whose name contains the letter a",
+          "expected": "Setup step: the list is narrowed and the first camera is highlighted, with its details."
+        },
+        {
+          "action": "Select 'Doors' in the object type drop-down.",
+          "data": "",
+          "expected": "Objective 1: The search box is empty. The list shows all the doors and no door is highlighted. The right pane reads 'No Door Selected'."
+        },
+        {
+          "action": "Select 'Badges'. Click 'Select Credential Holder', choose any holder and click 'Select'. Select 'Doors', then 'Badges'.",
+          "data": "",
+          "expected": "Objective 1: The header reads 'Select a Credential Holder to view Badges.' again. No holder is chosen and no badge is listed."
+        },
+        {
+          "action": "Select 'Cameras'. Type 'a' in the search box. Click 'XProtect A'.",
+          "data": "",
+          "expected": "Objective 2: The search box is empty, the first object type of XProtect A is selected with its list, and the right pane asks for an object."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Object Navigator|1"
+      ],
+      "code_exercised": [
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/activities/ObjectNavigatorActivity/ObjectNavigatorActivity.tsx:ObjectNavigatorActivity (reset 88-98, type change 116-127, parent 137-143)"
+      ],
+      "risk_ids": [
+        "R47",
+        "R51"
+      ],
+      "replaces": [],
+      "new": true,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-ON-055",
+      "suite": "Object Navigator",
+      "title": "Pane dividers: drag to resize the three panes within their limits",
+      "objective": [
+        "Dragging the first divider sets the left pane's width between 120 and 500 pixels.",
+        "Dragging the second divider sets the middle pane's width between 180 and 1200 pixels."
+      ],
+      "test_type": "Edge_Case",
+      "priority": "Low",
+      "precondition": "Setup-31 and Setup-35. From the setup test: Simulator A.",
+      "steps": [
+        {
+          "action": "Click 'Object Navigator', 'Simulator A', 'Cameras' and click the first camera. Open the developer tools in a separate window (Dock side: undock). Open 'Elements' and hover the left pane to read its width.",
+          "data": "Window width: at least 1920 pixels",
+          "expected": "Setup step: the width of the left pane is recorded, about 300 pixels, and the middle pane about 700 pixels."
+        },
+        {
+          "action": "Drag the first divider (between the left and the middle pane) as far left as possible. Read the left pane's width.",
+          "data": "",
+          "expected": "Objective 1: The left pane is 120 pixels wide."
+        },
+        {
+          "action": "Drag the first divider as far right as possible. Read the left pane's width.",
+          "data": "",
+          "expected": "Objective 1: The left pane is 500 pixels wide."
+        },
+        {
+          "action": "Drag the second divider (between the middle and the right pane) as far left as possible. Read the middle pane's width.",
+          "data": "",
+          "expected": "Objective 2: The middle pane is 180 pixels wide."
+        },
+        {
+          "action": "Drag the second divider as far right as possible. Read the middle pane's width.",
+          "data": "",
+          "expected": "Objective 2: The middle pane is 1200 pixels wide."
+        }
+      ],
+      "cleanup": [
+        {
+          "action": "Refresh Glass with F5 and close the developer tools.",
+          "data": "",
+          "expected": "The panes are back to about 300 and 700 pixels."
+        }
+      ],
+      "requirement_ids": [],
+      "code_exercised": [
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/activities/ObjectNavigatorActivity/ObjectNavigatorActivity.tsx:ObjectNavigatorActivity (drag 62-86, widths 51-52)"
+      ],
+      "risk_ids": [
+        "R56"
+      ],
+      "replaces": [],
+      "new": true,
+      "status": "Exported",
+      "notes": "Developer tools: verify - read the pane widths in pixels; no manual action shows a width."
+    },
+    {
+      "id": "GLASS-ON-056",
+      "suite": "Object Navigator",
+      "title": "Object tabs: the selected tab is kept when another object is selected",
+      "objective": [
+        "Selecting 'Properties' on one object and then selecting another object of the same type keeps the 'Properties' tab selected.",
+        "Selecting an object of another type keeps the 'Properties' tab selected when that object has the tab in the same position."
+      ],
+      "test_type": "Positive",
+      "priority": "Normal",
+      "precondition": "Setup-31. From the setup test: Simulator A and Door 1.",
+      "steps": [
+        {
+          "action": "Click 'Object Navigator', 'Simulator A', select 'Event Types' and click the first event type. Open the 'Properties' tab.",
+          "data": "",
+          "expected": "Setup step: The 'Properties' tab is selected and shows the properties of the event type."
+        },
+        {
+          "action": "Click the second event type in the list.",
+          "data": "",
+          "expected": "Objective 1: The 'Properties' tab is still selected and shows the properties of the second event type."
+        },
+        {
+          "action": "Select 'Doors' and click Door 1.",
+          "data": "",
+          "expected": "Objective 2: The 'Properties' tab is still selected and shows the properties of Door 1."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [],
+      "code_exercised": [
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/shared/ObjectViewSelector/ObjectViewSelector.tsx:ObjectViewSelector (selectedTabIndex 61, 194-195)"
+      ],
+      "risk_ids": [],
+      "replaces": [],
+      "new": true,
+      "status": "Exported",
+      "notes": ""
+    }
+  ],
+  "retire": []
+}

@@ -1,0 +1,150 @@
+{
+  "purpose": "Test cases and suggestions the reviewer has decided against. Generation must skip these: do not re-add them, do not report them as missing coverage, and do not surface them in any Test Plan tab. Held here rather than in the workbook because the reviewer asked that they not be noted in the plan.",
+  "last_updated": "2026-12-04",
+  "excluded_test_cases": [
+    {
+      "suite": "Home page",
+      "title": "Username icon - Theme: Theme is applied inside micro-frontend remotes"
+    },
+    {
+      "suite": "Home page",
+      "title": "Plus '+' icon: the Rule Engine contributes no Activity (by design)"
+    },
+    {
+      "suite": "Home page",
+      "title": "Left navigation: Rapid add/remove of many Activities"
+    },
+    {
+      "suite": "Home page",
+      "title": "Shell: Initial load and micro-frontend load time"
+    },
+    {
+      "suite": "Object Navigator",
+      "title": "Subsystem list: Web Page content cannot script or navigate the shell"
+    },
+    {
+      "suite": "Context Viewer",
+      "title": "Any Context - Cameras: Tiling layout boundary transitions",
+      "key": "HARM-T680",
+      "merged_into": "HARM-T679",
+      "date": "2026-10-05",
+      "workbook_tab": "Ignored"
+    },
+    {
+      "suite": "Home page",
+      "title": "Plus '+' icon: Dashboard and Alarm Demo are no longer offered",
+      "merged_into": "HARM-T489",
+      "date": "2026-10-05",
+      "workbook_tab": "Ignored"
+    },
+    {
+      "suite": "Home page",
+      "title": "Arrow '>' icon: Expand state after browser reload",
+      "key": "HARM-T501",
+      "merged_into": "HARM-T500",
+      "date": "2026-10-05",
+      "workbook_tab": "Ignored"
+    },
+    {
+      "suite": "Home page",
+      "title": "Logs icon: the Application Logs button is no longer present",
+      "key": "HARM-T477",
+      "reason": "tests only removed functionality (reviewer rule 2026-10-05)",
+      "date": "2026-10-05",
+      "workbook_tab": "Ignored"
+    },
+    {
+      "suite": "Home page",
+      "title": "Chat icon: the Glass Chat entry point is no longer present",
+      "key": "HARM-T478",
+      "reason": "tests only removed functionality (reviewer rule 2026-10-05)",
+      "date": "2026-10-05",
+      "workbook_tab": "Ignored"
+    },
+    {
+      "suite": "Home page",
+      "title": "Notifications icon: the bell and its hardcoded badge are no longer present",
+      "key": "HARM-T479",
+      "reason": "tests only removed functionality (reviewer rule 2026-10-05)",
+      "date": "2026-10-05",
+      "workbook_tab": "Ignored"
+    },
+    {
+      "suite": "Home page",
+      "title": "Sub-System Status icon - Connection polling: polling is bounded and an unreachable sub-system does not stall the application",
+      "key": null,
+      "reason": "tests only removed functionality - the browser no longer polls connection status (main afb56863, #132); its remaining check moved into HARM-T475 (reviewer approval 2026-10-12)",
+      "date": "2026-10-12",
+      "workbook_tab": "Ignored"
+    }
+  ],
+  "excluded_suggestions": [
+    {
+      "date": "2026-08-03",
+      "area": "Home page / Alarm Manager",
+      "item": "Alarm Demo activity",
+      "proposed": "A HIGH UX finding, two test cases and a requirement row covering the \"Alarm Demo\" activity registered by the Alarm Manager service, which always renders mock alarm data and sits in the same Monitoring group as the real Alarm activity.",
+      "decision": "Remove all tests and references; the activity is to be taken out of the product rather than documented."
+    },
+    {
+      "date": "2026-08-03",
+      "area": "Object Navigator / Subsystem / Subsystem list",
+      "item": "Service-scoped object definitions note",
+      "proposed": "Append to the Subsystem list requirement: Service-scoped object definitions are not offered under a sub-system instance - the \"Global Service Object\" every service publishes appears only under the Services tab.",
+      "decision": "Applied on 2026-08-03 and then REVERTED at the reviewer's direction the same day. Do not re-suggest."
+    },
+    {
+      "date": "2026-09-03",
+      "area": "Alarm Manager",
+      "item": "UX finding #31 - Quick filters",
+      "proposed": "Show these alarms in the list, greyed out, with their progress icons. If they must stay hidden, put a line above the list saying how many are hidden and how to show them - do not rely on the operator spotting a chip.",
+      "decision": "Reviewer marked it \"As Designed\" in the UX Suggestions Tester comments column. Accepted behaviour - do not raise again."
+    },
+    {
+      "date": "2026-09-03",
+      "area": "Context Viewer",
+      "item": "UX finding #19 - Any Context",
+      "proposed": "Put a button on the empty state that opens Settings > Contexts, the same way the Sub-System panel does.",
+      "decision": "Reviewer marked it \"As Designed\" in the UX Suggestions Tester comments column. Accepted behaviour - do not raise again."
+    },
+    {
+      "date": "2026-09-04",
+      "area": "Settings",
+      "item": "UX finding #30 - Add Rule",
+      "proposed": "Pick one and use it in both. The product is the source of truth for wording, so the requirement is the one to change.",
+      "decision": "Reviewer marked it \"As designed\" in the UX Suggestions Tester comments column. Accepted behaviour - do not raise again."
+    },
+    {
+      "date": "2026-09-04",
+      "area": "Settings",
+      "item": "UX finding #33 - Alarm processors",
+      "proposed": "Name each button for what it saves, or use one Save for the whole tab. Either way, warn before leaving with unsaved changes.",
+      "decision": "Reviewer marked it \"As designed\" in the UX Suggestions Tester comments column. Accepted behaviour - do not raise again."
+    },
+    {
+      "date": "2026-09-09",
+      "area": "Object Navigator",
+      "item": "UX finding #20 - Subsystem list empty-state message",
+      "proposed": "Word the message for the type of object that is selected, instead of promising \"details, live video, and controls\" for every object.",
+      "decision": "Reviewer marked it \"As designed\" in the UX Suggestions Tester comments column. Accepted behaviour - do not raise again."
+    }
+  ],
+  "deferred_suites": [
+    {
+      "date": "2026-08-03",
+      "suite": "Accessibility (Deferred)",
+      "reason": "Keyboard and screen-reader coverage is not needed now. The cases are kept in their own tab as a future test and are excluded from TestPlan/csv/ and from every csv_updates delta."
+    },
+    {
+      "date": "2026-09-09",
+      "suite": "Glass Chat",
+      "reason": "HARM-11723 removed the only UI entry point (the Application Bar wand icon), so the 27 cases cannot be executed. Kept in full in their tab and excluded from the active TOTAL, but RETAINED in TestPlan/csv/TestSuite_Glass_Chat.csv so the Zephyr record survives - unlike the accessibility suite, this one still exports. A deferral, not a withdrawal: the Chat panel component and the Chat service still ship and the reviewer confirmed on 2026-09-09 that the suite will be re-activated when the entry point returns. The requirements tab is named \"Glass Chat (Deferred)\". Do not re-add these cases to the active total and do not report Glass Chat as missing coverage while it is deferred. UPDATE 2026-10-12 (Rev 38): no longer exported - TestSuite_Glass_Chat.csv was removed from TestPlan/csv/ at the reviewer's direction, because the chat panel and its Application Bar button are commented out on main @ afb56863 (App.tsx:10,54; ApplicationBar.tsx:74)."
+    },
+    {
+      "date": "2026-10-12",
+      "suite": "API Tests (Deferred)",
+      "reason": "The 8 active cases that need a direct API call (HARM-T516, HARM-T566, HARM-T582, HARM-T583 and four unkeyed Settings cases) were moved here at the reviewer's direction: no documented way exists to obtain an access token or the services' base URLs. Excluded from the active TOTAL and from TestPlan/csv/; the keyed cases stay in Zephyr. Re-activate when an API procedure is documented (candidate: Swagger UI at http://localhost/<service>/swagger/, unverified)."
+    }
+  ],
+  "workbook_tab": "Mirrored on the \"Ignored\" tab of Glass_Test_Plan.xlsx from 2026-09-02. The earlier instruction to keep these out of the workbook was reversed by the reviewer; this file remains the copy generation filters against, so keep the two in step when either changes."
+}

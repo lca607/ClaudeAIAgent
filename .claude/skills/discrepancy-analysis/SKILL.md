@@ -1,15 +1,13 @@
 ---
 name: discrepancy-analysis
-description: >
-  Compare requirements, current implementation, existing tests, and
-  documentation without silently resolving conflicts.
+description: Compare requirements, current implementation, existing tests, and documentation without silently resolving conflicts.
 ---
 
-# Discrepancy Analysis
+# Discrepancy analysis
 
 For every discrepancy, report:
 
-- Discrepancy ID
+- Discrepancy ID (DS-n)
 - Source A
 - Source B
 - Conflicting statements or observed behavior
@@ -20,6 +18,4 @@ For every discrepancy, report:
 - Decision owner, if known
 - Current status
 
-Do not modify the master requirements baseline until explicitly approved.  Refer to the approval rules in CLAUDE.md
-
-Never modify source code.
+Do not modify the master requirements baseline until explicitly approved. Refer to the approval rules in `CLAUDE.md`.

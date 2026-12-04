@@ -1,0 +1,81 @@
+{
+  "schema": "glass-plain-words/1",
+  "purpose": "Plain words for tester text. Applied by tools/apply_wording.py outside quoted on-screen labels. Each rule may be limited to suite folders (files) and to tests whose title matches (title).",
+  "rules": [
+    {"find": "\\bblocked-message card\\b", "replace": "blocked-message box", "files": ["Glass_Chat"]},
+    {"find": "\\bcards\\b", "replace": "message boxes", "files": ["Glass_Chat"]},
+    {"find": "\\bcard\\b", "replace": "message box", "files": ["Glass_Chat"]},
+    {"find": "\\bidentity cards\\b", "replace": "identity boxes"},
+    {"find": "\\bidentity card\\b", "replace": "identity box"},
+    {"find": "\\bcards\\b", "replace": "boxes", "files": ["Context_Viewer"], "title": "Credential Holder"},
+    {"find": "\\bcard\\b", "replace": "box", "files": ["Context_Viewer"], "title": "Credential Holder"},
+    {"find": "\\ba card\\b", "replace": "an entry"},
+    {"find": "\\bcards\\b", "replace": "entries"},
+    {"find": "\\bcard\\b", "replace": "entry"},
+
+    {"find": "\\bseverity chips\\b", "replace": "severity labels"},
+    {"find": "\\bseverity chip\\b", "replace": "severity label"},
+    {"find": "\\bstatus chips\\b", "replace": "status labels"},
+    {"find": "\\bstatus chip\\b", "replace": "status label"},
+    {"find": "\\bSettings chip\\b", "replace": "status label in Settings", "case": "keep"},
+    {"find": "(?<!contract )\\bchips\\b", "replace": "status labels", "files": ["Home_page"], "title": "^Sub-System Status icon"},
+    {"find": "(?<!contract )\\bchip\\b", "replace": "status label", "files": ["Home_page"], "title": "^Sub-System Status icon"},
+
+    {"find": "\\bcount badge\\b", "replace": "count", "files": ["Home_page"], "title": "^Sub-System Status icon"},
+    {"find": "\\bicon, badge and row\\b", "replace": "icon, count and row", "files": ["Home_page"], "title": "^Sub-System Status icon"},
+    {"find": "\\bicon and (its |the )?badge\\b", "replace": "icon and \\1count", "files": ["Home_page"], "title": "^Sub-System Status icon"},
+    {"find": "\\bthe badge counts it\\b", "replace": "the count treats it", "files": ["Home_page"], "title": "^Sub-System Status icon"},
+    {"find": "\\bthe badge reads\\b", "replace": "the count next to the icon reads", "files": ["Home_page"], "title": "^Sub-System Status icon"},
+    {"find": "\\bthe badge\\b", "replace": "the count", "files": ["Home_page"], "title": "^Sub-System Status icon"},
+
+    {"find": "\\bnavigation drawers?\\b", "replace": "side menu"},
+    {"find": "\\bdrawers\\b", "replace": "side menus"},
+    {"find": "\\bdrawer\\b", "replace": "side menu"},
+
+    {"find": "\\bcontext panel\\b", "replace": "list of contexts"},
+    {"find": "\\bbrings the panel back\\b", "replace": "brings the list back", "files": ["Context_Viewer"]},
+    {"find": "\\bshows the panel again\\b", "replace": "shows the list again", "files": ["Context_Viewer"]},
+
+    {"find": "\\bstate pill\\b", "replace": "state label", "files": ["Alarm_Manager"]},
+    {"find": "\\bpill\\b", "replace": "state label", "files": ["Alarm_Manager"]},
+    {"find": "\\bdetail header\\b", "replace": "detail heading", "files": ["Alarm_Manager"]},
+
+    {"find": "\\bdialogs\\b", "replace": "pop-up windows"},
+    {"find": "\\bdialog\\b", "replace": "pop-up window"},
+
+    {"find": "\\bspinners\\b", "replace": "loading circles"},
+    {"find": "\\bspinner\\b", "replace": "loading circle"},
+
+    {"find": "\\bwithout a reload\\b", "replace": "without refreshing the page"},
+    {"find": "\\bwithout reloading Glass\\b", "replace": "without refreshing Glass"},
+    {"find": "\\bwithout reloading\\b", "replace": "without refreshing the page"},
+    {"find": "\\bafter (a|the) reload\\b", "replace": "after refreshing the page"},
+    {"find": "\\bacross a reload\\b", "replace": "across a page refresh"},
+    {"find": "\\bdo not reload\\b", "replace": "do not refresh the page"},
+    {"find": "\\breload the page\\b", "replace": "refresh the page"},
+    {"find": "\\ba page reload\\b", "replace": "a page refresh"},
+    {"find": "\\bpage is reloaded\\b", "replace": "page is refreshed"},
+    {"find": "\\bwas not reloaded\\b", "replace": "was not refreshed"},
+    {"find": "\\bwith no reload\\b", "replace": "with no page refresh"},
+    {"find": "\\bor a reload\\b", "replace": "or a page refresh"},
+    {"find": "\\bthe reloaded view\\b", "replace": "the refreshed view"},
+    {"find": "\\breload (tab [a-z]|the browser|both sessions)\\b", "replace": "refresh \\1"},
+    {"find": "\\breloads the page\\b", "replace": "refreshes the page"},
+    {"find": "\\bthe page reloads\\b", "replace": "the page refreshes"},
+    {"find": "\\bkept on reload\\b", "replace": "kept after refreshing the page"},
+    {"find": "\\bkept across reload and sign-in\\b", "replace": "kept after refreshing the page and signing in again"},
+    {"find": "\\breload and restart\\b", "replace": "refresh and restart"},
+    {"find": "\\band reload with a conversation\\b", "replace": "and refresh the page with a conversation"},
+    {"find": "\\breload selects\\b", "replace": "refreshing the page selects"},
+    {"find": "\\ba reload\\b", "replace": "a page refresh"},
+    {"find": "\\bis reloaded\\b", "replace": "is refreshed"},
+    {"find": "\\breload Glass\\b", "replace": "refresh Glass"},
+    {"find": "\\breload the tab\\b", "replace": "refresh the tab"},
+    {"find": "\\bthe reload\\b", "replace": "the page refresh"},
+    {"find": "\\breload and check\\b", "replace": "refresh the page and check"},
+
+    {"find": "\\brestarts every stream\\b", "replace": "restarts every camera's video", "files": ["Context_Viewer"]},
+
+    {"find": "\\bSystem Simulator host\\b", "replace": "System Simulator"}
+  ]
+}

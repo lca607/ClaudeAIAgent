@@ -1,0 +1,3189 @@
+{
+  "schema": "glass-testplan-changes/1",
+  "area": "Home page",
+  "run_id": "2026-12-01_Updates_2747",
+  "branch_basis": "branch Updates_2747 @ 6f47ba2d2f, 0 ahead / 206 behind origin/main @ 3fbbba08d9, last fetch 2026-11-17; main files were read at @ 37e6a6f532 (2026-10-26), not the current main; evidence files that differ from main (AccountMenu.tsx, the event service) were checked against origin/main read-only",
+  "setup_profiles": [
+    {
+      "id": "Setup-10",
+      "setup": "Glass running at https://app.localhost/ui. Sign in as glass / Firewall1 (administrator). Chrome or Edge, maximized window.",
+      "notes": "Sign-in only. Used by the one-time setup test and by tests that need no shared data. This suite can stand alone."
+    },
+    {
+      "id": "Setup-11",
+      "setup": "The setup test [GLASS-HP-001] 'Home page setup: sub-systems, context, rule and open Activities (run once)' has been run once. The left bar holds 'Alarm', 'Context Viewer' and 'Object Navigator' in that order.",
+      "notes": "Used by every Home page test after the setup test."
+    },
+    {
+      "id": "Setup-12",
+      "setup": "As Setup-11. A PowerShell window is open on the Glass host, in the Glass folder that holds docker-compose.yml and devcompose.ps1. If Glass was started with devcompose.ps1, use '.\\devcompose.ps1 stop <service>' and '.\\devcompose.ps1 start <service>' in place of 'docker compose stop <service>' and 'docker compose start <service>'.",
+      "notes": "For tests that stop and start a Glass service or container."
+    },
+    {
+      "id": "Setup-13",
+      "setup": "Sign in at https://app.localhost/ui as operator / Firewall1 (not an administrator). The setup test [GLASS-HP-001] 'Home page setup: sub-systems, context, rule and open Activities (run once)' has been run once, as the administrator.",
+      "notes": "Non-administrator role. Replaces the old operator sign-in steps."
+    },
+    {
+      "id": "Setup-14",
+      "setup": "Sign in at https://app.localhost/ui as glass / Firewall1 (administrator). Chrome or Edge, maximized window. No sub-system has been added in this environment: run this test before the setup test [GLASS-HP-001] 'Home page setup: sub-systems, context, rule and open Activities (run once)'.",
+      "notes": "Empty system. Needed by the test with no sub-systems."
+    },
+    {
+      "id": "Setup-15",
+      "setup": "As Setup-11. Window width matters in this test: maximized window unless a step narrows it. To read a window width, open the developer tools in a separate window (Dock side: undock), open 'Elements' and hover the 'html' element. Widths in steps are approximate.",
+      "notes": "For tests that depend on the window width."
+    }
+  ],
+  "tests": [
+    {
+      "id": "GLASS-HP-001",
+      "suite": "Home page",
+      "title": "Home page setup: sub-systems, context, rule and open Activities (run once)",
+      "objective": [
+        "'Alarm', 'Context Viewer' and 'Object Navigator' are in the left navigation bar, in that order.",
+        "Sub-systems 'Simulator A', 'XProtect A' and 'OnGuard A' are added and connected.",
+        "'HP Context' is added with one Simulator A door.",
+        "'HP Rule' creates the alarm 'HP Alarm' when that door is forced open."
+      ],
+      "test_type": "Setup",
+      "priority": "High",
+      "precondition": "Setup-10",
+      "steps": [
+        {
+          "action": "Check the left navigation bar. Add any missing Activity with 'Add Activities'. Drag the icons into the order of the data.",
+          "data": "Alarm\nContext Viewer\nObject Navigator",
+          "expected": "Objective 1: The left navigation bar shows 'Alarm', 'Context Viewer' and 'Object Navigator' in that order."
+        },
+        {
+          "action": "Go to Settings > Sub-Systems. If 'Simulator A' is already in the sub-system list, keep it. Otherwise click 'Add Sub-System', enter the data and save.",
+          "data": "Name: Simulator A\nGateway: System Simulator\nHostname: systemsimulator (default)\nPort: 10443 (default)\nUsername: admin (default)\nPassword: admin",
+          "expected": "Objective 2: 'Simulator A' is in the sub-system list and its status shows it is connected.\nIf it does not connect, record an environment defect; the Home page tests cannot run until it does."
+        },
+        {
+          "action": "If 'XProtect A' is already in the sub-system list, keep it. Otherwise click 'Add Sub-System', enter the data and save.",
+          "data": "Name: XProtect A\nGateway: Milestone XProtect\nHostname: 192.168.111.53\nPort: 443\nUse HTTPS (recommended): checked\nUsername: TEST\nPassword: Firewall1@",
+          "expected": "Objective 2: 'XProtect A' is in the sub-system list and its status shows it is connected.\nIf 'SSL Error' is shown or it does not connect, record an environment defect; for 'SSL Error', uncheck 'Validate SSL certificates (recommended)', save again and record that the server's certificate is not trusted."
+        },
+        {
+          "action": "If 'OnGuard A' is already in the sub-system list, keep it. Otherwise click 'Add Sub-System', enter the data and save.",
+          "data": "Name: OnGuard A\nGateway: LenelS2 OnGuard\nHostname: 192.168.111.54\nPort: 8080\nUsername: SA\nPassword: Firewall1@",
+          "expected": "Objective 2: 'OnGuard A' is in the sub-system list and its status shows it is connected.\nIf 'SSL Error' is shown or it does not connect, record an environment defect; for 'SSL Error', uncheck 'Validate SSL certificates (recommended)', save again and record that the server's certificate is not trusted."
+        },
+        {
+          "action": "Go to Settings > Contexts. Click 'Add Context'. Enter the Name. Under 'Entities', pick 'Simulator A' and 'Door', then click the first door in 'Available Objects'. Click 'Add Context'.",
+          "data": "Name: HP Context\nSimulator A: the first Door listed in 'Available Objects' (record its name)",
+          "expected": "Objective 3: 'HP Context' is in the context list and its entry shows 1 object, the door in the data."
+        },
+        {
+          "action": "Go to Settings > Rules. Click 'Add Rule'. Enter the data. Click 'Save'.",
+          "data": "Name: HP Rule\nEvent type: click 'Select…', pick Simulator A and 'Door Forced', click OK\nContext: click 'Select…', pick 'HP Context', click OK\nAction Create Alarm: Name HP Alarm, Severity High",
+          "expected": "Objective 4: 'HP Rule' is in the rule list."
+        },
+        {
+          "action": "Open the System Simulator web page. On the 'Live' tab, simulate the door of 'HP Context' forced open. Click 'Alarm' in the left bar.",
+          "data": "System Simulator: https://app.localhost/systemsimulator/\nDoor: the door recorded in step 5\nData needed: whether the door must be closed between two forced-open events for each to raise an alarm",
+          "expected": "Objective 4: The 'Alarm' activity lists 'HP Alarm'. Record how many alarms are listed and how many show 'Active'."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [],
+      "code_exercised": [
+        "Applications/glass-react/src/components/Sidebar/Sidebar.tsx:Sidebar (Add Activities row 240-250)",
+        "Applications/glass-react/src/components/AddActivityDialog/AddActivityDialog.tsx:AddActivityDialog",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/settings/SubSystemSettingsView/SubSystemSettingsView.tsx:SubSystemSettingsView",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/settings/ContextSettingsView/AddOrEditContextDialog.tsx:AddOrEditContextDialog",
+        "Services/Glass.RuleEngine.Service/WebComponents/src/components/settings/RuleEngineSettings/AddOrEditRuleDialog.tsx:AddOrEditRuleDialog"
+      ],
+      "risk_ids": [],
+      "replaces": [],
+      "new": true,
+      "status": "Exported",
+      "notes": "Run once, after the test 'Sub-System Status icon: no sub-systems', which needs an environment with no sub-system. Open flag: how the Live tab raises repeated events."
+    },
+    {
+      "id": "GLASS-HP-002",
+      "suite": "Home page",
+      "title": "Sub-System Status icon: no sub-systems, gray icon and empty drop-down",
+      "objective": [
+        "With no sub-systems added, the Sub-System Status icon is gray, has no count and its tooltip reads 'Sub-System Status'.",
+        "The drop-down reads 'No Sub-Systems configured' and ends with 'Manage Sub-Systems →'."
+      ],
+      "test_type": "Positive",
+      "priority": "High",
+      "precondition": "Setup-14",
+      "steps": [
+        {
+          "action": "Go to Settings > Sub-Systems. Look at the list.",
+          "data": "This test needs an environment with no sub-systems. If any is listed, stop and record it.",
+          "expected": "Setup step: Settings > Sub-Systems lists no sub-system."
+        },
+        {
+          "action": "In the top bar, look at the Sub-System Status icon, then hover it.",
+          "data": "",
+          "expected": "Objective 1: The icon is gray and shows no count. The tooltip reads 'Sub-System Status' with no count after it."
+        },
+        {
+          "action": "Click the Sub-System Status icon.",
+          "data": "",
+          "expected": "Objective 2: The drop-down is titled 'Sub-System Status', reads 'No Sub-Systems configured' and ends with 'Manage Sub-Systems →'."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Home page|2",
+        "Home page|6"
+      ],
+      "code_exercised": [
+        "Applications/glass-react/src/components/ApplicationBar/SubSystemStatus.tsx:SubSystemStatus (ragColor 74-81, tooltip 88, empty text 142-145, footer 217-237)"
+      ],
+      "risk_ids": [
+        "R36"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": "Run before the setup test."
+    },
+    {
+      "id": "GLASS-HP-003",
+      "suite": "Home page",
+      "title": "Sub-System Status icon: all connected, neutral color, 3/3 and one row each",
+      "objective": [
+        "With every sub-system connected, the icon and its count use the neutral text color, not green, and the count next to the icon reads 3/3.",
+        "The tooltip reads 'Sub-System Status: 3/3 connected'.",
+        "The drop-down lists 'Simulator A', 'XProtect A' and 'OnGuard A', each with its gateway name and 'Connected' in the neutral color.",
+        "The drop-down ends with 'Manage Sub-Systems →'."
+      ],
+      "test_type": "Positive",
+      "priority": "High",
+      "precondition": "Setup-11. From the setup test: 'Simulator A', 'XProtect A' and 'OnGuard A'.",
+      "steps": [
+        {
+          "action": "Go to Settings > Sub-Systems. Look at the status label on each entry. Click 'Alarm' in the left bar.",
+          "data": "",
+          "expected": "Setup step: the three status labels read 'Connected'."
+        },
+        {
+          "action": "In the top bar, look at the Sub-System Status icon and its count.",
+          "data": "",
+          "expected": "Objective 1: The icon and the count '3/3' are drawn in the same neutral color as the other top bar text, not in green."
+        },
+        {
+          "action": "Hover the Sub-System Status icon.",
+          "data": "",
+          "expected": "Objective 2: The tooltip reads 'Sub-System Status: 3/3 connected'."
+        },
+        {
+          "action": "Click the Sub-System Status icon. Read each row.",
+          "data": "",
+          "expected": "Objective 3: There are 3 rows. 'Simulator A' shows the gateway 'System Simulator', 'XProtect A' shows 'Milestone XProtect' and 'OnGuard A' shows 'LenelS2 OnGuard'. Each row reads 'Connected' with a dot in the neutral color.\nObjective 4: The last line of the drop-down reads 'Manage Sub-Systems →'."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Home page|3",
+        "Home page|6"
+      ],
+      "code_exercised": [
+        "Applications/glass-react/src/components/ApplicationBar/SubSystemStatus.tsx:SubSystemStatus (counts 67-81, badge 105-106, rows 147-212, footer 217-237)",
+        "TranslatorSdk/Glass.WebFramework/src/helpers/connectionStatusPresentation.ts:getConnectionSeverity (45-74), getConnectionStatusLabel (27-37)"
+      ],
+      "risk_ids": [
+        "R36"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-HP-004",
+      "suite": "Home page",
+      "title": "Sub-System Status icon: amber with some connected, red with none connected",
+      "objective": [
+        "With 2 of 3 sub-systems connected, the icon and count are amber, the count next to the icon reads 2/3, the tooltip reads 'Sub-System Status: 2/3 connected' and the failed row reads 'Connection Failed' in amber.",
+        "With none connected, the icon and count are red, the count next to the icon reads 0/3 and the tooltip reads 'Sub-System Status: 0/3 connected'.",
+        "With none connected, every row reads 'Connection Failed' in amber, so the row color and the count color differ."
+      ],
+      "test_type": "Positive",
+      "priority": "High",
+      "precondition": "Setup-12. From the setup test: 'Simulator A', 'XProtect A' and 'OnGuard A'.",
+      "steps": [
+        {
+          "action": "At the command prompt, stop the System Simulator. Click 'Alarm' in the left bar.",
+          "data": "docker compose stop systemsimulator",
+          "expected": "Setup step: the System Simulator is stopped."
+        },
+        {
+          "action": "Do not refresh the page. Watch the Sub-System Status icon until the count changes. Click the icon.",
+          "data": "",
+          "expected": "Objective 1: The count next to the icon reads 2/3 and the icon and count are amber. The tooltip reads 'Sub-System Status: 2/3 connected'. The 'Simulator A' row reads 'Connection Failed' in amber; 'XProtect A' and 'OnGuard A' read 'Connected'. Record how long the count took to change.\nIf nothing changes until the page is refreshed, record a defect (silent failure)."
+        },
+        {
+          "action": "At the command prompt, stop the XProtect and OnGuard translators. Keep the System Simulator stopped. Do not refresh the page. Watch the Sub-System Status icon until the count changes. Hover the icon.",
+          "data": "docker compose stop translator-xprotect translator-onguard\nNo access to the XProtect and OnGuard servers is recorded for the test environment, so their translators are stopped instead. Record that the translators, not the servers, were stopped.",
+          "expected": "Objective 2: The count next to the icon reads 0/3 and the icon and count are red. The tooltip reads 'Sub-System Status: 0/3 connected'. Record how long the count took to change.\nIf it still reads 2/3 after 10 minutes, record a defect (silent failure)."
+        },
+        {
+          "action": "Click the Sub-System Status icon.",
+          "data": "",
+          "expected": "Objective 3: 'Simulator A', 'XProtect A' and 'OnGuard A' each read 'Connection Failed' in amber, while the icon and count are red."
+        }
+      ],
+      "cleanup": [
+        {
+          "action": "At the command prompt, start the System Simulator and both translators. Watch the count.",
+          "data": "docker compose start systemsimulator translator-xprotect translator-onguard",
+          "expected": "The count next to the icon reads 3/3 again and the three rows read 'Connected'. Record how long it took."
+        }
+      ],
+      "requirement_ids": [
+        "Home page|4",
+        "Home page|5"
+      ],
+      "code_exercised": [
+        "Applications/glass-react/src/components/ApplicationBar/SubSystemStatus.tsx:SubSystemStatus (ragColor 74-81, getStatusColor 54-65, rows 147-212)",
+        "TranslatorSdk/Glass.WebFramework/src/helpers/connectionStatusPresentation.ts:getConnectionSeverity (45-74)",
+        "Applications/glass-react/src/contexts/ServicesInstancesProvider.tsx:ServicesInstancesProvider (status load 231-250)"
+      ],
+      "risk_ids": [
+        "R36"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-HP-005",
+      "suite": "Home page",
+      "title": "Sub-System Status icon: a sub-system that never connects shows as failed",
+      "objective": [
+        "A sub-system that never connects reads a failure label in amber in the drop-down, and the count treats it as not connected: 3/4 in amber.",
+        "The same failure label shows on the sub-system's status label in Settings > Sub-Systems."
+      ],
+      "test_type": "Edge_Case",
+      "priority": "Normal",
+      "precondition": "Setup-11. From the setup test: 'Simulator A', 'XProtect A' and 'OnGuard A'.",
+      "steps": [
+        {
+          "action": "Go to Settings > Sub-Systems. Click 'Add Sub-System'. Enter the data. Click 'Add Sub-System'. When the connection test fails, click 'Save Anyway'.",
+          "data": "Name: OnGuard Unreachable\nGateway: LenelS2 OnGuard\nHostname: no-such-host.qa.invalid\nPort: 8080\nUsername: SA\nPassword: Firewall1@",
+          "expected": "Setup step: 'OnGuard Unreachable' is in the sub-system list."
+        },
+        {
+          "action": "Click 'Alarm' in the left bar. Click the Sub-System Status icon. Watch the 'OnGuard Unreachable' row until it no longer reads 'Unknown'.",
+          "data": "",
+          "expected": "Objective 1: The count next to the icon reads 3/4 in amber. The 'OnGuard Unreachable' row reads a failure label in amber: 'Connection Failed', 'SSL Error' or 'Connection Error'. Record the label and how long the row read 'Unknown'. The other 3 rows read 'Connected'."
+        },
+        {
+          "action": "Go to Settings > Sub-Systems. Look at the status label on the 'OnGuard Unreachable' entry, then hover it.",
+          "data": "",
+          "expected": "Objective 2: The status label reads the label recorded in step 2 and its tooltip starts with that label and 'OnGuard Unreachable'."
+        }
+      ],
+      "cleanup": [
+        {
+          "action": "Go to Settings > Sub-Systems. Delete 'OnGuard Unreachable' and confirm.",
+          "data": "",
+          "expected": "'OnGuard Unreachable' is no longer listed and the count next to the icon reads 3/3."
+        }
+      ],
+      "requirement_ids": [
+        "Home page|4",
+        "Home page|5"
+      ],
+      "code_exercised": [
+        "Applications/glass-react/src/components/ApplicationBar/SubSystemStatus.tsx:SubSystemStatus (rows 147-212)",
+        "TranslatorSdk/Glass.WebFramework/src/helpers/connectionStatusPresentation.ts:getConnectionStatusLabel (27-37)",
+        "Translators/OnGuard/Glass.Translator.OnGuard.Service/Providers/SubSystemProvider.cs:Classify (111-124)",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/settings/SubSystemCard/useConnectionTest.ts:useConnectionTest (92-98)"
+      ],
+      "risk_ids": [
+        "R36"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-HP-006",
+      "suite": "Home page",
+      "title": "Sub-System Status icon: Invalid Credentials in red with the suspension text",
+      "objective": [
+        "After a sub-system is saved with a wrong password and its translator restarts, its row reads 'Invalid Credentials' in red and the count treats it as not connected.",
+        "Its status label in Settings > Sub-Systems reads 'Invalid Credentials' and its tooltip explains that the connection is suspended.",
+        "After the correct password is saved, the row reads 'Connected' again."
+      ],
+      "test_type": "Negative",
+      "priority": "High",
+      "precondition": "Setup-12. From the setup test: 'XProtect A'.",
+      "steps": [
+        {
+          "action": "Go to Settings > Sub-Systems. Click the edit button on the 'XProtect A' entry. Enter the data and click 'Save'. When the connection test fails, click 'Save Anyway'.",
+          "data": "Password: deliberately-wrong",
+          "expected": "Setup step: 'XProtect A' is saved with the wrong password."
+        },
+        {
+          "action": "At the command prompt, restart the XProtect translator.",
+          "data": "docker compose restart translator-xprotect",
+          "expected": "Setup step: the XProtect translator is restarted."
+        },
+        {
+          "action": "Click 'Alarm' in the left bar. Click the Sub-System Status icon. Watch the 'XProtect A' row until it no longer reads 'Unknown'.",
+          "data": "",
+          "expected": "Objective 1: The 'XProtect A' row reads 'Invalid Credentials' in red. The count next to the icon reads 2/3 and is amber. Record how long the row took to leave 'Unknown'."
+        },
+        {
+          "action": "Go to Settings > Sub-Systems. Hover the status label on the 'XProtect A' entry.",
+          "data": "",
+          "expected": "Objective 2: The status label reads 'Invalid Credentials'. The tooltip starts 'Invalid Credentials — XProtect A' and continues 'Connection is suspended. Glass has stopped reconnecting because the credentials were rejected.' followed by what lifts the suspension.\nIf the status label gives no reason for the red state, record a user-confusion issue."
+        },
+        {
+          "action": "Edit 'XProtect A', enter the correct password and save. Click the Sub-System Status icon.",
+          "data": "Password: Firewall1@",
+          "expected": "Objective 3: The 'XProtect A' row reads 'Connected' and the count next to the icon reads 3/3. Record how long the row took to read 'Connected'."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Home page|5"
+      ],
+      "code_exercised": [
+        "TranslatorSdk/Glass.WebFramework/src/helpers/connectionStatusPresentation.ts:getConnectionStatusLabel (27-37), getConnectionSeverity (45-74), getSuspensionExplanation (82-97)",
+        "Applications/glass-react/src/components/ApplicationBar/SubSystemStatus.tsx:SubSystemStatus (isSuspended 150, rows 147-212)",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/settings/SubSystemCard/useConnectionTest.ts:useConnectionTest (92-98)",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/settings/TestConnectionStatusDialog/TestConnectionStatusDialog.tsx:'Save Anyway' (251)"
+      ],
+      "risk_ids": [
+        "R36",
+        "R9"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": "Open flag: confirm that 'Save Anyway' keeps the wrong password for a sub-system that is already connected."
+    },
+    {
+      "id": "GLASS-HP-007",
+      "suite": "Home page",
+      "title": "Sub-System Status icon: Account Locked in red and SSL Error in amber",
+      "objective": [
+        "A sub-system whose account is locked reads 'Account Locked' in red in the drop-down and on its status label.",
+        "A sub-system whose server certificate is not trusted reads 'SSL Error' in amber in the drop-down and on its status label."
+      ],
+      "test_type": "Negative",
+      "priority": "Normal",
+      "precondition": "Setup-11. From the setup test: 'OnGuard A'.",
+      "steps": [
+        {
+          "action": "Lock the account that 'OnGuard A' signs in with: edit 'OnGuard A', enter the account and a wrong password, and save with 'Save Anyway' until the OnGuard server locks the account.",
+          "data": "Setup method needed: an OnGuard account that can be locked, and the number of wrong passwords that locks it\nData needed: the account name and its correct password",
+          "expected": "Setup step: the OnGuard account is locked."
+        },
+        {
+          "action": "Click the Sub-System Status icon. Go to Settings > Sub-Systems and hover the 'OnGuard A' status label.",
+          "data": "",
+          "expected": "Objective 1: The 'OnGuard A' row reads 'Account Locked' in red. The status label reads 'Account Locked' and its tooltip explains that the connection is suspended."
+        },
+        {
+          "action": "Edit 'XProtect A', check 'Validate SSL certificates (recommended)' and save. Click the Sub-System Status icon. Go to Settings > Sub-Systems and hover the 'XProtect A' status label.",
+          "data": "XProtect A: Validate SSL certificates (recommended) checked\nData needed: whether the certificate of 192.168.111.53 is untrusted (the setup test records whether 'SSL Error' was shown)",
+          "expected": "Objective 2: The 'XProtect A' row reads 'SSL Error' in amber. The status label reads 'SSL Error'."
+        }
+      ],
+      "cleanup": [
+        {
+          "action": "Edit 'OnGuard A', enter the account and password of the setup test and save. Edit 'XProtect A', set 'Validate SSL certificates (recommended)' back to the setting of the setup test and save.",
+          "data": "OnGuard A: Username SA, Password Firewall1@",
+          "expected": "The 'OnGuard A' and 'XProtect A' rows read 'Connected' and the count next to the icon reads 3/3."
+        }
+      ],
+      "requirement_ids": [
+        "Home page|5"
+      ],
+      "code_exercised": [
+        "TranslatorSdk/Glass.WebFramework/src/helpers/connectionStatusPresentation.ts:getConnectionStatusLabel (27-37), getConnectionSeverity (45-74)",
+        "Applications/glass-react/src/components/ApplicationBar/SubSystemStatus.tsx:SubSystemStatus (rows 147-212)",
+        "Translators/OnGuard/Glass.Translator.OnGuard.Service/Providers/SubSystemProvider.cs:ClassifyOnGuardError (128-143), Classify (111-124)"
+      ],
+      "risk_ids": [
+        "R36"
+      ],
+      "replaces": [],
+      "new": true,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-HP-008",
+      "suite": "Home page",
+      "title": "Sub-System Status icon: updates by itself when a host drops and recovers",
+      "objective": [
+        "When a sub-system's host stops, the icon, count and row update by themselves, without a page refresh.",
+        "While the host is down, Object Navigator, Context Viewer and Settings still open and respond for the other sub-systems.",
+        "When the host starts again, the icon, count and row return to connected by themselves.",
+        "While nothing changes, the count and rows stay steady for 3 minutes."
+      ],
+      "test_type": "Risk-Based",
+      "priority": "Normal",
+      "precondition": "Setup-12. From the setup test: 'Simulator A'.",
+      "steps": [
+        {
+          "action": "Click 'Alarm' in the left bar. At the command prompt, stop the System Simulator. Do not refresh the page and do not click in the browser. Record how long until the count changes.",
+          "data": "docker compose stop systemsimulator\nThe translator checks its sub-systems every 15 seconds and allows each check 15 seconds; about 30 seconds is expected.",
+          "expected": "Objective 1: Within about 30 seconds, the count next to the icon reads 2/3 and turns amber without any click. Record how long it took.\nIf it takes longer than about 30 seconds, or nothing changes until the page is refreshed, record a defect (silent failure)."
+        },
+        {
+          "action": "Click the Sub-System Status icon.",
+          "data": "",
+          "expected": "Objective 1: The 'Simulator A' row reads 'Connection Failed' in amber; 'XProtect A' and 'OnGuard A' read 'Connected'."
+        },
+        {
+          "action": "Click 'Object Navigator', then 'Context Viewer', then go to Settings > Sub-Systems. Record how long each view took to show its content.",
+          "data": "",
+          "expected": "Objective 2: Each view opens and shows its content for the other sub-systems without waiting for 'Simulator A'.\nIf a view stays on a loading indicator while 'Simulator A' is down, record a defect (silent failure)."
+        },
+        {
+          "action": "At the command prompt, start the System Simulator. Do not refresh the page. Click the Sub-System Status icon. Record how long until the count next to the icon reads 3/3.",
+          "data": "docker compose start systemsimulator",
+          "expected": "Objective 3: The count next to the icon reads 3/3 in the neutral color and the 'Simulator A' row reads 'Connected', without refreshing the page. Record how long it took."
+        },
+        {
+          "action": "Leave the page as it is for 3 minutes. Watch the icon and the open drop-down.",
+          "data": "",
+          "expected": "Objective 4: The count keeps reading 3/3 and the three rows keep reading 'Connected' for 3 minutes.\nIf the count or rows flicker, change color or change order with nothing changing in the system, record a user-confusion issue."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Home page|7"
+      ],
+      "code_exercised": [
+        "Applications/glass-react/src/contexts/ServicesInstancesProvider.tsx:ServicesInstancesProvider (status events 206-225)",
+        "TranslatorSdk/Glass.WebFramework/src/services/subSystemService.ts:loadConnectionStatuses (238-295)",
+        "Applications/glass-react/src/components/ApplicationBar/SubSystemStatus.tsx:SubSystemStatus"
+      ],
+      "risk_ids": [
+        "R36"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": "Developer tools are not needed."
+    },
+    {
+      "id": "GLASS-HP-009",
+      "suite": "Home page",
+      "title": "Sub-System Status icon: stopped translator, refresh and restart",
+      "objective": [
+        "When the XProtect translator stops, the 'XProtect A' row changes to 'Connection Failed' in amber and the count next to the icon reads 2/3, without a page refresh.",
+        "After refreshing the page while it is stopped, the row still reads 'Connection Failed' and the status label in Settings > Sub-Systems reads 'Connection Failed'.",
+        "After the translator starts, the 'XProtect A' row reads 'Unknown' in gray until the translator reports, then 'Connected', and its status label in Settings reads 'Testing…' meanwhile."
+      ],
+      "test_type": "Risk-Based",
+      "priority": "High",
+      "precondition": "Setup-12. From the setup test: 'XProtect A'.",
+      "steps": [
+        {
+          "action": "Click 'Alarm' in the left bar. At the command prompt, stop the XProtect translator. Click the Sub-System Status icon and watch the 'XProtect A' row for 5 minutes. Do not refresh the page.",
+          "data": "docker compose stop translator-xprotect",
+          "expected": "Objective 1: The row changes from 'Connected' to 'Connection Failed' in amber and the count next to the icon reads 2/3, without refreshing the page. Record how long it took.\nIf the row still reads 'Connected' after 5 minutes, record a defect (silent failure)."
+        },
+        {
+          "action": "Press F5. Click the Sub-System Status icon.",
+          "data": "",
+          "expected": "Objective 2: The 'XProtect A' row reads 'Connection Failed' in amber and the count next to the icon reads 2/3.\nIf the row's second line is empty and its icon is a generic server icon, record a user-confusion issue: the row cannot name its gateway."
+        },
+        {
+          "action": "Go to Settings > Sub-Systems. Look at the 'XProtect A' status label.",
+          "data": "",
+          "expected": "Objective 2: The status label reads 'Connection Failed'."
+        },
+        {
+          "action": "At the command prompt, start the XProtect translator. At once, go to Settings > Sub-Systems and hover the 'XProtect A' status label. Then click the Sub-System Status icon.",
+          "data": "docker compose start translator-xprotect\nRecord how long the status label and the row stay in these states.",
+          "expected": "Objective 3: While no result is reported, the status label reads 'Testing…' with a loading circle and its tooltip reads 'Testing connection to XProtect A…'. The row reads 'Unknown' in gray and the count next to the icon reads 2/3.\nIf the row already reads 'Connected' at the first look, record the time between the start and the first look."
+        },
+        {
+          "action": "Keep the drop-down open. Do not refresh the page. Wait until the row changes.",
+          "data": "",
+          "expected": "Objective 3: The row reads 'Connected' in the neutral color and the count next to the icon reads 3/3, without refreshing the page. Record how long after the start.\nIf it takes longer than about 1 minute, or stays 'Connection Failed' until the page is refreshed, record a defect (silent failure)."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Home page|4",
+        "Home page|5",
+        "Home page|7"
+      ],
+      "code_exercised": [
+        "TranslatorSdk/Glass.WebFramework/src/services/subSystemService.ts:loadConnectionStatuses (238-295)",
+        "Applications/glass-react/src/contexts/ServicesInstancesProvider.tsx:ServicesInstancesProvider (load on registration change 244-250)",
+        "Applications/glass-react/src/components/ApplicationBar/SubSystemStatus.tsx:SubSystemStatus (gateway 153-155, icon 181-184, rows 147-212)",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/settings/SubSystemCard/useConnectionTest.ts:useConnectionTest (31-98)"
+      ],
+      "risk_ids": [
+        "R36"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-HP-010",
+      "suite": "Home page",
+      "title": "Sub-System Status icon: statuses are re-read after an event reconnect",
+      "objective": [
+        "After Glass reconnects to the event service, it reads every sub-system's status again: a sub-system whose translator is stopped changes to 'Connection Failed' in amber without refreshing the page.",
+        "After the translator starts again, the row returns to 'Connected' without refreshing the page."
+      ],
+      "test_type": "Error_Handling",
+      "priority": "Normal",
+      "precondition": "Setup-12. From the setup test: 'Simulator A'.",
+      "steps": [
+        {
+          "action": "Click 'Alarm' in the left bar. Click the Sub-System Status icon.",
+          "data": "",
+          "expected": "Setup step: the 'Simulator A' row reads 'Connected'."
+        },
+        {
+          "action": "Wait for the line 'Glass Token was renewed!' in the developer tools console. At once, at the command prompt, stop the System Simulator translator. Watch the 'Simulator A' row for 1 minute. Do not refresh the page.",
+          "data": "docker compose stop translator-systemsimulator\nF12 opens the developer tools; open 'Console'. A renewal happens about every 4 minutes. Stopping just after one keeps a renewal out of steps 2 and 3.",
+          "expected": "Setup step: the translator is stopped. Record what the 'Simulator A' row reads after 1 minute."
+        },
+        {
+          "action": "At the command prompt, restart the event hub service. In the developer tools, open 'Network', filter 'WS' and watch the connection to the event hub.",
+          "data": "docker compose restart signalr-bridge",
+          "expected": "Objective 1: As soon as a new event connection opens, the 'Simulator A' row reads 'Connection Failed' in amber, without refreshing the page.\nIf no new connection opens before the next 'Glass Token was renewed!' line, record that and the time."
+        },
+        {
+          "action": "At the command prompt, start the System Simulator translator. Do not refresh the page. Watch the row.",
+          "data": "docker compose start translator-systemsimulator",
+          "expected": "Objective 2: The row returns to 'Connected' without refreshing the page. Record how long it took."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Home page|7"
+      ],
+      "code_exercised": [
+        "TranslatorSdk/Glass.WebFramework/src/services/subSystemService.ts:constructor (onReconnected 412-414), loadConnectionStatuses (238-295)",
+        "TranslatorSdk/Glass.WebFramework/src/services/eventService.ts:EventService"
+      ],
+      "risk_ids": [
+        "R36"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Provisional",
+      "notes": "Provisional until decided: DS-104. Developer tools: verify - read the console line and the event connection in the Network tab; no manual action shows either. On origin/main the event service restarts its connection at the next token renewal after the automatic reconnect gives up, and announces it; this branch does not (DS-104)."
+    },
+    {
+      "id": "GLASS-HP-011",
+      "suite": "Home page",
+      "title": "Sub-System Status icon: dropped XProtect A connection and recovery",
+      "objective": [
+        "When traffic from the Glass host to the XProtect server is blocked, the 'XProtect A' row and its status label read 'Connection Failed' in amber within about 30 seconds.",
+        "When the block is removed, the row reads 'Connected' again within about 1 minute, without refreshing the page.",
+        "An event raised on the XProtect server after recovery creates an alarm in the Alarm activity."
+      ],
+      "test_type": "Error_Handling",
+      "priority": "Normal",
+      "precondition": "Setup-11. From the setup test: 'XProtect A'.",
+      "steps": [
+        {
+          "action": "Go to Settings > Contexts. Click 'Add Context'. Enter the data. Click 'Add Context'.",
+          "data": "Name: HP XProtect Context\nXProtect A: Data needed: the XProtect A object that will be the source of the event",
+          "expected": "Setup step: 'HP XProtect Context' is in the context list."
+        },
+        {
+          "action": "Go to Settings > Rules. Click 'Add Rule'. Enter the data. Click 'Save'.",
+          "data": "Name: HP XProtect Rule\nEvent type: click 'Select…', pick XProtect A and Data needed: the event type raised by that object, click OK\nContext: click 'Select…', pick 'HP XProtect Context', click OK\nAction Create Alarm: Name HP XProtect Alarm, Severity High",
+          "expected": "Setup step: 'HP XProtect Rule' is in the rule list."
+        },
+        {
+          "action": "Block all traffic from the Glass host on the XProtect server. Click the Sub-System Status icon and go to Settings > Sub-Systems. Do not refresh the page. Record how long until the row changes.",
+          "data": "Setup method needed: firewall access on the XProtect server 192.168.111.53 to block and unblock the Glass host",
+          "expected": "Objective 1: The 'XProtect A' row and its status label read 'Connection Failed' in amber within about 30 seconds. Record how long it took.\nIf it takes longer than about 30 seconds, or nothing changes until the page is refreshed, record a defect (silent failure)."
+        },
+        {
+          "action": "While the block is on, raise the event on the XProtect server.",
+          "data": "Setup method needed: a way to raise the XProtect event for the object chosen in step 1",
+          "expected": "Objective 3: Record whether 'HP XProtect Alarm' appears in the Alarm activity while the block is on and after recovery."
+        },
+        {
+          "action": "Remove the block. Do not refresh the page. Watch the 'XProtect A' row. Record how long until it changes.",
+          "data": "",
+          "expected": "Objective 2: The row reads 'Connected' within about 1 minute, without refreshing the page. Record how long it took."
+        },
+        {
+          "action": "Raise the event on the XProtect server again. Click 'Alarm' in the left bar.",
+          "data": "Setup method needed: a way to raise the XProtect event for the object chosen in step 1",
+          "expected": "Objective 3: 'HP XProtect Alarm' is listed in the Alarm activity."
+        }
+      ],
+      "cleanup": [
+        {
+          "action": "Go to Settings > Rules and delete 'HP XProtect Rule'. Go to Settings > Contexts and delete 'HP XProtect Context'.",
+          "data": "",
+          "expected": "Neither is listed."
+        }
+      ],
+      "requirement_ids": [
+        "Home page|5",
+        "Home page|7"
+      ],
+      "code_exercised": [
+        "Applications/glass-react/src/components/ApplicationBar/SubSystemStatus.tsx:SubSystemStatus",
+        "TranslatorSdk/Glass.WebFramework/src/services/subSystemService.ts:applyConnectionStates (applies pushed states)",
+        "Translators/XProtect/Glass.Translator.XProtect.Service/Providers/SubSystemProvider.cs:DetermineConnectionStatus (146-175)"
+      ],
+      "risk_ids": [
+        "R36"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-HP-012",
+      "suite": "Home page",
+      "title": "Sub-System Status icon: dropped OnGuard A connection and recovery",
+      "objective": [
+        "When traffic from the Glass host to the OnGuard server is blocked, the 'OnGuard A' row and its status label read 'Connection Failed' in amber within about 30 seconds.",
+        "When the block is removed, the row reads 'Connected' again within about 1 minute, without refreshing the page.",
+        "An access event raised on the OnGuard server after recovery creates an alarm in the Alarm activity."
+      ],
+      "test_type": "Error_Handling",
+      "priority": "Normal",
+      "precondition": "Setup-11. From the setup test: 'OnGuard A'.",
+      "steps": [
+        {
+          "action": "Go to Settings > Contexts. Click 'Add Context'. Enter the data. Click 'Add Context'.",
+          "data": "Name: HP OnGuard Context\nOnGuard A: Data needed: the OnGuard A object that will be the source of the access event",
+          "expected": "Setup step: 'HP OnGuard Context' is in the context list."
+        },
+        {
+          "action": "Go to Settings > Rules. Click 'Add Rule'. Enter the data. Click 'Save'.",
+          "data": "Name: HP OnGuard Rule\nEvent type: click 'Select…', pick OnGuard A and Data needed: the event type of the access event, click OK\nContext: click 'Select…', pick 'HP OnGuard Context', click OK\nAction Create Alarm: Name HP OnGuard Alarm, Severity High",
+          "expected": "Setup step: 'HP OnGuard Rule' is in the rule list."
+        },
+        {
+          "action": "Block all traffic from the Glass host on the OnGuard server. Click the Sub-System Status icon and go to Settings > Sub-Systems. Do not refresh the page. Record how long until the row changes.",
+          "data": "Setup method needed: firewall access on the OnGuard server 192.168.111.54 to block and unblock the Glass host",
+          "expected": "Objective 1: The 'OnGuard A' row and its status label read 'Connection Failed' in amber within about 30 seconds. Record how long it took.\nIf it takes longer than about 30 seconds, or nothing changes until the page is refreshed, record a defect (silent failure)."
+        },
+        {
+          "action": "While the block is on, raise the access event on the OnGuard server.",
+          "data": "Setup method needed: a way to raise the OnGuard access event for the object chosen in step 1",
+          "expected": "Objective 3: Record whether 'HP OnGuard Alarm' appears in the Alarm activity while the block is on and after recovery."
+        },
+        {
+          "action": "Remove the block. Do not refresh the page. Watch the 'OnGuard A' row. Record how long until it changes.",
+          "data": "",
+          "expected": "Objective 2: The row reads 'Connected' within about 1 minute, without refreshing the page. Record how long it took."
+        },
+        {
+          "action": "Raise the access event on the OnGuard server again. Click 'Alarm' in the left bar.",
+          "data": "Setup method needed: a way to raise the OnGuard access event for the object chosen in step 1",
+          "expected": "Objective 3: 'HP OnGuard Alarm' is listed in the Alarm activity."
+        }
+      ],
+      "cleanup": [
+        {
+          "action": "Go to Settings > Rules and delete 'HP OnGuard Rule'. Go to Settings > Contexts and delete 'HP OnGuard Context'.",
+          "data": "",
+          "expected": "Neither is listed."
+        }
+      ],
+      "requirement_ids": [
+        "Home page|5",
+        "Home page|7"
+      ],
+      "code_exercised": [
+        "Applications/glass-react/src/components/ApplicationBar/SubSystemStatus.tsx:SubSystemStatus",
+        "Translators/OnGuard/Glass.Translator.OnGuard.Service/Providers/SubSystemProvider.cs:ProbeConnectionAsync (38-66)"
+      ],
+      "risk_ids": [
+        "R36"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-HP-013",
+      "suite": "Home page",
+      "title": "Sub-System Status icon: a hanging connection does not hide other failures",
+      "objective": [
+        "While the check of 'OnGuard A' hangs because its server silently drops traffic, the three sub-systems on a second OnGuard server read 'Connection Failed' in amber within about 1 minute of that server stopping.",
+        "When the rule is removed and the second server starts, all four rows read 'Connected' again without refreshing the page."
+      ],
+      "test_type": "Risk-Based",
+      "priority": "Low",
+      "precondition": "Setup-11. From the setup test: 'OnGuard A'.",
+      "steps": [
+        {
+          "action": "Go to Settings > Sub-Systems. Click 'Add Sub-System' for each of the three accounts of the data. Enter the data and save.",
+          "data": "Name: OnGuard B1\nGateway: LenelS2 OnGuard\nHostname: <server B hostname>\nPort: <server B port>\nUsername: <B1 user name>\nPassword: <B1 password>\nName: OnGuard B2\nGateway: LenelS2 OnGuard\nHostname: <server B hostname>\nPort: <server B port>\nUsername: <B2 user name>\nPassword: <B2 password>\nName: OnGuard B3\nGateway: LenelS2 OnGuard\nHostname: <server B hostname>\nPort: <server B port>\nUsername: <B3 user name>\nPassword: <B3 password>\nData needed: a second OnGuard server B and three accounts on it, one per sub-system",
+          "expected": "Setup step: 'OnGuard B1', 'OnGuard B2' and 'OnGuard B3' are in the list and read 'Connected'."
+        },
+        {
+          "action": "Make 'OnGuard A' stop answering and, at the same moment, stop server B. Click the Sub-System Status icon. Record how long until 'OnGuard B1' to 'OnGuard B3' change.",
+          "data": "Server A: a firewall rule that silently drops traffic from the Glass host (not a reject rule)\nServer B: stop its OpenAccess service\nSetup method needed: firewall access on 192.168.111.54 and the right to stop the OpenAccess service on server B",
+          "expected": "Objective 1: 'OnGuard B1', 'OnGuard B2' and 'OnGuard B3' read 'Connection Failed' in amber within about 1 minute while the 'OnGuard A' check hangs. Record the time."
+        },
+        {
+          "action": "Remove the rule on server A and start server B again. Watch the four rows.",
+          "data": "",
+          "expected": "Objective 2: All four rows read 'Connected' again without refreshing the page. Record how long it took."
+        },
+        {
+          "action": "Repeat with server B only: stop server B while server A answers. Record how long until 'OnGuard B1' to 'OnGuard B3' change. Start server B again.",
+          "data": "",
+          "expected": "Objective 1: Record the time and compare it with step 2."
+        }
+      ],
+      "cleanup": [
+        {
+          "action": "Go to Settings > Sub-Systems. Delete 'OnGuard B1', 'OnGuard B2' and 'OnGuard B3' and confirm each.",
+          "data": "",
+          "expected": "Only 'Simulator A', 'XProtect A' and 'OnGuard A' are listed."
+        }
+      ],
+      "requirement_ids": [
+        "Home page|7"
+      ],
+      "code_exercised": [
+        "Applications/glass-react/src/components/ApplicationBar/SubSystemStatus.tsx:SubSystemStatus",
+        "TranslatorSdk/Glass.WebFramework/src/services/subSystemService.ts:loadConnectionStatuses (238-295, per-sub-system timeout)",
+        "Translators/OnGuard/Glass.Translator.OnGuard.Service/Providers/SubSystemProvider.cs:ProbeConnectionAsync (38-66)"
+      ],
+      "risk_ids": [
+        "R36"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": "Open flags: a second OnGuard server, three accounts, firewall access and the right to stop its service."
+    },
+    {
+      "id": "GLASS-HP-014",
+      "suite": "Home page",
+      "title": "'Manage Sub-Systems' link: opens Settings on the Sub-Systems tab",
+      "objective": [
+        "Clicking 'Manage Sub-Systems →' closes the drop-down and opens the full-page Settings view on the 'Sub-Systems' tab, even when Settings was last left on another tab."
+      ],
+      "test_type": "Positive",
+      "priority": "High",
+      "precondition": "Setup-11. From the setup test: 'Simulator A', 'XProtect A' and 'OnGuard A'.",
+      "steps": [
+        {
+          "action": "Click Settings in the left bar. Click the 'Contexts' tab. Click 'Alarm' in the left bar.",
+          "data": "",
+          "expected": "Setup step: the 'Alarm' activity is shown and Settings was last left on the 'Contexts' tab."
+        },
+        {
+          "action": "Click the Sub-System Status icon. Click 'Manage Sub-Systems →'.",
+          "data": "",
+          "expected": "Objective 1: The drop-down closes. The full-page Settings view opens with the 'Sub-Systems' tab selected, listing 'Simulator A', 'XProtect A' and 'OnGuard A'.\nIf another tab is selected, record a user-confusion issue."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Home page|8"
+      ],
+      "code_exercised": [
+        "Applications/glass-react/src/components/ApplicationBar/SubSystemStatus.tsx:SubSystemStatus (footer 217-237)",
+        "Applications/glass-react/src/components/SettingsView/SettingsView.tsx:SettingsView (tab list 102-120)"
+      ],
+      "risk_ids": [
+        "R36"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-HP-015",
+      "suite": "Home page",
+      "title": "'Manage Sub-Systems' link: disabled for a non-administrator",
+      "objective": [
+        "A non-administrator can open the Sub-System Status drop-down and read each sub-system with its status.",
+        "'Manage Sub-Systems →' is disabled and its tooltip reads 'Administrator access required.'.",
+        "Clicking the disabled link does nothing: Settings does not open and the drop-down stays open."
+      ],
+      "test_type": "Negative",
+      "priority": "High",
+      "precondition": "Setup-13. From the setup test: 'Simulator A', 'XProtect A' and 'OnGuard A'.",
+      "steps": [
+        {
+          "action": "Click the Sub-System Status icon.",
+          "data": "",
+          "expected": "Objective 1: The drop-down lists 'Simulator A', 'XProtect A' and 'OnGuard A', each with its status."
+        },
+        {
+          "action": "Look at 'Manage Sub-Systems →' at the foot of the drop-down. Hover it.",
+          "data": "",
+          "expected": "Objective 2: The link is grayed out and the tooltip reads 'Administrator access required.'."
+        },
+        {
+          "action": "Click 'Manage Sub-Systems →'.",
+          "data": "",
+          "expected": "Objective 3: The Settings view does not open, the current Activity stays on screen and the drop-down stays open."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Home page|8",
+        "Home page|6"
+      ],
+      "code_exercised": [
+        "Applications/glass-react/src/components/ApplicationBar/SubSystemStatus.tsx:SubSystemStatus (footer 233-234)",
+        "Applications/glass-react/src/contexts/AuthenticationProvider.tsx:ADMIN_ONLY_TOOLTIP (274)"
+      ],
+      "risk_ids": [
+        "R13"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-HP-016",
+      "suite": "Home page",
+      "title": "Active Alarms count: matches the Active alarms on every Activity",
+      "objective": [
+        "The top bar reads 'Active Alarms: n', where n is the number of alarms with the status 'Active' in the Alarm activity.",
+        "The count stays visible and unchanged on every Activity.",
+        "Resolving or dismissing an Active alarm lowers the count by one within a few seconds, without a page refresh; alarms that are not Active are not counted.",
+        "With no Active alarm, the top bar reads 'Active Alarms: 0'."
+      ],
+      "test_type": "Positive",
+      "priority": "High",
+      "precondition": "Setup-11. From the setup test: 'HP Context', 'HP Rule' and 'HP Alarm'.",
+      "steps": [
+        {
+          "action": "Open the System Simulator web page. On the 'Live' tab, simulate the door of 'HP Context' forced open 3 times, closing it between each.",
+          "data": "System Simulator: https://app.localhost/systemsimulator/\nDoor: the door of 'HP Context'",
+          "expected": "Setup step: the 'Alarm' activity lists 3 more 'HP Alarm' alarms."
+        },
+        {
+          "action": "Click 'Alarm' in the left bar. Read the 'Active' status button and the top bar.",
+          "data": "Record the number on the 'Active' button as n. Clear all filters first.",
+          "expected": "Objective 1: The top bar reads 'Active Alarms: n', the same number as the 'Active' button."
+        },
+        {
+          "action": "Click 'Object Navigator', then 'Context Viewer'. Read the top bar on each.",
+          "data": "",
+          "expected": "Objective 2: The top bar reads 'Active Alarms: n' on both Activities."
+        },
+        {
+          "action": "Click 'Alarm'. Open an Active alarm. Click 'Resolve'. Do not refresh the page. Watch the top bar.",
+          "data": "If a confirmation or reason is asked, complete it and record what was asked.",
+          "expected": "Objective 3: The top bar reads 'Active Alarms: n-1' within a few seconds, without refreshing the page. The 'Active' button reads the same.\nIf the top bar keeps reading n, record a defect (silent failure)."
+        },
+        {
+          "action": "Open another Active alarm. Click 'Dismiss'. Do not refresh the page. Watch the top bar.",
+          "data": "",
+          "expected": "Objective 3: The top bar reads 'Active Alarms: n-2'. The resolved and the dismissed alarm are not counted."
+        },
+        {
+          "action": "Resolve or dismiss every other Active alarm until the 'Active' button reads 0.",
+          "data": "",
+          "expected": "Objective 4: The top bar reads 'Active Alarms: 0'."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Home page|19"
+      ],
+      "code_exercised": [
+        "Applications/glass-react/src/components/ApplicationBar/ActiveAlarmCount.tsx:ActiveAlarmCount (fetch 260-268, text 291-299, zero 264)",
+        "Applications/glass-react/src/components/ApplicationBar/ApplicationBar.tsx:ApplicationBar (zone 244)"
+      ],
+      "risk_ids": [
+        "R37"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": "Open flag: whether each forced-open event raises a new alarm."
+    },
+    {
+      "id": "GLASS-HP-017",
+      "suite": "Home page",
+      "title": "Active Alarms count: Alarm activity filters and search do not change it",
+      "objective": [
+        "Applying a status filter in the Alarm activity shortens the list but the top bar count does not change.",
+        "A search that matches no alarm shows the empty list, and the top bar count does not change.",
+        "After the filters and the search are cleared, the list is back and the count has not changed."
+      ],
+      "test_type": "Edge_Case",
+      "priority": "High",
+      "precondition": "Setup-11. From the setup test: 'HP Context', 'HP Rule' and 'HP Alarm'.",
+      "steps": [
+        {
+          "action": "Open the System Simulator web page. On the 'Live' tab, simulate the door of 'HP Context' forced open 3 times, closing it between each. Click 'Alarm' in the left bar. Open one Active alarm and click 'Dismiss'.",
+          "data": "System Simulator: https://app.localhost/systemsimulator/\nDoor: the door of 'HP Context'",
+          "expected": "Setup step: the Alarm activity lists at least 1 dismissed alarm and at least 2 Active alarms."
+        },
+        {
+          "action": "Clear all filters. Read the 'Active' button and the top bar.",
+          "data": "Record the number as n.",
+          "expected": "Objective 1: The top bar reads 'Active Alarms: n'."
+        },
+        {
+          "action": "Click the 'Dismissed' status button.",
+          "data": "",
+          "expected": "Objective 1: The list shows only the dismissed alarms. The top bar still reads 'Active Alarms: n'."
+        },
+        {
+          "action": "Click 'Dismissed' again to clear it. In the search box, type a term that matches no alarm.",
+          "data": "zzqx9",
+          "expected": "Objective 2: The list shows its empty state. The top bar still reads 'Active Alarms: n'."
+        },
+        {
+          "action": "Clear the search box.",
+          "data": "",
+          "expected": "Objective 3: The full list is back and the top bar reads 'Active Alarms: n'."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Home page|19"
+      ],
+      "code_exercised": [
+        "Applications/glass-react/src/components/ApplicationBar/ActiveAlarmCount.tsx:ActiveAlarmCount (getAlarmCounts 263)",
+        "Services/Glass.AlarmManager.Service/WebComponents/src/components/activities/Alarm/AlarmActivity.tsx:AlarmActivity (status filter buttons 765-830)"
+      ],
+      "risk_ids": [
+        "R37"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-HP-018",
+      "suite": "Home page",
+      "title": "Active Alarms count: a counts request that fails is reported to the user",
+      "objective": [
+        "When the alarm counts cannot be read at load, the top bar says so instead of showing nothing.",
+        "When the count was showing and a later read fails, the top bar does not present the old figure as current.",
+        "When the counts can be read again, the count catches up with every Active alarm without a page refresh."
+      ],
+      "test_type": "Error_Handling",
+      "priority": "High",
+      "precondition": "Setup-12. From the setup test: 'HP Context', 'HP Rule' and 'HP Alarm'.",
+      "steps": [
+        {
+          "action": "At the command prompt, stop the Alarm Manager service. Press F5. Look at the top bar. Open the browser console.",
+          "data": "docker compose stop alarm-manager",
+          "expected": "Objective 1: The top bar says that the Active Alarms count could not be read.\nIf the top bar shows nothing and nothing on screen says why, record a defect (silent failure). Record that the console shows '[ActiveAlarmCount] Failed to fetch alarm counts:'."
+        },
+        {
+          "action": "At the command prompt, start the Alarm Manager service. Do not refresh the page. Open the System Simulator web page. On the 'Live' tab, simulate the door of 'HP Context' forced open.",
+          "data": "docker compose start alarm-manager\nSystem Simulator: https://app.localhost/systemsimulator/",
+          "expected": "Objective 3: The top bar reads 'Active Alarms: n' with n equal to the 'Active' button of the Alarm activity, without refreshing the page."
+        },
+        {
+          "action": "In the browser developer tools, open 'Network request blocking'. Add the pattern and turn blocking on. On the 'Live' tab, simulate the door forced open again, closing it first.",
+          "data": "Pattern: */api/Alarms/Count*\nSystem Simulator: https://app.localhost/systemsimulator/",
+          "expected": "Objective 2: The new alarm is listed in the Alarm activity. The top bar tells the user that its figure may be out of date.\nIf the top bar keeps the old figure with no indication, record a defect (silent failure)."
+        },
+        {
+          "action": "Turn blocking off. On the 'Live' tab, simulate the door forced open once more, closing it first.",
+          "data": "",
+          "expected": "Objective 3: The top bar reads the number of Active alarms in the Alarm activity, without refreshing the page."
+        },
+        {
+          "action": "At the command prompt, stop the Alarm Manager service. Watch the top bar for 3 minutes. Then start the service again.",
+          "data": "docker compose stop alarm-manager (start it again with docker compose start alarm-manager)",
+          "expected": "Objective 2: The top bar tells the user that the count cannot be read while the service is down.\nIf the top bar keeps the last figure with no indication, record a defect (silent failure)."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Home page|19"
+      ],
+      "code_exercised": [
+        "Applications/glass-react/src/components/ApplicationBar/ActiveAlarmCount.tsx:ActiveAlarmCount (catch 265-267, null 291)"
+      ],
+      "risk_ids": [
+        "R37",
+        "R1"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": "Developer tools: simulate - block one request and read the console message; no manual action blocks a single request."
+    },
+    {
+      "id": "GLASS-HP-019",
+      "suite": "Home page",
+      "title": "Active Alarms count: a burst of alarm changes gives one refresh per 500 ms",
+      "objective": [
+        "During a burst of alarm changes, the count is requested about once every 500 ms, not once per alarm.",
+        "After the burst, the count equals the number of Active alarms.",
+        "Request volume stays steady and does not grow with the number of alarms."
+      ],
+      "test_type": "Risk-Based",
+      "priority": "Normal",
+      "precondition": "Setup-11. Deferred: this test uses the Glass API to set up its data, and API access is not set up in the test environment yet. From the setup test: 'HP Context', 'HP Rule' and 'HP Alarm'.",
+      "steps": [
+        {
+          "action": "Create the burst of 50 forced-open events for the door of 'HP Context'. Use the API: send one request per event, as fast as possible, as in the data. Without the API, simulate the event 50 times on the System Simulator 'Live' tab.",
+          "data": "API: POST https://app.localhost/systemsimulator/SimulatorControl/api/Events (one request per event, 50 requests within a few seconds)\nBody: Data needed: the event body with the id of the 'Door Forced' event type and the id of the door\nIds: GET https://app.localhost/systemsimulator/SimulatorControl/api/Doors and GET .../api/EventTypes\nAuthorization: Data needed: how the System Simulator accepts requests in the test environment",
+          "expected": "Setup step: the request list in the browser's Network tab is open and filtered on 'Count'."
+        },
+        {
+          "action": "Click 'Alarm' in the left bar. Send the burst. Watch the counts requests.",
+          "data": "Developer tools: open 'Network', filter on 'Count'. Record the number of requests and the burst length.",
+          "expected": "Objective 1: The counts request is sent about once per 500 ms for as long as the burst lasts, far fewer than 50 times."
+        },
+        {
+          "action": "Let the burst finish. Read the 'Active' button and the top bar.",
+          "data": "",
+          "expected": "Objective 2: The top bar reads the same number as the 'Active' button."
+        },
+        {
+          "action": "Send a longer burst of 200 events. Watch the request count.",
+          "data": "API: as in step 1, 200 requests",
+          "expected": "Objective 3: The requests per second stay steady and the page stays responsive."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Home page|19"
+      ],
+      "code_exercised": [
+        "Applications/glass-react/src/components/ApplicationBar/ActiveAlarmCount.tsx:ActiveAlarmCount (debounce 249, 274-282)"
+      ],
+      "risk_ids": [
+        "R37"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Deferred",
+      "notes": "Deferred: bulk data (50 to 200 alarm changes within seconds). Developer tools: verify - count the counts requests in the Network tab; no manual action shows them."
+    },
+    {
+      "id": "GLASS-HP-020",
+      "suite": "Home page",
+      "title": "Active Alarms count: signing out in the refresh delay leaves no warning",
+      "objective": [
+        "Signing out right after an alarm change raises no warning in the browser console.",
+        "After signing in again, the top bar count equals the number of Active alarms."
+      ],
+      "test_type": "Edge_Case",
+      "priority": "Normal",
+      "precondition": "Setup-11. From the setup test: 'HP Context', 'HP Rule' and 'HP Alarm'.",
+      "steps": [
+        {
+          "action": "Click 'Alarm' in the left bar. Open the browser console. Open an Active alarm. Click 'Resolve' and, within 500 ms, sign out with the user icon > 'Log out'.",
+          "data": "The refresh delay is 500 ms. If the sign-out takes longer, repeat with a second alarm and record how long the sign-out took.",
+          "expected": "Objective 1: No warning about updating a screen that has been removed is shown in the console."
+        },
+        {
+          "action": "Sign in again as the administrator. Click 'Alarm'. Read the 'Active' button and the top bar.",
+          "data": "Sign in at https://app.localhost/ui as glass / Firewall1 (administrator)",
+          "expected": "Objective 2: The top bar reads the same number as the 'Active' button. The figure is not the one from the previous session."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Home page|19",
+        "Home page|18"
+      ],
+      "code_exercised": [
+        "Applications/glass-react/src/components/ApplicationBar/ActiveAlarmCount.tsx:ActiveAlarmCount (cleanup 284-289)"
+      ],
+      "risk_ids": [
+        "R37"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": "Developer tools: verify - read the console for the warning; no manual action shows it."
+    },
+    {
+      "id": "GLASS-HP-021",
+      "suite": "Home page",
+      "title": "Left navigation: Glass icon, expand and collapse the bar",
+      "objective": [
+        "The bar starts collapsed, showing icons only, with a sidebar-expand icon whose tooltip reads 'Expand'.",
+        "While collapsed, the Glass icon at the top shows the tooltip 'Glass', and clicking it selects the first Activity.",
+        "After expanding, the bar shows the Activity names and a collapse icon whose tooltip reads 'Collapse'; clicking the Glass logo selects the first Activity.",
+        "The bar stays expanded when another Activity or Settings is selected.",
+        "Clicking the collapse icon collapses the bar again.",
+        "A page refresh returns the bar to collapsed."
+      ],
+      "test_type": "Positive",
+      "priority": "Normal",
+      "precondition": "Setup-11",
+      "steps": [
+        {
+          "action": "Click 'Object Navigator' in the left bar. Hover the last icon of the bar, below Settings.",
+          "data": "",
+          "expected": "Objective 1: The bar shows icons only. The last icon is a sidebar-expand icon and its tooltip reads 'Expand'."
+        },
+        {
+          "action": "Hover the Glass icon at the top of the bar. Click it.",
+          "data": "",
+          "expected": "Objective 2: The tooltip reads 'Glass'. 'Alarm', the first Activity, is selected and its content is shown."
+        },
+        {
+          "action": "Click the sidebar-expand icon. Hover it.",
+          "data": "",
+          "expected": "Objective 3: The bar widens and shows the names 'Alarm', 'Context Viewer', 'Object Navigator', 'Add Activities' and 'Settings'. A 'Glass' logo with text replaces the Glass icon. The last icon is a sidebar-collapse icon and its tooltip reads 'Collapse'."
+        },
+        {
+          "action": "Click 'Object Navigator'. Click the 'Glass' logo.",
+          "data": "",
+          "expected": "Objective 3: 'Alarm', the first Activity, is selected and its content is shown."
+        },
+        {
+          "action": "Click 'Context Viewer', then 'Settings', then 'Alarm'.",
+          "data": "",
+          "expected": "Objective 4: The bar stays expanded, with the names shown, after each click."
+        },
+        {
+          "action": "Click the sidebar-collapse icon.",
+          "data": "",
+          "expected": "Objective 5: The bar collapses to icons only and the last icon is the sidebar-expand icon."
+        },
+        {
+          "action": "Click the sidebar-expand icon. Press F5.",
+          "data": "",
+          "expected": "Objective 6: After refreshing the page the bar is collapsed, with icons only."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Home page|1",
+        "Home page|28"
+      ],
+      "code_exercised": [
+        "Applications/glass-react/src/components/Sidebar/Sidebar.tsx:Sidebar (Glass icon 139-151, expanded state 79, collapse and expand 271-287)",
+        "Applications/glass-react/src/components/GlassLogo/GlassLogo.tsx:GlassLogo"
+      ],
+      "risk_ids": [],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-HP-022",
+      "suite": "Home page",
+      "title": "Activity icons: hover name, select, reorder and remove down to the last one",
+      "objective": [
+        "Hovering an Activity icon shows its name and a small 'x'; the icons can be dragged into a different order.",
+        "Clicking an Activity icon shows that Activity.",
+        "Clicking the 'x' removes that Activity from the bar.",
+        "With one Activity left, hovering shows its name and no 'x', and it cannot be removed."
+      ],
+      "test_type": "Positive",
+      "priority": "High",
+      "precondition": "Setup-11",
+      "steps": [
+        {
+          "action": "Hover the 'Object Navigator' icon in the left bar.",
+          "data": "",
+          "expected": "Objective 1: A tooltip reads 'Object Navigator' and a small 'x' is shown on the icon."
+        },
+        {
+          "action": "Drag 'Object Navigator' above 'Alarm'.",
+          "data": "Order before: Alarm, Context Viewer, Object Navigator",
+          "expected": "Objective 1: The order is Object Navigator, Alarm, Context Viewer."
+        },
+        {
+          "action": "Click each Activity icon in turn.",
+          "data": "",
+          "expected": "Objective 2: Each click highlights that icon and shows its Activity: 'Object Navigator', 'Alarm' and 'Context Viewer'."
+        },
+        {
+          "action": "Hover 'Context Viewer'. Click its 'x'.",
+          "data": "",
+          "expected": "Objective 3: 'Context Viewer' is gone from the bar. 'Object Navigator' and 'Alarm' remain."
+        },
+        {
+          "action": "Click the 'x' of 'Alarm'. Hover 'Object Navigator', the last Activity.",
+          "data": "",
+          "expected": "Objective 4: Only 'Object Navigator' is in the bar. Its tooltip reads 'Object Navigator' and no 'x' is shown."
+        },
+        {
+          "action": "Try to remove 'Object Navigator': click where the 'x' was.",
+          "data": "",
+          "expected": "Objective 4: 'Object Navigator' stays in the bar and the bar is not empty."
+        }
+      ],
+      "cleanup": [
+        {
+          "action": "Click '+' in the left bar. Select 'Alarm' and 'Context Viewer'. Click 'Add 2 Activities'. Drag the icons into the order Alarm, Context Viewer, Object Navigator.",
+          "data": "",
+          "expected": "The bar shows 'Alarm', 'Context Viewer' and 'Object Navigator' in that order."
+        }
+      ],
+      "requirement_ids": [
+        "Home page|24",
+        "Home page|25",
+        "Home page|26"
+      ],
+      "code_exercised": [
+        "Applications/glass-react/src/components/Sidebar/Sidebar.tsx:Sidebar (rows 161-235, drag 86-106, canClose 166, close 207-231)",
+        "Applications/glass-react/src/contexts/ActivitiesProvider.tsx:closeActivityAsync (350-367)",
+        "Applications/glass-react/src/services/activityService.ts:removeActivityAsync (158-166), reorderActivitiesAsync (168-177)"
+      ],
+      "risk_ids": [],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-HP-023",
+      "suite": "Home page",
+      "title": "Activity icons: close the selected one; selection kept after a page refresh",
+      "objective": [
+        "Closing the selected Activity selects the Activity above it, or the one below it when it was first.",
+        "After refreshing the page, the Activity that was selected is selected again."
+      ],
+      "test_type": "Positive",
+      "priority": "Normal",
+      "precondition": "Setup-11",
+      "steps": [
+        {
+          "action": "Click 'Alarm', the first icon. Click its 'x'.",
+          "data": "Order before: Alarm, Context Viewer, Object Navigator",
+          "expected": "Objective 1: 'Alarm' is removed and 'Context Viewer', the icon below it, is selected and shown."
+        },
+        {
+          "action": "Click 'Object Navigator', the last icon. Click its 'x'.",
+          "data": "",
+          "expected": "Objective 1: 'Object Navigator' is removed and 'Context Viewer', the icon above it, is selected and shown."
+        },
+        {
+          "action": "Click '+'. Select 'Alarm' and 'Object Navigator'. Click 'Add 2 Activities'. Click 'Object Navigator'. Press F5.",
+          "data": "",
+          "expected": "Objective 2: After refreshing the page, 'Object Navigator' is selected and its content is shown."
+        }
+      ],
+      "cleanup": [
+        {
+          "action": "Click '+' in the left bar. Select 'Alarm'. Click 'Add 1 Activity'. Drag the icons into the order Alarm, Context Viewer, Object Navigator.",
+          "data": "",
+          "expected": "The bar shows 'Alarm', 'Context Viewer' and 'Object Navigator' in that order."
+        }
+      ],
+      "requirement_ids": [],
+      "code_exercised": [
+        "Applications/glass-react/src/contexts/ActivitiesProvider.tsx:closeActivityAsync (355-359), updateSelectedActivityId (254-258, stored selection 239)"
+      ],
+      "risk_ids": [],
+      "replaces": [],
+      "new": true,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-HP-024",
+      "suite": "Home page",
+      "title": "Activity icons: open Activities and order kept after refresh and sign-in",
+      "objective": [
+        "After refreshing the page, the same Activities are open in the same order.",
+        "After signing out and in as the same user, the same Activities are open in the same order."
+      ],
+      "test_type": "Edge_Case",
+      "priority": "Normal",
+      "precondition": "Setup-11",
+      "steps": [
+        {
+          "action": "Drag 'Context Viewer' to the top of the bar. Record the order.",
+          "data": "Order to set: Context Viewer, Object Navigator, Alarm",
+          "expected": "Setup step: the bar shows Context Viewer, Object Navigator, Alarm."
+        },
+        {
+          "action": "Press F5.",
+          "data": "",
+          "expected": "Objective 1: The bar shows Context Viewer, Object Navigator, Alarm, in that order."
+        },
+        {
+          "action": "Sign out with the user icon > 'Log out'. Sign in again as the same user.",
+          "data": "Sign in at https://app.localhost/ui as glass / Firewall1 (administrator)",
+          "expected": "Objective 2: The bar shows Context Viewer, Object Navigator, Alarm, in that order."
+        }
+      ],
+      "cleanup": [
+        {
+          "action": "Drag the icons into the order Alarm, Context Viewer, Object Navigator.",
+          "data": "",
+          "expected": "The bar shows 'Alarm', 'Context Viewer' and 'Object Navigator' in that order."
+        }
+      ],
+      "requirement_ids": [],
+      "code_exercised": [
+        "Applications/glass-react/src/services/activityService.ts:initializeAsync (43-91), reorderActivitiesAsync (168-177)"
+      ],
+      "risk_ids": [],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-HP-025",
+      "suite": "Home page",
+      "title": "Activity icons: a change that cannot be saved is reported to the user",
+      "objective": [
+        "When a change to the open Activities cannot be saved, the user is told.",
+        "When the saved Activities cannot be read at load, Glass opens the default 'Alarm' Activity.",
+        "After the problem is removed, the Activities saved before the problem are open again."
+      ],
+      "test_type": "Error_Handling",
+      "priority": "High",
+      "precondition": "Setup-11",
+      "steps": [
+        {
+          "action": "Click the 'x' of 'Context Viewer' so that 'Alarm' and 'Object Navigator' remain, in that order. Press F5.",
+          "data": "",
+          "expected": "Setup step: after refreshing the page, the bar shows 'Alarm' and 'Object Navigator' in that order."
+        },
+        {
+          "action": "In the browser developer tools, open 'Network request blocking'. Add the pattern and turn blocking on. Keep 'Network' open.",
+          "data": "Pattern: */api/UserApplicationState*",
+          "expected": "Setup step: blocking is on."
+        },
+        {
+          "action": "Click '+'. Select 'Context Viewer'. Click 'Add 1 Activity'. Drag 'Context Viewer' to the top. Click the 'x' of 'Object Navigator'.",
+          "data": "",
+          "expected": "Objective 1: The bar shows Context Viewer, Alarm. A message tells the user that the changes were not saved.\nIf nothing on screen says so, record a defect (silent failure). Record that the Network tab shows failed requests."
+        },
+        {
+          "action": "Press F5 with blocking still on.",
+          "data": "",
+          "expected": "Objective 2: The bar shows only 'Alarm', the default Activity.\nIf nothing says that the saved Activities could not be read, record a user-confusion issue."
+        },
+        {
+          "action": "Turn blocking off. Press F5.",
+          "data": "",
+          "expected": "Objective 3: The bar shows 'Alarm' and 'Object Navigator' in that order, as saved in step 1."
+        }
+      ],
+      "cleanup": [
+        {
+          "action": "Click '+'. Select 'Context Viewer'. Click 'Add 1 Activity'. Drag the icons into the order Alarm, Context Viewer, Object Navigator.",
+          "data": "",
+          "expected": "The bar shows 'Alarm', 'Context Viewer' and 'Object Navigator' in that order."
+        }
+      ],
+      "requirement_ids": [
+        "Home page|32"
+      ],
+      "code_exercised": [
+        "Applications/glass-react/src/services/activityService.ts:initializeAsync (43-62), addActivityAsync (147-156), removeActivityAsync (158-166), reorderActivitiesAsync (168-177)"
+      ],
+      "risk_ids": [
+        "R14",
+        "R1"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": "Developer tools: simulate - block the saved-Activities request; no manual action makes saving fail."
+    },
+    {
+      "id": "GLASS-HP-026",
+      "suite": "Home page",
+      "title": "Add Activities: the Activities offered and those already open",
+      "objective": [
+        "Hovering the '+' icon of the collapsed bar shows 'Add Activities'; clicking it opens a pop-up window titled 'Add Activities' with a close button, a search box reading 'Search activities…', Cancel and a disabled 'Add Activities' button.",
+        "The pop-up window offers only 'Alarm', 'Object Navigator' and 'Context Viewer'.",
+        "An Activity that is already open is listed with a ticked, disabled checkbox and the 'Already Added' badge; clicking it changes nothing."
+      ],
+      "test_type": "Positive",
+      "priority": "High",
+      "precondition": "Setup-11",
+      "steps": [
+        {
+          "action": "Click the sidebar-collapse icon if the bar is expanded. Click the 'x' of 'Context Viewer' and of 'Object Navigator' so that only 'Alarm' is open. Hover the '+' icon, then click it.",
+          "data": "",
+          "expected": "Objective 1: The tooltip reads 'Add Activities'. A pop-up window titled 'Add Activities' opens with a close button labeled 'Close Add Activities dialog', the search box reading 'Search activities…', 'Cancel' and a disabled 'Add Activities' button."
+        },
+        {
+          "action": "Read the list of Activities in the pop-up window.",
+          "data": "",
+          "expected": "Objective 2: Only 'Alarm', 'Object Navigator' and 'Context Viewer' are offered.\nIf another Activity is offered, record a defect."
+        },
+        {
+          "action": "Look at the 'Alarm' row. Click it.",
+          "data": "",
+          "expected": "Objective 3: The 'Alarm' row shows a ticked, disabled checkbox, the highlighted background of an open Activity and the badge 'Already Added'. Clicking it changes nothing and the 'Add Activities' button stays disabled."
+        }
+      ],
+      "cleanup": [
+        {
+          "action": "Click 'Cancel'. Click '+'. Select 'Context Viewer' and 'Object Navigator'. Click 'Add 2 Activities'. Drag the icons into the order Alarm, Context Viewer, Object Navigator.",
+          "data": "",
+          "expected": "The bar shows 'Alarm', 'Context Viewer' and 'Object Navigator' in that order."
+        }
+      ],
+      "requirement_ids": [
+        "Home page|21",
+        "Home page|20"
+      ],
+      "code_exercised": [
+        "Applications/glass-react/src/components/AddActivityDialog/AddActivityDialog.tsx:AddActivityDialog (title 256-262, rows 128-250, badge 241-247, actions 72-91)",
+        "Applications/glass-react/src/components/AddActivityDialog/addActivityStrings.ts:confirmLabel (437-441), SEARCH_PLACEHOLDER (426)",
+        "Applications/glass-react/src/components/Sidebar/Sidebar.tsx:Sidebar (Add Activities row 240-250)"
+      ],
+      "risk_ids": [],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-HP-027",
+      "suite": "Home page",
+      "title": "Add Activities: select one or several Activities and add them",
+      "objective": [
+        "A selected row shows an accent ring, and the button reads 'Add 1 Activity' for one selection and 'Add <n> Activities' for more.",
+        "Adding one Activity closes the pop-up window and adds its icon to the bar.",
+        "Adding several Activities closes the pop-up window and adds an icon for each."
+      ],
+      "test_type": "Positive",
+      "priority": "Normal",
+      "precondition": "Setup-11",
+      "steps": [
+        {
+          "action": "Click the 'x' of 'Context Viewer' and of 'Object Navigator'. Click '+'. Click the 'Context Viewer' row and the 'Object Navigator' row.",
+          "data": "",
+          "expected": "Objective 1: Both rows show an accent ring and a ticked checkbox. The button reads 'Add 2 Activities' and is enabled."
+        },
+        {
+          "action": "Click 'Add 2 Activities'.",
+          "data": "",
+          "expected": "Objective 3: The pop-up window closes. Icons for 'Context Viewer' and 'Object Navigator' are added to the bar, which now shows 3 Activities."
+        },
+        {
+          "action": "Click the 'x' of 'Object Navigator'. Click '+'. Click the 'Object Navigator' row.",
+          "data": "",
+          "expected": "Objective 1: The row shows an accent ring and a ticked checkbox. The button reads 'Add 1 Activity' and is enabled."
+        },
+        {
+          "action": "Click 'Add 1 Activity'.",
+          "data": "",
+          "expected": "Objective 2: The pop-up window closes and the 'Object Navigator' icon is added to the bar after 'Context Viewer'."
+        }
+      ],
+      "cleanup": [
+        {
+          "action": "Drag the icons into the order Alarm, Context Viewer, Object Navigator.",
+          "data": "",
+          "expected": "The bar shows 'Alarm', 'Context Viewer' and 'Object Navigator' in that order."
+        }
+      ],
+      "requirement_ids": [
+        "Home page|21",
+        "Home page|22",
+        "Home page|23"
+      ],
+      "code_exercised": [
+        "Applications/glass-react/src/components/AddActivityDialog/AddActivityDialog.tsx:AddActivityDialog (selection 58-60, handleConfirm 62-68, confirm 80-89)",
+        "Applications/glass-react/src/components/AddActivityDialog/addActivityStrings.ts:confirmLabel (437-441)",
+        "Applications/glass-react/src/components/AddActivityDialog/filterActivities.ts:toggleActivitySelection (404-414)",
+        "Applications/glass-react/src/services/activityService.ts:setActivitiesAsync (108-145)"
+      ],
+      "risk_ids": [],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-HP-028",
+      "suite": "Home page",
+      "title": "Add Activities: Cancel, close, Escape and outside click discard it",
+      "objective": [
+        "Cancel, the close button, Escape and a click outside the pop-up window each close it without adding an Activity.",
+        "The Activities that were open are unchanged."
+      ],
+      "test_type": "Negative",
+      "priority": "Normal",
+      "precondition": "Setup-11",
+      "steps": [
+        {
+          "action": "Click the 'x' of 'Context Viewer' and 'Object Navigator'. Click '+'. Click the 'Context Viewer' row.",
+          "data": "",
+          "expected": "Setup step: the 'Context Viewer' row is selected and the button reads 'Add 1 Activity'."
+        },
+        {
+          "action": "Click 'Cancel'.",
+          "data": "",
+          "expected": "Objective 1: The pop-up window closes and no new icon is in the bar."
+        },
+        {
+          "action": "Click '+'. Click the 'Context Viewer' row. Click the close button, labeled 'Close Add Activities dialog'.",
+          "data": "",
+          "expected": "Objective 1: The pop-up window closes and no new icon is in the bar."
+        },
+        {
+          "action": "Click '+'. Click the 'Context Viewer' row. Press Escape.",
+          "data": "",
+          "expected": "Objective 1: The pop-up window closes and no new icon is in the bar."
+        },
+        {
+          "action": "Click '+'. Click the 'Context Viewer' row. Click outside the pop-up window.",
+          "data": "",
+          "expected": "Objective 1: The pop-up window closes and no new icon is in the bar.\nObjective 2: The bar still shows only 'Alarm'."
+        },
+        {
+          "action": "Click '+'.",
+          "data": "",
+          "expected": "Objective 2: The 'Context Viewer' row is not selected and the 'Add Activities' button is disabled."
+        }
+      ],
+      "cleanup": [
+        {
+          "action": "Click 'Cancel'. Click '+'. Select 'Context Viewer' and 'Object Navigator'. Click 'Add 2 Activities'. Drag the icons into the order Alarm, Context Viewer, Object Navigator.",
+          "data": "",
+          "expected": "The bar shows 'Alarm', 'Context Viewer' and 'Object Navigator' in that order."
+        }
+      ],
+      "requirement_ids": [
+        "Home page|21"
+      ],
+      "code_exercised": [
+        "Applications/glass-react/src/components/AddActivityDialog/AddActivityDialog.tsx:AddActivityDialog (reset on open 42-47, onClose 74, dialog onClose 257)"
+      ],
+      "risk_ids": [],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-HP-029",
+      "suite": "Home page",
+      "title": "Add Activities: search by name or description and the no-match message",
+      "objective": [
+        "Searching for 'Object' lists the matches under a single 'Results' heading.",
+        "A search that matches nothing shows 'No activities match \"zzz\"'; spaces around the term are ignored.",
+        "A search of only spaces shows the full list under its group headings."
+      ],
+      "test_type": "Positive",
+      "priority": "Normal",
+      "precondition": "Setup-11",
+      "steps": [
+        {
+          "action": "Click '+'. Type the term in the search box.",
+          "data": "Object",
+          "expected": "Objective 1: The list shows a single heading 'Results' with the matching Activities, including 'Object Navigator'."
+        },
+        {
+          "action": "Clear the box. Type the term.",
+          "data": "zzz",
+          "expected": "Objective 2: The pop-up window reads 'No activities match \"zzz\"'."
+        },
+        {
+          "action": "Clear the box. Type two spaces, zzz and two spaces.",
+          "data": "'  zzz  '",
+          "expected": "Objective 2: The pop-up window reads 'No activities match \"zzz\"', without the spaces."
+        },
+        {
+          "action": "Clear the box. Type only spaces.",
+          "data": "'   '",
+          "expected": "Objective 3: The full list is shown under its group headings, not under 'Results'."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Home page|21"
+      ],
+      "code_exercised": [
+        "Applications/glass-react/src/components/AddActivityDialog/filterActivities.ts:filterAndGroupActivities (359-394)",
+        "Applications/glass-react/src/components/AddActivityDialog/addActivityStrings.ts:emptyStateTitle (450-453)",
+        "Applications/glass-react/src/components/AddActivityDialog/AddActivityDialog.tsx:AddActivityDialog (empty state 115-118)"
+      ],
+      "risk_ids": [],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-HP-030",
+      "suite": "Home page",
+      "title": "Add Activities: the search box has focus when the pop-up window opens",
+      "objective": [
+        "Text typed straight after the pop-up window opens lands in the search box and filters the list."
+      ],
+      "test_type": "Edge_Case",
+      "priority": "Low",
+      "precondition": "Setup-11",
+      "steps": [
+        {
+          "action": "Press F5. Wait for the page to load. Click '+'. Without clicking anywhere, type the term.",
+          "data": "Object",
+          "expected": "Objective 1: 'Object' is in the search box and the list shows the 'Results' heading with the matches."
+        },
+        {
+          "action": "Click 'Cancel'. Click '+' again without refreshing the page. Without clicking anywhere, type the term.",
+          "data": "Alarm",
+          "expected": "Objective 1: 'Alarm' is in the search box and the list shows the 'Results' heading with the matches."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [],
+      "code_exercised": [
+        "Applications/glass-react/src/components/AddActivityDialog/AddActivityDialog.tsx:AddActivityDialog (search box autoFocus 293-298)"
+      ],
+      "risk_ids": [],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-HP-031",
+      "suite": "Home page",
+      "title": "Add Activities: the pop-up window opened before the Activities are loaded",
+      "objective": [
+        "Opened straight after refreshing the page on a slow network, the pop-up window shows a title and a close button but no search box.",
+        "The body shows a loading circle and 'Loading available activities…'.",
+        "No Cancel or Add button is shown until the list is loaded."
+      ],
+      "test_type": "Edge_Case",
+      "priority": "Low",
+      "precondition": "Setup-11",
+      "steps": [
+        {
+          "action": "Open the browser developer tools. In 'Network', set throttling to 'Slow 3G'. Press F5. Click '+' as soon as it is shown.",
+          "data": "Slow 3G. Record how long the pop-up window showed the loading state.",
+          "expected": "Objective 1: The header shows the title 'Add Activities' and the close button, and no search box.\nObjective 2: The body shows a loading circle and 'Loading available activities…'.\nObjective 3: No 'Cancel' or 'Add Activities' button is shown."
+        },
+        {
+          "action": "Wait until the list is loaded.",
+          "data": "",
+          "expected": "Objective 3: The search box, 'Cancel' and the disabled 'Add Activities' button appear."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Home page|21"
+      ],
+      "code_exercised": [
+        "Applications/glass-react/src/components/AddActivityDialog/AddActivityDialog.tsx:AddActivityDialog (loading 96-114, actions 279, search 280-310)"
+      ],
+      "risk_ids": [],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": "Developer tools: simulate - slow the network; no manual action makes the list load slowly. Turn the throttling off afterwards."
+    },
+    {
+      "id": "GLASS-HP-032",
+      "suite": "Home page",
+      "title": "Add Activities: a user with no saved Activities starts with Alarm",
+      "objective": [
+        "A user who has never saved Activities lands on the 'Alarm' Activity, not an empty shell.",
+        "The left navigation bar shows 'Alarm' only."
+      ],
+      "test_type": "Edge_Case",
+      "priority": "Normal",
+      "precondition": "Setup-10",
+      "steps": [
+        {
+          "action": "Sign out. Sign in as a user who has never saved an Activity layout.",
+          "data": "Setup method needed: a user, or a way to clear one user's saved Activities, so that the user has no saved Activity layout. Only 'glass' and 'operator' exist, and both have signed in.",
+          "expected": "Objective 1: The 'Alarm' Activity is shown with its content.\nObjective 2: The left navigation bar shows only 'Alarm'."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Home page|21"
+      ],
+      "code_exercised": [
+        "Applications/glass-react/src/services/activityService.ts:initializeAsync (84-89), trySetDefaultActivity (93-106)"
+      ],
+      "risk_ids": [],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-HP-033",
+      "suite": "Home page",
+      "title": "Settings icon: hover label, full-page Settings view and alphabetical tabs",
+      "objective": [
+        "Hovering the Settings icon of the collapsed bar shows 'Settings'.",
+        "Clicking it opens a full-page Settings view, not a fly-out menu.",
+        "The Settings tabs are listed alphabetically: 'Alarms', 'Contexts', 'Logging', 'Rules', 'Streaming', 'Sub-Systems'."
+      ],
+      "test_type": "Positive",
+      "priority": "High",
+      "precondition": "Setup-11",
+      "steps": [
+        {
+          "action": "Click the sidebar-collapse icon if the bar is expanded. Hover the Settings icon.",
+          "data": "",
+          "expected": "Objective 1: The tooltip reads 'Settings'."
+        },
+        {
+          "action": "Click the Settings icon.",
+          "data": "",
+          "expected": "Objective 2: A full-page Settings view replaces the Activity. No fly-out menu opens. The Settings icon is highlighted."
+        },
+        {
+          "action": "Read the list of Settings tabs.",
+          "data": "",
+          "expected": "Objective 3: The tabs are 'Alarms', 'Contexts', 'Logging', 'Rules', 'Streaming' and 'Sub-Systems', in that order."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Home page|27"
+      ],
+      "code_exercised": [
+        "Applications/glass-react/src/components/Sidebar/Sidebar.tsx:Sidebar (Settings row 257-268)",
+        "Applications/glass-react/src/components/SettingsView/SettingsView.tsx:SettingsView (tabs 102-120)",
+        "Applications/glass-react/src/contexts/WebComponentsProvider.tsx:getSettingsWebComponents (41-47)"
+      ],
+      "risk_ids": [],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-HP-034",
+      "suite": "Home page",
+      "title": "Settings icon: grayed out and inert for a non-administrator",
+      "objective": [
+        "For a non-administrator, the Settings row is drawn faded and shows the 'not-allowed' cursor.",
+        "Hovering it shows 'Administrator access required.' while the bar is collapsed and while it is expanded.",
+        "Clicking it does nothing: Settings does not open and the current Activity stays on screen."
+      ],
+      "test_type": "Negative",
+      "priority": "High",
+      "precondition": "Setup-13",
+      "steps": [
+        {
+          "action": "Click the sidebar-collapse icon if the bar is expanded. Look at the Settings icon. Move the pointer over it.",
+          "data": "",
+          "expected": "Objective 1: The Settings row is faded, and the pointer shows the 'not-allowed' cursor."
+        },
+        {
+          "action": "Hover the Settings icon.",
+          "data": "",
+          "expected": "Objective 2: The tooltip reads 'Administrator access required.'."
+        },
+        {
+          "action": "Click the sidebar-expand icon. Hover the 'Settings' row.",
+          "data": "",
+          "expected": "Objective 2: The tooltip reads 'Administrator access required.' although the name 'Settings' is visible."
+        },
+        {
+          "action": "Click the 'Settings' row.",
+          "data": "",
+          "expected": "Objective 3: Settings does not open and the current Activity stays on screen."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Home page|27"
+      ],
+      "code_exercised": [
+        "Applications/glass-react/src/components/Sidebar/Sidebar.tsx:NavRow (disabled 37-71, tooltip 42), Sidebar (Settings row 257-268)"
+      ],
+      "risk_ids": [
+        "R13"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-HP-035",
+      "suite": "Home page",
+      "title": "Settings icon: disabled in the side menu for a non-administrator",
+      "objective": [
+        "In a narrow window the left bar is replaced by an 'Open navigation' button in the top bar, whose tooltip reads 'Navigation'.",
+        "For a non-administrator, the 'Settings' row of the side menu is grayed out, shows 'Administrator access required.' on hover and does nothing when clicked.",
+        "For an administrator at the same width, the 'Settings' row is enabled and opens Settings."
+      ],
+      "test_type": "Negative",
+      "priority": "Normal",
+      "precondition": "Setup-13 and Setup-15",
+      "steps": [
+        {
+          "action": "Make the browser window narrower than about 600 pixels by dragging its edge. Hover the 'Open navigation' button in the top bar.",
+          "data": "Width: about 500 pixels. To read a width, open the developer tools in a separate window (Dock side: undock), open 'Elements' and hover the 'html' element.",
+          "expected": "Objective 1: The left bar is not shown. The top bar has an 'Open navigation' button and its tooltip reads 'Navigation'."
+        },
+        {
+          "action": "Click 'Open navigation'.",
+          "data": "",
+          "expected": "Objective 1: A side menu opens with the title 'Glass', the Activities, 'Add Activities', 'Settings' and a 'Close' button."
+        },
+        {
+          "action": "Look at the 'Settings' row of the side menu. Hover it. Click it.",
+          "data": "",
+          "expected": "Objective 2: The 'Settings' row is grayed out and its tooltip reads 'Administrator access required.'. Clicking it does nothing: Settings does not open and the side menu stays open."
+        },
+        {
+          "action": "Click 'Close'. Sign out. Sign in as the administrator at the same window width. Click 'Open navigation'. Click 'Settings'.",
+          "data": "Sign in at https://app.localhost/ui as glass / Firewall1 (administrator)",
+          "expected": "Objective 3: The 'Settings' row is not grayed out. Clicking it closes the side menu and opens the Settings view."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Home page|27"
+      ],
+      "code_exercised": [
+        "Applications/glass-react/src/components/MobileNavDrawer/MobileNavDrawer.tsx:MobileNavDrawer (footer items 62-78)",
+        "TranslatorSdk/Glass.WebFramework.React/src/components/GlassComponents/GlassModernMobileNavDrawer.tsx:FooterActionRow (disabled 204-285), GlassModernMobileNavDrawer (close 406)",
+        "Applications/glass-react/src/components/ApplicationBar/ApplicationBar.tsx:ApplicationBar (Open navigation 223-236)"
+      ],
+      "risk_ids": [
+        "R13"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": "Developer tools: verify - read the window width; no other tool shows it."
+    },
+    {
+      "id": "GLASS-HP-036",
+      "suite": "Home page",
+      "title": "Settings view: reached another way, it shows an 'unavailable' message",
+      "objective": [
+        "When a non-administrator's screen is made to show the Settings view, it shows the message 'Settings are unavailable for this account.' instead of the tabs.",
+        "No Settings tab, form or value is shown behind the message.",
+        "For an administrator the full Settings view shows its tabs."
+      ],
+      "test_type": "Negative",
+      "priority": "High",
+      "precondition": "Setup-13",
+      "steps": [
+        {
+          "action": "Make the Settings view show for the non-administrator.",
+          "data": "Setup method needed: a way to make the Settings view show for a non-administrator. No route does it: the Settings icon, the side menu row and the 'Manage Sub-Systems →' link are all disabled for this account, and the open-Settings state is not kept across a page refresh.",
+          "expected": "Objective 1: The Settings view shows the message 'Settings are unavailable for this account.' and no tab list."
+        },
+        {
+          "action": "Look at the rest of the Settings view.",
+          "data": "",
+          "expected": "Objective 2: No Settings tab, form or value is shown. The message replaces the whole view."
+        },
+        {
+          "action": "Sign out. Sign in as the administrator. Click Settings in the left bar.",
+          "data": "Sign in at https://app.localhost/ui as glass / Firewall1 (administrator)",
+          "expected": "Objective 3: The Settings view shows its tabs, so the message was caused by the account and not by a broken view."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Home page|27"
+      ],
+      "code_exercised": [
+        "Applications/glass-react/src/components/SettingsView/SettingsView.tsx:SettingsView (guard 43-49)",
+        "Applications/glass-react/src/contexts/ActivitiesProvider.tsx:showSettingsAsync (369-377)"
+      ],
+      "risk_ids": [
+        "R13"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-HP-037",
+      "suite": "Home page",
+      "title": "Settings: a window-level request to open a Settings page is refused",
+      "objective": [
+        "For a non-administrator, a window-level request to open a Settings page is ignored: no Settings Activity is created or focused and the current Activity is unchanged.",
+        "The same kind of request for a page that is not a Settings page, 'Context Viewer', opens it as normal.",
+        "For an administrator, the request for a Settings page opens it."
+      ],
+      "test_type": "Negative",
+      "priority": "High",
+      "precondition": "Setup-13",
+      "steps": [
+        {
+          "action": "Open the browser console. Click 'Alarm'. Run the command.",
+          "data": "window.dispatchEvent(new CustomEvent('glass:activity:open-by-component-id', { detail: { componentId: 'SubSystemSettingsView' } }))",
+          "expected": "Objective 1: Nothing happens. No Settings Activity is added to the bar, none is selected and 'Alarm' stays on screen."
+        },
+        {
+          "action": "Click the 'x' of 'Context Viewer'. Run the command.",
+          "data": "window.dispatchEvent(new CustomEvent('glass:activity:open-by-component-id', { detail: { componentId: 'ContextViewerActivity' } }))",
+          "expected": "Objective 2: 'Context Viewer' is added to the bar and is selected, and its content is shown."
+        },
+        {
+          "action": "Sign out. Sign in as the administrator. Open the browser console. Run the first command again.",
+          "data": "Sign in at https://app.localhost/ui as glass / Firewall1 (administrator)\nCommand of step 1",
+          "expected": "Objective 3: The Sub-Systems settings open."
+        }
+      ],
+      "cleanup": [
+        {
+          "action": "Drag the icons into the order Alarm, Context Viewer, Object Navigator. Remove any Settings Activity from the bar.",
+          "data": "",
+          "expected": "The bar shows 'Alarm', 'Context Viewer' and 'Object Navigator' in that order."
+        }
+      ],
+      "requirement_ids": [
+        "Home page|27"
+      ],
+      "code_exercised": [
+        "Applications/glass-react/src/contexts/openActivityByComponentId.ts:resolveOpenActivityByComponentIdAction (211-241)",
+        "Applications/glass-react/src/contexts/ActivitiesProvider.tsx:open-by-component-id handler (279-311)"
+      ],
+      "risk_ids": [
+        "R13"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": "Developer tools: perform - run the window-level request; any part of the page can raise it, no manual action does."
+    },
+    {
+      "id": "GLASS-HP-038",
+      "suite": "Home page",
+      "title": "Settings view: loading, 'No settings are available' and Retry",
+      "objective": [
+        "While Settings loads on a slow network, it reads 'Loading settings…' until the tabs are ready.",
+        "When no component is discovered, Settings reads 'No settings are available' and 'No components were discovered for this environment.' with 'Retry' and 'Reload page'.",
+        "After the services start again, 'Retry' reads 'Retrying...' and the Settings tabs appear without a page refresh.",
+        "With no component discovered, the 'Add Activities' pop-up window reads 'No activities available'."
+      ],
+      "test_type": "Error_Handling",
+      "priority": "Normal",
+      "precondition": "Setup-12",
+      "steps": [
+        {
+          "action": "Open the browser developer tools. In 'Network', set throttling to 'Slow 3G'. Click Settings.",
+          "data": "Slow 3G",
+          "expected": "Objective 1: 'Loading settings…' is shown until the tabs are ready."
+        },
+        {
+          "action": "Turn throttling off. At the command prompt, stop the services that provide the Settings tabs and the Activities. Press F5. Click Settings.",
+          "data": "docker compose stop webcomponents alarm-manager rule-engine\nData needed: whether these three services provide every Activity and Settings tab; if another service provides one, stop it too",
+          "expected": "Objective 2: Settings reads 'No settings are available' and 'No components were discovered for this environment.' with the buttons 'Retry' and 'Reload page'."
+        },
+        {
+          "action": "Click '+' in the left bar.",
+          "data": "",
+          "expected": "Objective 4: The pop-up window reads 'No activities available'."
+        },
+        {
+          "action": "Click 'Cancel'. At the command prompt, start the services. Click 'Retry'.",
+          "data": "docker compose start webcomponents alarm-manager rule-engine",
+          "expected": "Objective 3: The button reads 'Retrying...' and then the Settings tabs appear, without a page refresh."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Home page|27",
+        "Home page|21"
+      ],
+      "code_exercised": [
+        "Applications/glass-react/src/components/SettingsView/SettingsView.tsx:SettingsView (loading 54-60, none 62-100)",
+        "Applications/glass-react/src/contexts/WebComponentsProvider.tsx:refreshWebComponents (55-72)",
+        "Applications/glass-react/src/components/AddActivityDialog/AddActivityDialog.tsx:AddActivityDialog (empty 115-118)",
+        "Applications/glass-react/src/components/AddActivityDialog/addActivityStrings.ts:emptyStateTitle (450-453)"
+      ],
+      "risk_ids": [
+        "R14"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": "Developer tools: simulate - slow the network; no manual action does it. Turn the throttling off afterwards."
+    },
+    {
+      "id": "GLASS-HP-039",
+      "suite": "Home page",
+      "title": "Narrow window: the side menu opens, lists the Activities and closes",
+      "objective": [
+        "In a narrow window, 'Open navigation' opens a side menu that lists 'Alarm', 'Context Viewer' and 'Object Navigator', then 'Add Activities' and 'Settings'.",
+        "Clicking an Activity shows it and closes the side menu; 'Close' closes the side menu.",
+        "The 'Remove <name>' button removes an Activity and leaves the side menu open.",
+        "'Add Activities' closes the side menu and opens the Add Activities pop-up window."
+      ],
+      "test_type": "Positive",
+      "priority": "Normal",
+      "precondition": "Setup-11 and Setup-15",
+      "steps": [
+        {
+          "action": "Make the browser window narrower than about 600 pixels by dragging its edge. Click 'Open navigation'.",
+          "data": "Width: about 500 pixels",
+          "expected": "Objective 1: A side menu opens with 'Alarm', 'Context Viewer' and 'Object Navigator' in the list, then 'Add Activities' and 'Settings'. The selected Activity is highlighted."
+        },
+        {
+          "action": "Click 'Object Navigator'.",
+          "data": "",
+          "expected": "Objective 2: The side menu closes and 'Object Navigator' is shown."
+        },
+        {
+          "action": "Click 'Open navigation'. Click 'Close'.",
+          "data": "",
+          "expected": "Objective 2: The side menu closes and 'Object Navigator' stays shown."
+        },
+        {
+          "action": "Click 'Open navigation'. Click the 'Remove Context Viewer' button.",
+          "data": "",
+          "expected": "Objective 3: 'Context Viewer' is removed from the list and the side menu stays open."
+        },
+        {
+          "action": "Click 'Add Activities'.",
+          "data": "",
+          "expected": "Objective 4: The side menu closes and the 'Add Activities' pop-up window opens."
+        }
+      ],
+      "cleanup": [
+        {
+          "action": "Click 'Cancel'. Click '+'. Select 'Context Viewer'. Click 'Add 1 Activity'. Drag the icons into the order Alarm, Context Viewer, Object Navigator.",
+          "data": "",
+          "expected": "The bar shows 'Alarm', 'Context Viewer' and 'Object Navigator' in that order."
+        }
+      ],
+      "requirement_ids": [
+        "Home page|27",
+        "Home page|21"
+      ],
+      "code_exercised": [
+        "Applications/glass-react/src/components/MobileNavDrawer/MobileNavDrawer.tsx:MobileNavDrawer (28-91)",
+        "TranslatorSdk/Glass.WebFramework.React/src/components/GlassComponents/GlassModernMobileNavDrawer.tsx:GlassModernMobileNavDrawer (342-470), NavItemRow (89-200)",
+        "Applications/glass-react/src/components/ApplicationBar/ApplicationBar.tsx:ApplicationBar (Open navigation 223-236)"
+      ],
+      "risk_ids": [],
+      "replaces": [],
+      "new": true,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-HP-040",
+      "suite": "Home page",
+      "title": "Username menu: entries in order and the header with initials and name",
+      "objective": [
+        "Clicking the user icon opens a menu with 'Theme', 'Help', 'Send feedback', 'About' and 'Log out', in that order.",
+        "The menu header shows the user's initials and name: 'G' and 'glass' for the administrator.",
+        "The menu header shows 'O' and 'operator' for the non-administrator."
+      ],
+      "test_type": "Positive",
+      "priority": "High",
+      "precondition": "Setup-10",
+      "steps": [
+        {
+          "action": "Click the user icon at the right of the top bar.",
+          "data": "",
+          "expected": "Objective 1: The menu lists 'Theme', 'Help', 'Send feedback', 'About' and 'Log out', in that order.\nObjective 2: The header shows the avatar 'G' and the name 'glass'.\nIf the line under the name reads 'Operator' for the administrator account, record a user-confusion issue: it names a role the account does not have."
+        },
+        {
+          "action": "Click the user icon again to close the menu. Open it, click 'Log out'. Sign in as the operator. Click the user icon.",
+          "data": "Sign in at https://app.localhost/ui as operator / Firewall1 (not an administrator)",
+          "expected": "Objective 3: The header shows the avatar 'O' and the name 'operator'."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Home page|13"
+      ],
+      "code_exercised": [
+        "Applications/glass-react/src/components/ApplicationBar/AccountMenu.tsx:AccountMenu (initials 34-38, header 84-100, entries 150-176)"
+      ],
+      "risk_ids": [],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-HP-041",
+      "suite": "Home page",
+      "title": "Username menu - Theme: switch between Light and Dark on every screen",
+      "objective": [
+        "The Theme row offers 'Light' and 'Dark', and choosing the other one changes the whole shell at once.",
+        "The theme is applied to an Activity, Settings > Sub-Systems and the 'Add Activities' pop-up window.",
+        "In both themes, a selected row, the 'Already Added' badge and the highlighted background of an open Activity are readable in the pop-up window.",
+        "After refreshing the page, the theme that was chosen is still applied."
+      ],
+      "test_type": "Edge_Case",
+      "priority": "Normal",
+      "precondition": "Setup-11",
+      "steps": [
+        {
+          "action": "Click the user icon. Look at the Theme row. Click the theme button that is not selected.",
+          "data": "Record the starting theme.",
+          "expected": "Objective 1: The Theme row shows the buttons 'Light' and 'Dark', one selected. After the click the other is selected and the whole shell changes theme at once."
+        },
+        {
+          "action": "Click 'Alarm'. Go to Settings > Sub-Systems.",
+          "data": "",
+          "expected": "Objective 2: The Activity and the Settings view use the new theme."
+        },
+        {
+          "action": "Click '+'. Click the 'Context Viewer' row. Look at the rows.",
+          "data": "",
+          "expected": "Objective 2: The 'Add Activities' pop-up window uses the new theme.\nObjective 3: The accent ring of the selected row, the 'Already Added' badge and the background of the open 'Alarm' row are readable."
+        },
+        {
+          "action": "Click 'Cancel'. Click the user icon. Switch back to the starting theme. Click '+'. Click the 'Context Viewer' row.",
+          "data": "",
+          "expected": "Objective 3: In the starting theme, the ring, the badge and the background are readable too."
+        },
+        {
+          "action": "Click 'Cancel'. Switch to the other theme again. Press F5.",
+          "data": "",
+          "expected": "Objective 4: After refreshing the page, the other theme is still applied."
+        }
+      ],
+      "cleanup": [
+        {
+          "action": "Click 'Cancel'. Switch to the starting theme.",
+          "data": "",
+          "expected": "The shell uses the starting theme."
+        }
+      ],
+      "requirement_ids": [
+        "Home page|14"
+      ],
+      "code_exercised": [
+        "Applications/glass-react/src/components/ApplicationBar/AccountMenu.tsx:AccountMenu (theme row 103-145)",
+        "Applications/glass-react/src/routesWrapper.tsx:RoutesWrapper (saved mode 306)",
+        "Applications/glass-react/src/components/AddActivityDialog/AddActivityDialog.tsx:AddActivityDialog (ring 180, badge 241-247, open background 165)"
+      ],
+      "risk_ids": [],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-HP-042",
+      "suite": "Home page",
+      "title": "Username menu: Help and Send feedback open their pages in new browser tabs",
+      "objective": [
+        "'Help' opens the Glass User Guide page in a new browser tab and the Glass tab stays open.",
+        "'Send feedback' opens the Milestone AHA feedback page in a new browser tab and the Glass tab stays open."
+      ],
+      "test_type": "Positive",
+      "priority": "Low",
+      "precondition": "Setup-10",
+      "steps": [
+        {
+          "action": "Click the user icon. Click 'Help'.",
+          "data": "Help page: https://app.localhost/ui/docs/",
+          "expected": "Objective 1: The menu closes. A new browser tab opens with the Glass User Guide page, and the Glass tab is still open.\nIf the new tab shows an error page or no content, record a defect."
+        },
+        {
+          "action": "Close the new tab. Click the user icon. Click 'Send feedback'.",
+          "data": "Feedback page: https://milestone-us.ideas.aha.io",
+          "expected": "Objective 2: The menu closes. A new browser tab opens with the Milestone AHA feedback page, and the Glass tab is still open.\nIf the new tab shows an error page or no content, record a defect."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Home page|15",
+        "Home page|16"
+      ],
+      "code_exercised": [
+        "Applications/glass-react/src/components/ApplicationBar/AccountMenu.tsx:AccountMenu (Help and Send feedback 151-152)"
+      ],
+      "risk_ids": [],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-HP-043",
+      "suite": "Home page",
+      "title": "Username menu - About: pop-up window, service sections and details",
+      "objective": [
+        "'About' opens a pop-up window titled 'About Glass' that shows 'GLASS' and 'Physical Security Information Management'.",
+        "The pop-up window has the sections 'Registered Translator Services' and 'Registered Infrastructure Services'; each row shows an icon, the service name and its version, or an em dash when the version is unknown.",
+        "Expanding a translator service row shows its Capabilities, its Object Definitions, each with a 'Service' or 'Sub-System' label, and its Registered Web Components.",
+        "Expanding an infrastructure service row that exposes objects lists its Object Definitions; a service that exposes nothing reads 'No capabilities, object definitions, or components registered.'.",
+        "A Registered Web Component shows its name, its contract chips, its plugin version when published, and 'Requires:' and 'Objects:' lines when it has them.",
+        "The pop-up window ends with a copyright line, and 'Close' closes it."
+      ],
+      "test_type": "Positive",
+      "priority": "Normal",
+      "precondition": "Setup-11",
+      "steps": [
+        {
+          "action": "Click the user icon. Click 'About'.",
+          "data": "",
+          "expected": "Objective 1: A pop-up window titled 'About Glass' opens with 'GLASS' and 'Physical Security Information Management'."
+        },
+        {
+          "action": "Read the two sections of the pop-up window.",
+          "data": "",
+          "expected": "Objective 2: 'Registered Translator Services' and 'Registered Infrastructure Services' list each service with an icon, its name and its version. Record each name and version; an em dash marks an unknown version."
+        },
+        {
+          "action": "Click a translator service row, for example 'Translator XProtect'.",
+          "data": "",
+          "expected": "Objective 3: The row expands and shows 'Capabilities', 'Object Definitions' with a 'Service' or 'Sub-System' label on each, and 'Registered Web Components'. Each object definition lists its capabilities, commands and states where it has them."
+        },
+        {
+          "action": "Click an infrastructure service row that exposes objects.",
+          "data": "Data needed: the infrastructure services of this environment that expose objects, for example Rule Engine (Rule) or Configuration (Context)",
+          "expected": "Objective 4: The row expands and lists its Object Definitions."
+        },
+        {
+          "action": "Click an infrastructure service row that exposes nothing.",
+          "data": "Data needed: an infrastructure service that exposes no capabilities, object definitions or components",
+          "expected": "Objective 4: The row expands and reads 'No capabilities, object definitions, or components registered.'."
+        },
+        {
+          "action": "In an expanded row, read a Registered Web Component entry.",
+          "data": "",
+          "expected": "Objective 5: The entry shows the component name, chips from 'Activity', 'Object', 'Context' and 'Settings', the plugin version when one is published, and 'Requires:' and 'Objects:' lines when the entry has them."
+        },
+        {
+          "action": "Scroll to the end of the pop-up window. Click 'Close'.",
+          "data": "",
+          "expected": "Objective 6: The last text reads '© <year> Glass Security Platform. All rights reserved.' and 'Close' closes the pop-up window."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Home page|17"
+      ],
+      "code_exercised": [
+        "Applications/glass-react/src/components/AboutDialog/AboutDialog.tsx:AboutDialog (header 103-111, sections 146-174, copyright 178-181), ExpandableServiceRow (194-535), getContractLabel (545-553)"
+      ],
+      "risk_ids": [],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-HP-044",
+      "suite": "Home page",
+      "title": "Username menu - About: versions listed; a stopped service drops out",
+      "objective": [
+        "Every service registered in the environment is listed in About with its version.",
+        "After a service stops, it is no longer listed once Glass next reads the registered services: after the next silent token renewal or a page refresh.",
+        "After the service starts again, it is listed again with its version after the next renewal or a page refresh."
+      ],
+      "test_type": "Edge_Case",
+      "priority": "Low",
+      "precondition": "Setup-12",
+      "steps": [
+        {
+          "action": "At the command prompt, list the running services.",
+          "data": "docker compose ps",
+          "expected": "Setup step: the running services are listed. Record their names."
+        },
+        {
+          "action": "Click the user icon. Click 'About'. Compare the services with the list of step 1. Close the pop-up window.",
+          "data": "",
+          "expected": "Objective 1: Every registered service is listed with a version. Record any service with an em dash, which marks an unknown version."
+        },
+        {
+          "action": "At the command prompt, stop the Rule Engine service. Click the user icon. Click 'About' at once.",
+          "data": "docker compose stop rule-engine",
+          "expected": "Objective 2: Record whether 'Rule Engine' is still listed.\nIf 'Rule Engine' is still listed, record a user-confusion issue: the list looks live but is up to 4 minutes old."
+        },
+        {
+          "action": "Close the pop-up window. Wait for the line 'Glass Token was renewed!' in the browser console, or press F5. Open 'About'.",
+          "data": "A renewal happens about every 4 minutes. Developer tools: F12, 'Console'.",
+          "expected": "Objective 2: 'Rule Engine' is no longer listed."
+        },
+        {
+          "action": "At the command prompt, start the Rule Engine service. Wait for the next 'Glass Token was renewed!' line, or press F5. Open 'About'.",
+          "data": "docker compose start rule-engine",
+          "expected": "Objective 3: 'Rule Engine' is listed again with its version."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Home page|17"
+      ],
+      "code_exercised": [
+        "TranslatorSdk/Glass.WebFramework/src/services/registrationService.ts:RegistrationService (refresh at login 59-110)",
+        "Applications/glass-react/src/contexts/ServicesInstancesProvider.tsx:ServicesInstancesProvider (164-204)",
+        "Applications/glass-react/src/components/AboutDialog/AboutDialog.tsx:AboutDialog (146-174)"
+      ],
+      "risk_ids": [
+        "R40"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": "Developer tools: verify - read the console line that marks a renewal; no manual action shows it."
+    },
+    {
+      "id": "GLASS-HP-045",
+      "suite": "Home page",
+      "title": "Username menu - Log out: Back and the address do not reopen the session",
+      "objective": [
+        "'Log out' signs the user out and shows the sign-in page.",
+        "The browser Back button does not return to an authenticated page.",
+        "Opening the Glass address again shows the sign-in page and no protected data."
+      ],
+      "test_type": "Error_Handling",
+      "priority": "High",
+      "precondition": "Setup-10",
+      "steps": [
+        {
+          "action": "Click the user icon. Click 'Log out'.",
+          "data": "Address of the signed-in page: https://app.localhost/ui",
+          "expected": "Objective 1: The user is signed out and the sign-in page is shown."
+        },
+        {
+          "action": "Click the browser Back button.",
+          "data": "",
+          "expected": "Objective 2: The sign-in page, or a prompt to sign in again, is shown. No Activity is shown."
+        },
+        {
+          "action": "Type the Glass address in the address bar and press Enter.",
+          "data": "https://app.localhost/ui",
+          "expected": "Objective 3: The sign-in page is shown and no Activity, count or sub-system status is shown."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Home page|18"
+      ],
+      "code_exercised": [
+        "Applications/glass-react/src/components/ApplicationBar/AccountMenu.tsx:AccountMenu (Log out 169-176)",
+        "Applications/glass-react/src/contexts/AuthenticationProvider.tsx:logout (321-324)"
+      ],
+      "risk_ids": [],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-HP-046",
+      "suite": "Home page",
+      "title": "Top bar: the controls and their order",
+      "objective": [
+        "The top bar shows, from left to right, the Active Alarms count, the Sub-System Status icon, the date and time, and the user icon."
+      ],
+      "test_type": "Regression",
+      "priority": "Low",
+      "precondition": "Setup-11",
+      "steps": [
+        {
+          "action": "Maximize the browser window. Look at the top bar from left to right.",
+          "data": "",
+          "expected": "Objective 1: The top bar shows 'Active Alarms: <n>', the Sub-System Status icon, the clock with the date, and the user icon, in that order."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Home page|9",
+        "Home page|10",
+        "Home page|11",
+        "Home page|12"
+      ],
+      "code_exercised": [
+        "Applications/glass-react/src/components/ApplicationBar/ApplicationBar.tsx:ApplicationBar (zones 241-302; Logs, Chat and Notifications commented out 247-268)"
+      ],
+      "risk_ids": [],
+      "replaces": [],
+      "new": true,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-HP-047",
+      "suite": "Home page",
+      "title": "Session - Token renewal: one silent renewal per access-token lifetime",
+      "objective": [
+        "About 1 minute before the access token expires, Glass renews it silently: the console logs 'Glass Token will expire soon. Renewing token...' and then 'Glass Token was renewed!', about every 4 minutes.",
+        "Each renewal makes one request to the identity provider's token address, never several within the same minute.",
+        "No 'Session Timeout' pop-up window appears, and requests made across a renewal keep succeeding."
+      ],
+      "test_type": "Regression",
+      "priority": "Normal",
+      "precondition": "Setup-11",
+      "steps": [
+        {
+          "action": "Press F12. In the developer tools, open 'Console'. Open 'Network' in a second panel or switch to it, and enter 'openid-connect/token' in its filter.",
+          "data": "Glass renews the access token silently about 1 minute before it expires. The access token lasts 300 seconds, so a renewal happens about every 4 minutes.",
+          "expected": "Setup step: the console and the filtered Network list are open and empty of renewal lines."
+        },
+        {
+          "action": "Leave the application open and idle for 10 minutes.",
+          "data": "",
+          "expected": "Objective 1: For each renewal the console logs 'Glass Token will expire soon. Renewing token...' once, then 'Glass Token was renewed!', about 4 minutes apart.\nObjective 2: Each renewal adds one request to the token address; there are never several within the same minute.\nObjective 3: No 'Session Timeout' pop-up window appears."
+        },
+        {
+          "action": "Open each Activity, then the Sub-System Status drop-down, across one more renewal.",
+          "data": "",
+          "expected": "Objective 3: Every request made across the renewal returns a success status in the Network list; none returns 401. The one-request-per-renewal pattern still holds."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Home page|29"
+      ],
+      "code_exercised": [
+        "TranslatorSdk/Glass.WebFramework/src/services/authenticationService.ts:renewWithRetryAsync (253-316), addAccessTokenExpiring (89-92)"
+      ],
+      "risk_ids": [
+        "R8"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": "Developer tools: verify - read the console lines and the token requests; no manual action shows them."
+    },
+    {
+      "id": "GLASS-HP-048",
+      "suite": "Home page",
+      "title": "Session - Token renewal: a brief identity-provider outage recovers",
+      "objective": [
+        "When a renewal fails, Glass retries: the console logs 'Failed to renew Glass Token:' and 'Retrying Glass Token renewal in 2000ms (attempt 2 of 4)...', and no pop-up window appears.",
+        "When the identity provider is reachable again before the retries are used up, a later attempt succeeds and the console logs 'Glass Token was renewed!', with no 'Session Timeout' pop-up window and no reload.",
+        "The next renewal succeeds at the first attempt."
+      ],
+      "test_type": "Error_Handling",
+      "priority": "High",
+      "precondition": "Setup-11",
+      "steps": [
+        {
+          "action": "Press F12. In the developer tools, open 'Console'. Wait for the line 'Glass Token was renewed!'.",
+          "data": "Glass renews the access token silently about 1 minute before it expires. The access token lasts 300 seconds, so a renewal happens about every 4 minutes.",
+          "expected": "Setup step: one renewal has completed and no pop-up window was shown."
+        },
+        {
+          "action": "Block the identity provider straight away. Wait for the next renewal. Watch the console.",
+          "data": "Pattern: http://localhost/keycloak/*\nIn the browser developer tools press F12, open 'Network request blocking', add the pattern and turn blocking on. The identity provider is http://localhost/keycloak/realms/glass.",
+          "expected": "Objective 1: The console logs 'Failed to renew Glass Token:' and then 'Retrying Glass Token renewal in 2000ms (attempt 2 of 4)...'. No pop-up window appears."
+        },
+        {
+          "action": "Turn blocking off within 5 seconds of the first retry line. Watch the console and the open Activity.",
+          "data": "",
+          "expected": "Objective 2: A later attempt succeeds: the console logs 'Glass Token was renewed!' and no further retry line. No 'Session Timeout' pop-up window appears at any point, and the open Activity keeps loading data without refreshing the page."
+        },
+        {
+          "action": "Wait for the following renewal.",
+          "data": "",
+          "expected": "Objective 3: The console logs 'Glass Token was renewed!' with no retry line, and the session continues."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Home page|29"
+      ],
+      "code_exercised": [
+        "TranslatorSdk/Glass.WebFramework/src/services/authenticationService.ts:renewWithRetryAsync (253-316, delays 36)"
+      ],
+      "risk_ids": [
+        "R8"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": "Developer tools: simulate - block the identity provider; verify - read the console."
+    },
+    {
+      "id": "GLASS-HP-049",
+      "suite": "Home page",
+      "title": "Session Timeout pop-up window: shown when renewal gives up; stays open",
+      "objective": [
+        "When silent renewal gives up, a blocking pop-up window titled 'Session Timeout' reads 'Your session has expired requiring you to sign in again.', and Glass does not go to the identity provider by itself.",
+        "The pop-up window cannot be dismissed: it has no close button, a click outside it is ignored, Escape does nothing, and it offers only 'Sign in'.",
+        "When the access token itself then expires, the pop-up window still reads 'Session Timeout' and no second pop-up window appears.",
+        "After the block is removed and the page is refreshed, Glass goes to the identity provider, the shell loads, and no 'Session Timeout' pop-up window is left."
+      ],
+      "test_type": "Positive",
+      "priority": "High",
+      "precondition": "Setup-11",
+      "steps": [
+        {
+          "action": "Block the identity provider. Wait until the pop-up window appears. Do not click anything. Record how long it took.",
+          "data": "Pattern: http://localhost/keycloak/*\nIn the browser developer tools press F12, open 'Network request blocking', add the pattern and turn blocking on. The identity provider is http://localhost/keycloak/realms/glass.\nGlass renews the access token silently about 1 minute before it expires. The access token lasts 300 seconds, so a renewal happens about every 4 minutes.",
+          "expected": "Objective 1: The pop-up window 'Session Timeout' reads 'Your session has expired requiring you to sign in again.'. The browser is still on the Glass page; it was not sent to the identity provider. Record how long it took."
+        },
+        {
+          "action": "Click outside the pop-up window. Press Escape. Look for a close button.",
+          "data": "",
+          "expected": "Objective 2: The pop-up window stays. It has no close button, and 'Sign in' is its only action. The shell behind it cannot be used."
+        },
+        {
+          "action": "Wait until the access token expires, about 30 seconds after the pop-up window appeared. Do not click anything.",
+          "data": "",
+          "expected": "Objective 3: The pop-up window still reads 'Session Timeout'. It does not change its title or appear a second time."
+        },
+        {
+          "action": "Turn blocking off. Press F5. Sign in as glass if asked.",
+          "data": "Sign in at https://app.localhost/ui as glass / Firewall1 (administrator)",
+          "expected": "Objective 4: The browser goes to the identity provider, or straight back to Glass if its session is active. The shell loads with its data and no 'Session Timeout' pop-up window is left on screen."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Home page|29"
+      ],
+      "code_exercised": [
+        "Applications/glass-react/src/components/SessionDialog/SessionDialog.tsx:SessionDialog (copy 22-33, not dismissable 97-117)",
+        "Applications/glass-react/src/components/SessionDialog/sessionDialogReason.ts:nextSessionDialogReason (164-194)",
+        "Applications/glass-react/src/routesWrapper.tsx:RoutesWrapper (applySignal 312-315, handlers 320-337)",
+        "TranslatorSdk/Glass.WebFramework/src/services/authenticationService.ts:renewWithRetryAsync (305-312), addAccessTokenExpired (94-103)"
+      ],
+      "risk_ids": [
+        "R8"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": "Developer tools: simulate - block the identity provider; no manual action makes silent renewal fail."
+    },
+    {
+      "id": "GLASS-HP-050",
+      "suite": "Home page",
+      "title": "Session Timeout pop-up window: signing in again, Back, Enter, self-closing",
+      "objective": [
+        "The 'Sign in' button has the focus, so pressing Enter starts the sign-in.",
+        "After 'Sign in' is clicked and the Back button is pressed at the identity provider's login page without signing in, Glass shows the pop-up window with 'Sign in' enabled, not stuck on 'Signing in…', and no error text.",
+        "After the user signs in again, the pop-up window closes by itself, requests succeed, and no new pop-up window appears in the next minute."
+      ],
+      "test_type": "Edge_Case",
+      "priority": "Normal",
+      "precondition": "Setup-11",
+      "steps": [
+        {
+          "action": "Block the identity provider. Wait until the 'Session Timeout' pop-up window appears. Turn blocking off.",
+          "data": "Pattern: http://localhost/keycloak/*\nIn the browser developer tools press F12, open 'Network request blocking', add the pattern and turn blocking on. The identity provider is http://localhost/keycloak/realms/glass.\nGlass renews the access token silently about 1 minute before it expires. The access token lasts 300 seconds, so a renewal happens about every 4 minutes.",
+          "expected": "Setup step: the pop-up window 'Session Timeout' is on screen and blocking is off."
+        },
+        {
+          "action": "Click 'Sign in'. At the identity provider's login page, click the browser Back button without signing in.",
+          "data": "Setup method needed: a way to end the identity provider's own session without ending the Glass tab, so that its login page is shown; with an active session it returns to Glass at once and Back cannot be tested",
+          "expected": "Objective 2: Glass is shown again with the pop-up window still up. The 'Sign in' button is enabled and does not read 'Signing in…'. No error text is shown."
+        },
+        {
+          "action": "Press Enter.",
+          "data": "",
+          "expected": "Objective 1: The browser goes to the identity provider, as if 'Sign in' were clicked."
+        },
+        {
+          "action": "Sign in at the identity provider.",
+          "data": "Sign in as glass / Firewall1 (administrator)",
+          "expected": "Objective 3: Glass is shown again and the pop-up window is gone."
+        },
+        {
+          "action": "Use the application straight away: click each Activity and open the Sub-System Status drop-down.",
+          "data": "",
+          "expected": "Objective 3: Each view loads its data and the drop-down lists the sub-systems. No session pop-up window is shown."
+        },
+        {
+          "action": "Keep watching for 1 minute without clicking.",
+          "data": "",
+          "expected": "Objective 3: No pop-up window appears."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Home page|29"
+      ],
+      "code_exercised": [
+        "Applications/glass-react/src/components/SessionDialog/SessionDialog.tsx:SessionDialog (focus 65-73, onSignIn 76-91)",
+        "Applications/glass-react/src/components/SessionDialog/sessionDialogReason.ts:nextSessionDialogReason (authenticated 174)",
+        "Applications/glass-react/src/routesWrapper.tsx:RoutesWrapper (status handler 333-337)"
+      ],
+      "risk_ids": [
+        "R8"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": "Developer tools: simulate - block the identity provider; no manual action makes silent renewal fail."
+    },
+    {
+      "id": "GLASS-HP-051",
+      "suite": "Home page",
+      "title": "Session Timeout pop-up window: sign-in service unreachable on 'Sign in'",
+      "objective": [
+        "With the identity provider unreachable, clicking 'Sign in' shows 'Could not reach the sign-in service. Check your connection and try again.' and the 'Sign in' button is enabled again.",
+        "After the identity provider is reachable again, clicking 'Sign in' redirects to it and the sign-in can be completed."
+      ],
+      "test_type": "Error_Handling",
+      "priority": "Normal",
+      "precondition": "Setup-11",
+      "steps": [
+        {
+          "action": "Press F5 straight after sign-in, once the shell has loaded. Within about 3 minutes, before the first renewal, block the identity provider. Wait until the 'Session Timeout' pop-up window appears. Turn blocking off.",
+          "data": "Pattern: http://localhost/keycloak/*\nIn the browser developer tools press F12, open 'Network request blocking', add the pattern and turn blocking on. The identity provider is http://localhost/keycloak/realms/glass.\nThe page refresh matters: once the page has read the identity provider's settings, 'Sign in' goes to the blocked address and the browser shows its own error page instead of the pop-up window message.\nGlass renews the access token silently about 1 minute before it expires. The access token lasts 300 seconds, so a renewal happens about every 4 minutes.",
+          "expected": "Setup step: the pop-up window 'Session Timeout' is on screen and blocking is off."
+        },
+        {
+          "action": "Turn blocking on again. Click 'Sign in'.",
+          "data": "Pattern: http://localhost/keycloak/*",
+          "expected": "Objective 1: The pop-up window shows 'Could not reach the sign-in service. Check your connection and try again.' and the 'Sign in' button is enabled."
+        },
+        {
+          "action": "Turn blocking off. Click 'Sign in'. Sign in at the identity provider.",
+          "data": "Sign in as glass / Firewall1 (administrator)",
+          "expected": "Objective 2: The browser goes to the identity provider, the sign-in completes and the shell loads with no pop-up window."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Home page|29",
+        "Home page|30"
+      ],
+      "code_exercised": [
+        "Applications/glass-react/src/components/SessionDialog/SessionDialog.tsx:SessionDialog (onSignIn 76-91, error text 123-127)",
+        "TranslatorSdk/Glass.WebFramework/src/services/authenticationService.ts:reauthenticateAsync (187-)"
+      ],
+      "risk_ids": [
+        "R8"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": "Developer tools: simulate - block the identity provider."
+    },
+    {
+      "id": "GLASS-HP-052",
+      "suite": "Home page",
+      "title": "Sign-in Failed pop-up window: a failed sign-in is reported, not relabeled",
+      "objective": [
+        "A sign-in that fails shows a blocking pop-up window titled 'Sign-in Failed' that reads 'Sign-in could not be completed. Please try again.', cannot be dismissed and offers one 'Sign in' action.",
+        "Left on screen for a minute, the pop-up window still reads 'Sign-in Failed' and is not relabeled 'Session Timeout'.",
+        "With the identity provider unreachable, clicking 'Sign in' shows 'Could not reach the sign-in service. Check your connection and try again.' and the button is enabled again.",
+        "When a session expired first and a sign-in then fails, the pop-up window reads 'Sign-in Failed'."
+      ],
+      "test_type": "Error_Handling",
+      "priority": "Normal",
+      "precondition": "Setup-10",
+      "steps": [
+        {
+          "action": "Make the sign-in fail: open the sign-in return address with a wrong value.",
+          "data": "https://app.localhost/ui/signin-oidc?code=x&state=x\nSetup method needed: confirm that a wrong 'state' value makes the sign-in fail; the old test only says to corrupt the 'state' or 'code' value of the return address. Record the method used.",
+          "expected": "Objective 1: A pop-up window titled 'Sign-in Failed' reads 'Sign-in could not be completed. Please try again.'."
+        },
+        {
+          "action": "Click outside the pop-up window. Press Escape. Look for a close button.",
+          "data": "",
+          "expected": "Objective 1: The pop-up window stays. It has no close button and 'Sign in' is its only action."
+        },
+        {
+          "action": "Leave the pop-up window for 1 minute without touching it.",
+          "data": "",
+          "expected": "Objective 2: The pop-up window still reads 'Sign-in Failed'."
+        },
+        {
+          "action": "Block the identity provider. Click 'Sign in'.",
+          "data": "Pattern: http://localhost/keycloak/*\nIn the browser developer tools press F12, open 'Network request blocking', add the pattern and turn blocking on. The identity provider is http://localhost/keycloak/realms/glass.",
+          "expected": "Objective 3: The pop-up window shows 'Could not reach the sign-in service. Check your connection and try again.' and the 'Sign in' button is enabled."
+        },
+        {
+          "action": "Turn blocking off. Open the Glass address in a new tab and sign in. Block the identity provider again and wait until 'Session Timeout' shows. Turn blocking off. Open the sign-in return address of step 1.",
+          "data": "Sign in at https://app.localhost/ui as glass / Firewall1 (administrator)\nSign-in return address of step 1",
+          "expected": "Objective 4: The pop-up window reads 'Sign-in Failed', not 'Session Timeout'."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Home page|30",
+        "Home page|29"
+      ],
+      "code_exercised": [
+        "Applications/glass-react/src/components/SessionDialog/sessionDialogReason.ts:nextSessionDialogReason (177-192)",
+        "Applications/glass-react/src/authentication/OidcLoginRedirect.tsx:OidcLoginRedirect (30-33)",
+        "Applications/glass-react/src/components/SessionDialog/SessionDialog.tsx:SessionDialog (copy 22-33)"
+      ],
+      "risk_ids": [
+        "R8"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": "Developer tools: simulate - block the identity provider. Open flag: the method to make the sign-in callback fail."
+    },
+    {
+      "id": "GLASS-HP-053",
+      "suite": "Home page",
+      "title": "Session: the same user in two browser tabs",
+      "objective": [
+        "An Activity added in one tab does not appear in the other tab, and no icon is duplicated in either.",
+        "An Activity added in one tab is not lost when the other tab saves its own list.",
+        "Both tabs receive a new alarm and show the new Active Alarms count.",
+        "After the user logs out in one tab, the other tab shows 'Session Timeout' at its next renewal with the sign-in action, and is not redirected by itself."
+      ],
+      "test_type": "Risk-Based",
+      "priority": "Normal",
+      "precondition": "Setup-11. From the setup test: 'HP Context', 'HP Rule' and 'HP Alarm'.",
+      "steps": [
+        {
+          "action": "In tab A, remove 'Context Viewer' and 'Object Navigator' so that only 'Alarm' is open. Open a second tab, tab B, with the Glass address and sign in as the same user.",
+          "data": "Sign in at https://app.localhost/ui as glass / Firewall1 (administrator)",
+          "expected": "Setup step: both tabs show only 'Alarm' in the left bar."
+        },
+        {
+          "action": "In tab A, click '+', select 'Object Navigator' and click 'Add 1 Activity'. Look at tab B.",
+          "data": "",
+          "expected": "Objective 1: Tab B still shows only 'Alarm' and tab A shows 'Alarm' and 'Object Navigator'. No icon is duplicated."
+        },
+        {
+          "action": "In tab B, without refreshing the page, add 'Context Viewer' the same way. Refresh tab A.",
+          "data": "",
+          "expected": "Objective 2: Tab A shows 'Alarm', 'Object Navigator' and 'Context Viewer'.\nIf 'Object Navigator' is missing, record a user-confusion issue: an Activity added in another tab is lost without warning."
+        },
+        {
+          "action": "With both tabs open, open the System Simulator web page in a third tab. On the 'Live' tab, simulate the door of 'HP Context' forced open.",
+          "data": "System Simulator: https://app.localhost/systemsimulator/",
+          "expected": "Objective 3: Both tabs show a new 'HP Alarm' in their Alarm activity and the same new 'Active Alarms' count, without refreshing the page."
+        },
+        {
+          "action": "Log out in tab A. Keep using tab B.",
+          "data": "",
+          "expected": "Objective 4: Tab A shows the sign-in page. Tab B is not signed out and is not redirected."
+        },
+        {
+          "action": "Wait in tab B for its next 'Glass Token was renewed!' line, then for the following renewal. Watch tab B and its console.",
+          "data": "Glass renews the access token silently about 1 minute before it expires. The access token lasts 300 seconds, so a renewal happens about every 4 minutes.\nDeveloper tools: F12, 'Console' in tab B.",
+          "expected": "Objective 4: Tab B shows 'Session Timeout' with 'Sign in' and is not sent to the identity provider by itself.\nThe console reads 'The identity provider rejected the refresh token, so its session is already gone and renewal cannot succeed. Not retrying.' with no 'Retrying Glass Token renewal' line."
+        },
+        {
+          "action": "In tab B, click 'Sign in'.",
+          "data": "",
+          "expected": "Objective 4: Tab B goes to the identity provider."
+        }
+      ],
+      "cleanup": [
+        {
+          "action": "In the tab you keep, click 'Sign in' if needed, then add 'Context Viewer' and 'Object Navigator' and drag the icons into the order Alarm, Context Viewer, Object Navigator.",
+          "data": "",
+          "expected": "The bar shows 'Alarm', 'Context Viewer' and 'Object Navigator' in that order."
+        }
+      ],
+      "requirement_ids": [
+        "Home page|29"
+      ],
+      "code_exercised": [
+        "Applications/glass-react/src/services/activityService.ts:addActivityAsync (147-156), setActivitiesAsync (108-145)",
+        "TranslatorSdk/Glass.WebFramework/src/services/authenticationService.ts:renewWithRetryAsync (296-308)",
+        "Applications/glass-react/src/routesWrapper.tsx:RoutesWrapper"
+      ],
+      "risk_ids": [
+        "R8",
+        "R38"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": "Developer tools: verify - read the console of tab B."
+    },
+    {
+      "id": "GLASS-HP-054",
+      "suite": "Home page",
+      "title": "Shell - Glass server outage: open Activities and Settings tabs survive",
+      "objective": [
+        "While the Glass server cannot be reached and the identity provider can, after a silent token renewal the open Activities are unchanged: none is removed and the list is not replaced by a new 'Alarm'.",
+        "The Settings view still offers its tabs and does not fall back to 'No components were discovered for this environment.'.",
+        "After the Glass server can be reached again, everything works without refreshing the page, with the same Activities in the same order."
+      ],
+      "test_type": "Risk-Based",
+      "priority": "High",
+      "precondition": "Setup-11",
+      "steps": [
+        {
+          "action": "Record the open Activities and their order. Open the browser developer tools. Block the Glass server requests but not the identity provider. Wait for one renewal.",
+          "data": "Pattern: Setup method needed: the URL patterns of the Glass server requests, taken from the Network tab; do not block http://localhost/keycloak/*. Stopping the gateway is not an option because it also routes the identity provider. Record the patterns blocked.\nGlass renews the access token silently about 1 minute before it expires. The access token lasts 300 seconds, so a renewal happens about every 4 minutes.",
+          "expected": "Objective 1: The bar still shows 'Alarm', 'Context Viewer' and 'Object Navigator' in the recorded order after the renewal line 'Glass Token was renewed!'."
+        },
+        {
+          "action": "Click Settings. Click each tab.",
+          "data": "",
+          "expected": "Objective 2: The Settings tabs 'Alarms', 'Contexts', 'Logging', 'Rules', 'Streaming' and 'Sub-Systems' are still listed. 'No components were discovered for this environment.' is not shown."
+        },
+        {
+          "action": "Turn blocking off. Click each Activity and Settings > Sub-Systems.",
+          "data": "",
+          "expected": "Objective 3: Each view loads without refreshing the page, and the bar shows the same Activities in the same order."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Home page|32"
+      ],
+      "code_exercised": [
+        "Applications/glass-react/src/services/activityService.ts:initializeAsync (43-62)",
+        "TranslatorSdk/Glass.WebFramework/src/services/registrationService.ts:RegistrationService (null read keeps cache 59-110)",
+        "Applications/glass-react/src/contexts/WebComponentsProvider.tsx:WebComponentsProvider"
+      ],
+      "risk_ids": [
+        "R14"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": "Developer tools: simulate - block the Glass server requests; no manual action makes the Glass server unreachable while the identity provider stays reachable."
+    },
+    {
+      "id": "GLASS-HP-055",
+      "suite": "Home page",
+      "title": "Shell start-up: configuration service or identity provider unreachable",
+      "objective": [
+        "With the configuration service stopped, a new tab tells the user that Glass cannot reach its configuration service and offers a way to try again.",
+        "With the configuration service started, a page refresh loads the shell normally.",
+        "A tab whose sign-in is still valid loads while the identity provider is stopped.",
+        "With the identity provider stopped, a new tab tells the user that Glass cannot reach the sign-in service and offers a way to try again.",
+        "With the identity provider started, the sign-in page or Glass opens and the shell loads after sign-in."
+      ],
+      "test_type": "Error_Handling",
+      "priority": "High",
+      "precondition": "Setup-12",
+      "steps": [
+        {
+          "action": "Keep this tab, tab A, open. At the command prompt, stop the configuration service. Open the Glass address in a new tab, tab B, with the browser console open.",
+          "data": "docker compose stop configuration\nGlass address: https://app.localhost/ui\nDeveloper tools: F12, 'Console', opened before the page loads.",
+          "expected": "Objective 1: The page tells the user that Glass cannot reach its configuration service and offers a way to try again.\nIf the page stays blank, record a defect (silent failure)."
+        },
+        {
+          "action": "Start the configuration service. Refresh tab B.",
+          "data": "docker compose start configuration",
+          "expected": "Objective 2: The shell loads and shows the Activities. Sign in as glass if asked."
+        },
+        {
+          "action": "Close tab B. Within 3 minutes of tab A's sign-in or of a 'Glass Token was renewed!' line in its console, stop the identity provider. Refresh tab A.",
+          "data": "docker compose stop keycloak\nTab A shows 'Session Timeout' at its next renewal because the identity provider is stopped.",
+          "expected": "Objective 3: Tab A loads the shell with its Activities."
+        },
+        {
+          "action": "With the identity provider still stopped, open the Glass address in a new tab, tab C, with the console open.",
+          "data": "Glass address: https://app.localhost/ui\nA new tab holds no sign-in, so Glass must contact the identity provider before it can show anything.",
+          "expected": "Objective 4: The page tells the user that Glass cannot reach the sign-in service and offers a way to try again.\nIf the page stays blank, record a defect (silent failure)."
+        },
+        {
+          "action": "Start the identity provider. Refresh tab C.",
+          "data": "docker compose start keycloak",
+          "expected": "Objective 5: The identity provider's sign-in page is shown, or Glass opens at once if the session is still active. After signing in as glass, the shell loads."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Home page|32"
+      ],
+      "code_exercised": [
+        "Applications/glass-react/src/bootstrap.tsx:bootstrap (loginAsync 455)",
+        "TranslatorSdk/Glass.WebFramework/src/services/authenticationService.ts:loginAsync (107-170, cause text 156-164)"
+      ],
+      "risk_ids": [
+        "R8",
+        "R39"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": "Developer tools: verify - read the error in the console. Start the services again afterwards."
+    },
+    {
+      "id": "GLASS-HP-056",
+      "suite": "Home page",
+      "title": "Shell: an Activity's service is stopped; the shell loads",
+      "objective": [
+        "With the service of an Activity stopped, the shell still loads, and the other Activities and the Settings tabs are available.",
+        "The 'Add Activities' pop-up window does not offer the Activity of the stopped service and still offers 'Object Navigator' and 'Context Viewer'.",
+        "After the service starts and Glass reads the registered services again, at the next silent renewal or after refreshing the page, the Activity is offered again, can be added and shows its content."
+      ],
+      "test_type": "Error_Handling",
+      "priority": "High",
+      "precondition": "Setup-12",
+      "steps": [
+        {
+          "action": "Click the 'x' of 'Alarm'. At the command prompt, stop the Alarm Manager service. Press F5.",
+          "data": "docker compose stop alarm-manager",
+          "expected": "Objective 1: The shell loads. 'Context Viewer' and 'Object Navigator' open and show their content, and Settings shows its tabs."
+        },
+        {
+          "action": "Click '+'.",
+          "data": "",
+          "expected": "Objective 2: The pop-up window opens. 'Alarm' is not offered. 'Object Navigator' and 'Context Viewer' are offered, each marked 'Already Added'."
+        },
+        {
+          "action": "Click 'Cancel'. At the command prompt, start the Alarm Manager service. Press F5, or wait for the next 'Glass Token was renewed!' line. Click '+'.",
+          "data": "docker compose start alarm-manager\nGlass renews the access token silently about 1 minute before it expires. The access token lasts 300 seconds, so a renewal happens about every 4 minutes.",
+          "expected": "Objective 3: 'Alarm' is offered."
+        },
+        {
+          "action": "Select 'Alarm'. Click 'Add 1 Activity'. Click the 'Alarm' icon.",
+          "data": "",
+          "expected": "Objective 3: The 'Alarm' Activity opens and lists the alarms."
+        }
+      ],
+      "cleanup": [
+        {
+          "action": "Drag the icons into the order Alarm, Context Viewer, Object Navigator.",
+          "data": "",
+          "expected": "The bar shows 'Alarm', 'Context Viewer' and 'Object Navigator' in that order."
+        }
+      ],
+      "requirement_ids": [
+        "Home page|21",
+        "Home page|31"
+      ],
+      "code_exercised": [
+        "Applications/glass-react/src/components/AddActivityDialog/AddActivityDialog.tsx:AddActivityDialog (offered Activities 53-56)",
+        "Applications/glass-react/src/contexts/WebComponentsProvider.tsx:WebComponentsProvider (getActivityWebComponents 37-39)",
+        "TranslatorSdk/Glass.WebFramework/src/services/registrationService.ts:RegistrationService (59-110)"
+      ],
+      "risk_ids": [
+        "R14",
+        "R40"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-HP-057",
+      "suite": "Home page",
+      "title": "Shell - Component loading: 'Failed to load this component' and Retry",
+      "objective": [
+        "When the service of an open Activity is stopped, selecting that Activity shows 'Failed to load this component' with a 'Retry' button.",
+        "'Retry' refreshes the page, and once the service is running the Activity shows its content."
+      ],
+      "test_type": "Error_Handling",
+      "priority": "Normal",
+      "precondition": "Setup-12",
+      "steps": [
+        {
+          "action": "Click 'Context Viewer'. Press F5. At the command prompt, stop the Alarm Manager service. Click 'Alarm'.",
+          "data": "docker compose stop alarm-manager\nThe page refresh comes first: an Activity already shown since the page loaded stays in memory and keeps showing after its service stops.",
+          "expected": "Objective 1: The pane shows 'Failed to load this component' with a 'Retry' button. Record the line under the title.\nIf the line under the title speaks of a 'settings component' for an Activity, record a user-confusion issue."
+        },
+        {
+          "action": "At the command prompt, start the Alarm Manager service and wait until it is running. Click 'Context Viewer', then 'Alarm', without refreshing the page.",
+          "data": "docker compose start alarm-manager",
+          "expected": "Objective 1: Record what the pane shows.\nIf 'Failed to load this component' is still shown, record a user-confusion issue: an operator who does not press 'Retry' keeps seeing the failure after the service is back."
+        },
+        {
+          "action": "Click 'Retry'.",
+          "data": "",
+          "expected": "Objective 2: The page refreshes and the 'Alarm' Activity shows the alarms."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Home page|31"
+      ],
+      "code_exercised": [
+        "Applications/glass-react/src/components/ActivityView/ActivityView.tsx:ActivityView (error boundary 280-286)",
+        "TranslatorSdk/Glass.WebFramework.React/src/components/GlassComponents/GlassModernErrorBoundary.tsx:GlassModernErrorBoundary"
+      ],
+      "risk_ids": [
+        "R14"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": "The messages 'No component is selected' and 'This view encountered an error and could not be displayed.' cannot be reached from the screen: Setup method needed."
+    },
+    {
+      "id": "GLASS-HP-058",
+      "suite": "Home page",
+      "title": "Shell: after an upgrade, a normal load shows the new version",
+      "objective": [
+        "After Glass is upgraded, a normal load of the page, without a hard refresh, shows the new version in 'About Glass'.",
+        "Every Activity and Settings tab then loads; none shows 'Failed to load this component' because the browser kept a file of the previous build."
+      ],
+      "test_type": "Regression",
+      "priority": "Low",
+      "precondition": "Setup-11",
+      "steps": [
+        {
+          "action": "Click the user icon. Click 'About'. Record the version of each service. Close the pop-up window and the browser tab without clearing the cache.",
+          "data": "",
+          "expected": "Setup step: the versions before the upgrade are recorded."
+        },
+        {
+          "action": "Upgrade Glass. Open the Glass address in the same browser profile with a normal load, not a hard refresh. Open 'About'.",
+          "data": "Setup method needed: the upgrade procedure and a newer Glass build; none is recorded for the test environment. Record both build versions and the method used.\nGlass address: https://app.localhost/ui",
+          "expected": "Objective 1: 'About Glass' shows the upgraded version numbers, and nothing on screen shows the previous build."
+        },
+        {
+          "action": "Click each Activity and each Settings tab.",
+          "data": "",
+          "expected": "Objective 2: Every view loads. 'Failed to load this component' is not shown."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Home page|31"
+      ],
+      "code_exercised": [
+        "Applications/glass-react/src/components/AboutDialog/AboutDialog.tsx:AboutDialog",
+        "Applications/glass-react/src/components/ActivityView/ActivityView.tsx:ActivityView"
+      ],
+      "risk_ids": [
+        "R14"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-HP-059",
+      "suite": "Home page",
+      "title": "Shell: the layout is correct in each supported desktop browser",
+      "objective": [
+        "In Chrome, Edge, Firefox and Safari at 1920x1080, the shell shows its layout, icons and fonts, with nothing clipped or overlapping."
+      ],
+      "test_type": "Positive",
+      "priority": "Normal",
+      "precondition": "Setup-11",
+      "steps": [
+        {
+          "action": "Open the Glass address in Chrome at 1920x1080. Sign in. Look at the left bar, the top bar and an Activity.",
+          "data": "Glass address: https://app.localhost/ui\nChrome",
+          "expected": "Objective 1: The left bar, the top bar and the Activity show their layout, icons and fonts. Nothing is clipped or overlapping."
+        },
+        {
+          "action": "Repeat in Edge.",
+          "data": "Edge",
+          "expected": "Objective 1: The left bar, the top bar and the Activity show their layout, icons and fonts. Nothing is clipped or overlapping."
+        },
+        {
+          "action": "Repeat in Firefox.",
+          "data": "Firefox\nData needed: a machine with Firefox that can reach the Glass address; record the machine",
+          "expected": "Objective 1: The left bar, the top bar and the Activity show their layout, icons and fonts. Nothing is clipped or overlapping."
+        },
+        {
+          "action": "Repeat in Safari.",
+          "data": "Safari\nData needed: a macOS machine with Safari that can reach the Glass address; none is recorded for the test environment. Record the machine",
+          "expected": "Objective 1: The left bar, the top bar and the Activity show their layout, icons and fonts. Nothing is clipped or overlapping."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [],
+      "code_exercised": [
+        "Applications/glass-react/src/App.tsx:App (layout 379-402)"
+      ],
+      "risk_ids": [],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-HP-060",
+      "suite": "Home page",
+      "title": "Shell: navigation sweep in both themes with no console errors",
+      "objective": [
+        "Every entry point reaches its page: the Glass icon, each open Activity, Settings and Log out.",
+        "The browser console shows no error during the sweep.",
+        "In both Dark and Light themes, the text, icons and contrast of the left bar, the top bar and each page are readable."
+      ],
+      "test_type": "Regression",
+      "priority": "High",
+      "precondition": "Setup-11",
+      "steps": [
+        {
+          "action": "Press F12 and open 'Console'. Clear it. Choose the Dark theme. Click the Glass icon, each Activity, then Settings and each of its tabs.",
+          "data": "Run this test against each new build.",
+          "expected": "Objective 1: Each click shows its page.\nObjective 2: The console shows no error.\nObjective 3: Text, icons and contrast are readable on every page in Dark."
+        },
+        {
+          "action": "Choose the Light theme. Repeat the clicks of step 1.",
+          "data": "",
+          "expected": "Objective 1: Each click shows its page.\nObjective 2: The console shows no error.\nObjective 3: Text, icons and contrast are readable on every page in Light."
+        },
+        {
+          "action": "Click the user icon, then 'Log out'.",
+          "data": "",
+          "expected": "Objective 1: The sign-in page is shown.\nObjective 2: The console shows no error.\nIf the console shows an error, record it as a defect with its text."
+        }
+      ],
+      "cleanup": [
+        {
+          "action": "Sign in as glass and choose the theme you started with.",
+          "data": "Sign in at https://app.localhost/ui as glass / Firewall1 (administrator)",
+          "expected": "The shell uses the starting theme."
+        }
+      ],
+      "requirement_ids": [
+        "Home page|1",
+        "Home page|26",
+        "Home page|27",
+        "Home page|18"
+      ],
+      "code_exercised": [
+        "Applications/glass-react/src/components/Sidebar/Sidebar.tsx:Sidebar",
+        "Applications/glass-react/src/components/ApplicationBar/AccountMenu.tsx:AccountMenu",
+        "Applications/glass-react/src/components/SettingsView/SettingsView.tsx:SettingsView"
+      ],
+      "risk_ids": [],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": "Developer tools: verify - read the console for errors; no manual action shows them."
+    },
+    {
+      "id": "GLASS-HP-061",
+      "suite": "Home page",
+      "title": "Top navigation: keyboard and screen-reader access",
+      "objective": [
+        "Every icon button of the top bar can be reached from the keyboard in a logical order, and the focused button has a clearly visible focus indicator.",
+        "Enter or Space does what a mouse click does, and Escape closes a pop-up.",
+        "A screen reader or accessibility inspector gives every icon button an accessible name, for example 'Sub-System Status'."
+      ],
+      "test_type": "Accessibility",
+      "priority": "Normal",
+      "precondition": "Setup-11",
+      "steps": [
+        {
+          "action": "Press Tab repeatedly from the top of the page until the top bar is reached. Tab through the top bar using only the keyboard.",
+          "data": "",
+          "expected": "Objective 1: Every icon button of the top bar is reached in a logical order, and the focused button has a visible focus indicator."
+        },
+        {
+          "action": "On each icon button, press Enter, then Escape. Repeat with Space.",
+          "data": "",
+          "expected": "Objective 2: Each button does what a click does, and Escape closes the pop-up."
+        },
+        {
+          "action": "Inspect each icon button with a screen reader or the accessibility inspector.",
+          "data": "",
+          "expected": "Objective 3: Each button has an accessible name, for example 'Sub-System Status'."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [],
+      "code_exercised": [
+        "Applications/glass-react/src/components/ApplicationBar/ApplicationBar.tsx:ApplicationBar",
+        "Applications/glass-react/src/components/ApplicationBar/SubSystemStatus.tsx:SubSystemStatus",
+        "Applications/glass-react/src/components/ApplicationBar/AccountMenu.tsx:AccountMenu"
+      ],
+      "risk_ids": [],
+      "replaces": [],
+      "new": false,
+      "status": "Deferred",
+      "notes": "Deferred: keyboard and screen-reader coverage, from the old Accessibility (Deferred) tab."
+    }
+  ],
+  "retire": []
+}

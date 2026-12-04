@@ -1,0 +1,2254 @@
+{
+  "schema": "glass-testplan-changes/1",
+  "area": "Context Viewer",
+  "run_id": "2026-12-01_Updates_2747",
+  "branch_basis": "branch Updates_2747 @ 6f47ba2d2f, 0 ahead / 206 behind origin/main @ 3fbbba08d9, last fetch 2026-11-17; main files were read at @ 37e6a6f532 (2026-10-26), not the current main; evidence files that differ from main were checked against origin/main read-only",
+  "setup_profiles": [
+    {
+      "id": "Setup-00",
+      "setup": "Glass running at https://app.localhost/ui. Sign in as glass / Firewall1 (administrator). Chrome or Edge, window at least 1280 pixels wide.",
+      "notes": "Sign-in only. Used by the one-time setup test GLASS-CV-001. This suite can stand alone: it can be run on its own or in the same environment as the other suites."
+    },
+    {
+      "id": "Setup-01",
+      "setup": "The setup test [GLASS-CV-001] 'Context Viewer setup: sub-systems and test contexts (run once)' has been run once. 'Door 1', 'Door 2' and 'Door 3' mean the three Simulator A doors recorded in the setup test, in that order.",
+      "notes": "Used by every Context Viewer test after the setup test GLASS-CV-001."
+    },
+    {
+      "id": "Setup-02",
+      "setup": "As Setup-01. A PowerShell window is open on the Glass host, in the Glass folder that holds docker-compose.yml and devcompose.ps1. If Glass was started with devcompose.ps1, use '.\\devcompose.ps1 stop <service>' and '.\\devcompose.ps1 start <service>' in place of 'docker compose stop <service>' and 'docker compose start <service>'.",
+      "notes": "For tests that stop and start a Glass service."
+    },
+    {
+      "id": "Setup-03",
+      "setup": "As Setup-01. Window width matters in this test: Chrome or Edge, window at least 1280 pixels wide unless a step changes it. Resize the window by dragging its edge. To read a width, open developer tools in a separate window (Dock side: undock), open 'Elements' and hover the element; its width is shown in pixels. Widths in steps are approximate.",
+      "notes": "For tests that depend on the window width."
+    }
+  ],
+  "tests": [
+    {
+      "id": "GLASS-CV-001",
+      "suite": "Context Viewer",
+      "title": "Context Viewer setup: sub-systems and test contexts (run once)",
+      "objective": [
+        "'Alarm', 'Context Viewer' and 'Object Navigator' are in the left navigation bar.",
+        "Sub-systems 'Simulator A', 'Simulator B' and 'XProtect A' are added.",
+        "'Context A' (7 objects) and 'Context B' (no objects) are added.",
+        "'Context C' (15 objects of 8 System Simulator types: Alarm, Alarm State, Badge, Camera, Credential Holder, Door, Event Type and Web Page) and 'Context D' (4 objects from two sub-systems) are added.",
+        "Seven 'Video' contexts with 1 to 13 XProtect A cameras are added.",
+        "No other contexts exist."
+      ],
+      "test_type": "Setup",
+      "priority": "High",
+      "precondition": "Setup-00",
+      "steps": [
+        {
+          "action": "Check the left navigation bar. Add any missing activity with 'Add Activities'.",
+          "data": "Alarm\nContext Viewer\nObject Navigator",
+          "expected": "Objective 1: The left navigation bar shows 'Alarm', 'Context Viewer' and 'Object Navigator'."
+        },
+        {
+          "action": "Go to Settings > Sub-Systems. Click 'Add Sub-System'. Enter the data and save.",
+          "data": "Name: Simulator A\nGateway: System Simulator\nHostname: systemsimulator (default)\nPort: 10443 (default)\nUsername: admin (default)\nPassword: admin",
+          "expected": "Objective 2: 'Simulator A' appears in the sub-system list, and its status shows it is connected.\nIf it does not connect, record an environment defect; the Context Viewer tests cannot run until it does."
+        },
+        {
+          "action": "Click 'Add Sub-System'. Enter the data and save.",
+          "data": "Name: Simulator B\nGateway: System Simulator\nHostname: Data needed: the hostname of a second System Simulator (not 'systemsimulator', which Simulator A uses)\nPort: Data needed: the port of the second System Simulator\nUsername: admin (default)\nPassword: admin",
+          "expected": "Objective 2: 'Simulator B' appears in the sub-system list, and its status shows it is connected. Its hostname and port differ from Simulator A's.\nIf it does not connect, record an environment defect; GLASS-CV-027 and GLASS-CV-028 cannot run until it does."
+        },
+        {
+          "action": "Click 'Add Sub-System'. Enter the data and save.",
+          "data": "Name: XProtect A\nGateway: Milestone XProtect\nHostname: 192.168.111.53\nPort: 443\nUse HTTPS (recommended): checked\nUsername: TEST\nPassword: Firewall1@",
+          "expected": "Objective 2: 'XProtect A' appears in the sub-system list, saved with 'Validate SSL certificates (recommended)' checked, and its status shows it is connected.\nIf 'SSL Error' is shown or it does not connect, record an environment defect; for 'SSL Error', uncheck the box and save again."
+        },
+        {
+          "action": "Go to Settings > Contexts. Click 'Add Context'. Enter the Name. Under 'Entities', pick 'Sub-system' and 'Object Type', then click each object in 'Available Objects'. Click 'Add Context'.",
+          "data": "Name: Context A\nXProtect A: the first 2 cameras with live video\nSimulator A: the first Camera, the first 2 Doors, the first Alarm and the first Credential Holder listed in 'Available Objects'",
+          "expected": "Objective 3: 'Context A' appears in the context list. Its entry in Settings > Contexts shows 7 objects: the 2 XProtect A cameras and the 5 Simulator A objects in the data. Record the 7 object names."
+        },
+        {
+          "action": "Click 'Add Context'. Enter the Name. Pick no entities. Click 'Add Context'.",
+          "data": "Name: Context B",
+          "expected": "Objective 3: 'Context B' appears in the context list. Its entry in Settings > Contexts shows no objects."
+        },
+        {
+          "action": "Open the System Simulator web page and look up the door names in its interface. Pick 3 doors. On the 'Live' tab, simulate Door 1 forced open and Door 2 held open, so that Simulator A has at least 2 alarms. In the partner software, give one Simulator A credential holder a photo.",
+          "data": "System Simulator: https://app.localhost/systemsimulator/",
+          "expected": "Setup step: Door 1, Door 2, Door 3 and the credential holder with the photo are recorded. The 'Alarm' activity lists at least 2 Simulator A alarms."
+        },
+        {
+          "action": "Click 'Add Context'. Enter the Name. Add the Simulator A objects in the data. Click 'Add Context'.",
+          "data": "Name: Context C\nSimulator A: 2 Alarms, 2 Alarm States, 2 Badges, 1 Camera, 2 Credential Holders (including the one given a photo in step 7), 3 Doors (Door 1, Door 2 and Door 3, as recorded in step 7), 2 Event Types, 1 Web Page 'System Simulator WebUI'\nData needed: object names, badge names of each credential holder",
+          "expected": "Objective 4: 'Context C' appears in the context list. Its entry shows 15 objects of the 8 types: Alarm, Alarm State, Badge, Camera, Credential Holder, Door, Event Type and Web Page. Record the 15 object names and each credential holder's badge names."
+        },
+        {
+          "action": "Click 'Add Context'. Enter the Name. Add the objects in the data, picking 'Simulator A' or 'Simulator B' under 'Sub-system'. Click 'Add Context'.",
+          "data": "Name: Context D\nSimulator A: Door 1 (the first door of Context C)\nSimulator B: a door with the same name as Simulator A's Door 1, a second door, and an alarm\nData needed: Simulator B's door and alarm names. Setup method needed: a Simulator B door named like Simulator A's Door 1",
+          "expected": "Objective 4: 'Context D' appears in the context list. Its entry shows 4 objects: a 'Door 1' from Simulator A, and a 'Door 1', a 'Door 2' and an alarm from Simulator B."
+        },
+        {
+          "action": "Add one context per line of the data, each with that number of XProtect A cameras.",
+          "data": "Video 01: 1 camera\nVideo 02: 2 cameras\nVideo 04: 4 cameras\nVideo 06: 6 cameras\nVideo 09: 9 cameras\nVideo 12: 12 cameras\nVideo 13: 13 cameras\nData needed: whether XProtect A has 13 cameras with live video",
+          "expected": "Objective 5: 'Video 01', 'Video 02', 'Video 04', 'Video 06', 'Video 09', 'Video 12' and 'Video 13' appear in the context list. Each entry shows the number of cameras in its name.\nIf XProtect A has fewer than 13 cameras with live video, record the number; Objective 5 is not met, and GLASS-CV-023, GLASS-CV-024 and GLASS-CV-025 need 13 cameras."
+        },
+        {
+          "action": "In Settings > Contexts, look at the context list. Record the names of any other contexts, then click the delete button on each other context's entry and confirm in 'Delete Context'.",
+          "data": "",
+          "expected": "Objective 6: Settings > Contexts lists only 'Context A', 'Context B', 'Context C', 'Context D' and the 7 'Video' contexts."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [],
+      "code_exercised": [
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/settings/SubSystemSettingsView/SubSystemSettingsView.tsx:SubSystemSettingsView ('Add Sub-System' 230)",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/settings/ContextSettingsView/AddOrEditContextDialog.tsx:AddOrEditContextDialog (labels 416-656, save 333-335)",
+        "Translators/SystemSimulator/Glass.Translator.SystemSimulator.Service/Providers/ObjectDefinitionsProvider.cs:GetObjectDefinitions (types 84-97)"
+      ],
+      "risk_ids": [],
+      "replaces": [],
+      "new": true,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-CV-002",
+      "suite": "Context Viewer",
+      "title": "Any Context: first context opens, cameras first, objects grouped by type",
+      "objective": [
+        "The top context is selected on open.",
+        "Camera tiles fill the main area; other objects are in the right pane.",
+        "The filter row shows 'All' with the total, then one button per type with its count.",
+        "Objects are grouped by type across sub-systems; type counts add up to 'All'.",
+        "An object row opens to show commands and properties.",
+        "A door command changes the lock state.",
+        "XProtect camera tiles show live video."
+      ],
+      "test_type": "Positive",
+      "priority": "High",
+      "precondition": "Setup-01. From the setup test: 'Context A' to 'Context D' and the 'Video' contexts.",
+      "steps": [
+        {
+          "action": "Click 'Context Viewer' in the left navigation bar.",
+          "data": "",
+          "expected": "Objective 1: The context list shows 'Context A', 'Context B', 'Context C', 'Context D' and the 'Video' contexts. The top context is highlighted, and the center pane shows its content, not 'Select a context'."
+        },
+        {
+          "action": "If 'Context A' is not highlighted, click it. Look at the center pane.",
+          "data": "Context A",
+          "expected": "Objective 2: The 2 XProtect A cameras are shown as tiles, filling the main area. The right pane lists the 'Alarm', 'Camera', 'Credential Holder' and 'Door' groups."
+        },
+        {
+          "action": "Read the filter buttons at the top of the center pane.",
+          "data": "Context A: 7 objects",
+          "expected": "Objective 3: The buttons read 'All' 7, 'Alarm' 1, 'Camera' 3, 'Credential Holder' 1 and 'Door' 2. 'All' is highlighted.\nObjective 4: The one 'Camera' button counts all 3 cameras. The type counts add up to 7. The right pane's 'Camera' group lists 1 camera.\nIf nothing says why the Simulator A camera has no tile, record a user-confusion issue."
+        },
+        {
+          "action": "On the first door row (right pane), hover the icon buttons. Click 'Commands'.",
+          "data": "First door (record its name)",
+          "expected": "Objective 5: The tooltips read 'Commands' and 'Properties'. The row opens and shows 'Unlock' and 'Lock'."
+        },
+        {
+          "action": "Click 'Properties' on the same row.",
+          "data": "",
+          "expected": "Objective 5: The row shows only the door's properties."
+        },
+        {
+          "action": "Click 'Commands'. Note the padlock tooltip. Click the opposite command ('Unlock' if 'Locked', 'Lock' if 'Unlocked'). Watch the padlock icon.",
+          "data": "",
+          "expected": "Objective 6: The padlock icon changes, and its tooltip reads the opposite state. Record how long it took, and whether anything showed that the command was sent.\nIf it does not change and nothing says the command failed, record a defect (silent failure)."
+        },
+        {
+          "action": "Watch the camera tiles for 30 s.",
+          "data": "",
+          "expected": "Objective 7: Each XProtect A tile shows live, moving video.\nIf a tile is black, frozen or empty with no message, record a defect (silent failure)."
+        }
+      ],
+      "cleanup": [
+        {
+          "action": "Click the command that restores the state noted in step 6.",
+          "data": "",
+          "expected": "The padlock tooltip reads the state noted in step 6."
+        }
+      ],
+      "requirement_ids": [
+        "Context Viewer|1",
+        "Context Viewer|5",
+        "Context Viewer|8"
+      ],
+      "code_exercised": [
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/shared/ContextSelector/ContextSelector.tsx:ContextSelector (auto-select first, 120-130)",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/activities/ContextViewerActivity/ContextViewerActivity.tsx:ContextViewerActivity",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/shared/ContextViewSelector/ContextViewSelector.tsx:ContextViewSelector (pills 526-541, camera pane 650-683, object pane 699-768)",
+        "TranslatorSdk/Glass.WebFramework/src/helpers/contextPresentation.ts:groupContextPresentationObjects, deriveContextPresentation",
+        "TranslatorSdk/Glass.WebFramework.React/src/components/GlassComponents/GlassModernObjectRow.tsx:GlassModernObjectRow",
+        "TranslatorSdk/Glass.WebFramework.React/src/components/GlassComponents/GlassModernWidgetButtonCluster.tsx:GlassModernWidgetButtonCluster",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/widgets/DynamicCommandsView/DynamicCommandsView.tsx:handleCommand",
+        "Translators/SystemSimulator/Glass.Translator.SystemSimulator.Service/Providers/CommandsProvider.cs:DoorLockCommand, DoorUnlockCommand",
+        "TranslatorSdk/Glass.WebFramework.React/src/hooks/useObjectStates.ts:resolveStateIcon",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/widgets/VideoBridgeView/VideoBridgeView.tsx:VideoBridgeView"
+      ],
+      "risk_ids": [
+        "R30",
+        "R31"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-CV-003",
+      "suite": "Context Viewer",
+      "title": "Any Context: filter the view by object type and return to All",
+      "objective": [
+        "The filter starts on 'All'.",
+        "A type without video shows only that type, with commands and properties; no camera tiles.",
+        "'Camera' or another single type shows only that type.",
+        "'All' shows every object again, with the cameras first."
+      ],
+      "test_type": "Positive",
+      "priority": "Normal",
+      "precondition": "Setup-01. From the setup test: 'Context A'.",
+      "steps": [
+        {
+          "action": "In Context Viewer, click 'Context A'.",
+          "data": "Context A",
+          "expected": "Objective 1: Only 'All' is highlighted. The camera tiles and the right pane are shown."
+        },
+        {
+          "action": "Click 'Door'.",
+          "data": "",
+          "expected": "Objective 2: Only 'Door' is highlighted. Only the 'Door' group is shown, with the 2 doors, and no camera tiles. Each door row is open and shows 'Unlock' and 'Lock'.\nIf the door rows were closed under 'All' and open by themselves here, record a user-confusion issue."
+        },
+        {
+          "action": "On the first door, click 'Properties'.",
+          "data": "",
+          "expected": "Objective 2: The first door shows its properties. The second door still shows 'Unlock' and 'Lock'."
+        },
+        {
+          "action": "Click 'Camera'.",
+          "data": "",
+          "expected": "Objective 3: Only 'Camera' is highlighted. The 2 XProtect A tiles are shown. The right pane shows only the 'Camera' group, with the Simulator A camera.\nIf nothing says why 'Camera' reads 3 but the group lists 1, record a user-confusion issue."
+        },
+        {
+          "action": "Click 'Credential Holder'.",
+          "data": "",
+          "expected": "Objective 3: Only 'Credential Holder' is highlighted. Only the 'Credential Holder' group is shown, with 1 credential holder."
+        },
+        {
+          "action": "Click 'All'.",
+          "data": "",
+          "expected": "Objective 4: 'All' is highlighted. The 2 camera tiles are back in the main area. The right pane lists the 'Alarm', 'Camera', 'Credential Holder' and 'Door' groups, with all 5 objects that have no video."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Context Viewer|1",
+        "Context Viewer|8"
+      ],
+      "code_exercised": [
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/shared/ContextViewSelector/ContextViewSelector.tsx:ContextViewSelector (filteredObjects 128-137, handlePillClick 210-215, showCameras/showObjects 158-161, defaultExpanded 756)",
+        "TranslatorSdk/Glass.WebFramework.React/src/components/GlassComponents/GlassModernFilterPill.tsx:GlassModernFilterPill",
+        "TranslatorSdk/Glass.WebFramework.React/src/components/GlassComponents/GlassModernObjectRow.tsx:GlassModernObjectRow"
+      ],
+      "risk_ids": [
+        "R32"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-CV-004",
+      "suite": "Context Viewer",
+      "title": "Any Context - Camera: video closes when filtered out and restarts on return",
+      "objective": [
+        "Choosing a type without video removes the camera tiles and closes their video connections.",
+        "Returning to 'All' restarts live video in each tile.",
+        "After repeated switching, each tile shows live video and only 2 video connections are open."
+      ],
+      "test_type": "Risk-Based",
+      "priority": "Normal",
+      "precondition": "Setup-01. From the setup test: 'Context A'.",
+      "steps": [
+        {
+          "action": "Press F12. In the developer tools, open 'Network' and select the 'WS' filter. Keep them open.",
+          "data": "Video connection: Name starts with 'live?ticket='\nOpen connection: Time shows 'Pending'",
+          "expected": "Setup step: the Network list is open, filtered to 'WS'."
+        },
+        {
+          "action": "In Context Viewer, click 'Context A'. Watch both XProtect A tiles for 10 s.",
+          "data": "Context A",
+          "expected": "Objective 1: Within 10 s, each tile shows live, moving video. The Network list shows 2 open video connections, one per tile. Record the time.\nIf a tile is still loading after 10 s with no message, record a defect (silent failure)."
+        },
+        {
+          "action": "Click 'Door'. Wait 5 s.",
+          "data": "",
+          "expected": "Objective 1: No camera tiles are shown. Only the 'Door' group is shown. Both video connections are closed."
+        },
+        {
+          "action": "Click 'All'. Watch the camera tiles for 10 s.",
+          "data": "",
+          "expected": "Objective 2: Each tile shows a loading circle, then live, moving video. Exactly 2 new video connections are open."
+        },
+        {
+          "action": "Click 'Door', then 'All'. Repeat 5 times, about 2 s apart. Watch the tiles for 10 s.",
+          "data": "5 repetitions",
+          "expected": "Objective 3: Exactly 2 camera tiles are shown. Each shows live, moving video. Exactly 2 video connections are open. All others are closed."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Context Viewer|5"
+      ],
+      "code_exercised": [
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/shared/ContextViewSelector/ContextViewSelector.tsx:ContextViewSelector (camera pane 650-683)",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/shared/ObjectViewSelector/ObjectViewSelector.tsx:ObjectViewSelector (media unmount 202-206)",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/widgets/VideoBridgeView/VideoBridgeView.tsx:VideoBridgeView (live address 826-831, close 1925-1945)"
+      ],
+      "risk_ids": [
+        "R33"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": "Developer tools: verify only."
+    },
+    {
+      "id": "GLASS-CV-005",
+      "suite": "Context Viewer",
+      "title": "Any Context: empty Context message and hiding the list of contexts",
+      "objective": [
+        "An empty context shows 'No objects in this context' and its hint; no loading circle or error.",
+        "Only the message and its hint are shown.",
+        "'Hide contexts' hides the list of contexts.",
+        "A 'Show contexts' button brings the list back.",
+        "Leaving and returning shows the list again."
+      ],
+      "test_type": "Edge_Case",
+      "priority": "Normal",
+      "precondition": "Setup-01 and Setup-03. From the setup test: 'Context B'.",
+      "steps": [
+        {
+          "action": "In Context Viewer, click 'Context B'.",
+          "data": "Context B (no objects)",
+          "expected": "Objective 1: The center pane shows 'No objects in this context' and, below it, 'Add objects to this context in Settings → Contexts.'"
+        },
+        {
+          "action": "Wait 10 s.",
+          "data": "",
+          "expected": "Objective 1: The message is unchanged, with no loading circle or error.\nObjective 2: The center pane shows only the message and its hint."
+        },
+        {
+          "action": "Click 'Hide contexts' (right of 'Search contexts…').",
+          "data": "",
+          "expected": "Objective 3: The list of contexts is hidden. The message fills the full width."
+        },
+        {
+          "action": "Find 'Show contexts' at the top of the center pane and click it.",
+          "data": "",
+          "expected": "Objective 4: A 'Show contexts' button is shown, and clicking it brings the list of contexts back.\nIf the button is not shown, record a defect and go to step 5."
+        },
+        {
+          "action": "If the list of contexts is shown, click 'Hide contexts'. Click 'Object Navigator', then 'Context Viewer'.",
+          "data": "",
+          "expected": "Objective 5: The list of contexts is shown again, with 'Search contexts…' and 'Hide contexts'."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Context Viewer|1",
+        "Context Viewer|2",
+        "Context Viewer|3",
+        "Context Viewer|4",
+        "Context Viewer|6",
+        "Context Viewer|7",
+        "Context Viewer|8",
+        "Context Viewer|9"
+      ],
+      "code_exercised": [
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/shared/ContextViewSelector/ContextViewSelector.tsx:ContextViewSelector (empty state 418-436, Show contexts 468-501)",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/shared/ContextSelector/ContextSelector.tsx:ContextSelector (Hide contexts 232-253)",
+        "TranslatorSdk/Glass.WebFramework.React/src/components/GlassComponents/GlassModernSidebarPageLayout.tsx:GlassModernSidebarPageLayout (isCollapsed 206, 256-257)",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/activities/ContextViewerActivity/ContextViewerActivity.tsx:ContextViewerActivity"
+      ],
+      "risk_ids": [
+        "R34"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-CV-006",
+      "suite": "Context Viewer",
+      "title": "Any Context: search objects by name; click a type again to clear it",
+      "objective": [
+        "'Search object' filters by name, ignoring capital and small letters.",
+        "The search combines with the type filter.",
+        "When no object matches, 'No objects to display' is shown; when only a camera matches, its tile is shown and the right pane says 'No objects to display'.",
+        "Clearing the search restores all objects.",
+        "Clicking the highlighted type again returns to 'All'."
+      ],
+      "test_type": "Positive",
+      "priority": "Normal",
+      "precondition": "Setup-01. From the setup test: 'Context A'.",
+      "steps": [
+        {
+          "action": "In Context Viewer, click 'Context A'. In 'Search object' (top right), type the first 4 letters of the first door's name in capitals.",
+          "data": "The first Context A door's name, as recorded in the setup test (step 5)",
+          "expected": "Objective 1: Only objects whose name contains the text, in any mix of capital and small letters, are shown. The first door is one of them. A camera tile is shown only if its camera's name contains the text."
+        },
+        {
+          "action": "Click 'Door'.",
+          "data": "",
+          "expected": "Objective 2: Only 'Door' is highlighted. Only doors whose name contains the text are shown. Record the numbers on the filter buttons.\nIf they still count objects that the search hides, record a user-confusion issue."
+        },
+        {
+          "action": "Click 'All'. Clear 'Search object' and type zzqx9.",
+          "data": "zzqx9 (confirm no Context A name contains it)",
+          "expected": "Objective 3: The center pane shows only 'No objects to display', with no camera tiles."
+        },
+        {
+          "action": "Clear 'Search object'. Type letters that only one XProtect A camera's name contains.",
+          "data": "Letters: picked by the tester from the camera names recorded in the setup test (step 5)",
+          "expected": "Objective 3: That camera's tile is shown, and the right pane says 'No objects to display'.\nIf the right pane is blank or hidden with no message, record a defect (silent failure)."
+        },
+        {
+          "action": "Click 'Door'.",
+          "data": "",
+          "expected": "Objective 2: Only 'Door' is highlighted. The center pane shows only 'No objects to display'."
+        },
+        {
+          "action": "Click 'All'. Clear 'Search object'.",
+          "data": "",
+          "expected": "Objective 4: Every object of Context A is shown: the 2 camera tiles and the 'Alarm', 'Camera', 'Credential Holder' and 'Door' groups."
+        },
+        {
+          "action": "Click 'Door', then 'Door' again.",
+          "data": "",
+          "expected": "Objective 5: After the first click, 'Door' is highlighted and only doors are shown. After the second click, 'All' is highlighted and every object is shown."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Context Viewer|1"
+      ],
+      "code_exercised": [
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/shared/ContextViewSelector/ContextViewSelector.tsx:ContextViewSelector (filteredObjects 128-137, handlePillClick 210-215, search box 613-634, 'No objects to display' 727-732)"
+      ],
+      "risk_ids": [
+        "R35",
+        "R32"
+      ],
+      "replaces": [],
+      "new": true,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-CV-007",
+      "suite": "Context Viewer",
+      "title": "Context list: refreshing the page selects the first context, not the last",
+      "objective": [
+        "After refreshing the page, Context Viewer opens as on a normal open: the first context in the list is selected.",
+        "The refreshed view shows that context's content, with its cameras first.",
+        "Selecting the earlier context again shows its content."
+      ],
+      "test_type": "Regression",
+      "priority": "Normal",
+      "precondition": "Setup-01. From the setup test: 'Context A' and 'Context B'.",
+      "steps": [
+        {
+          "action": "In Context Viewer, click 'Context B'. Press F5. Wait until the context list is shown.",
+          "data": "Context B (no objects)",
+          "expected": "Objective 1: Only 'Context A' is highlighted. The 'Search contexts…' box is empty.\nIf nothing tells the user that 'Context B' is no longer selected, record a user-confusion issue.\nObjective 2: The 2 XProtect A camera tiles fill the main area, with the 'Alarm', 'Camera', 'Credential Holder' and 'Door' groups in the right pane. 'All' is highlighted and reads 7."
+        },
+        {
+          "action": "Click 'Context B'.",
+          "data": "",
+          "expected": "Objective 3: Only 'Context B' is highlighted. The center pane shows only 'No objects in this context'."
+        },
+        {
+          "action": "Click 'Context A'.",
+          "data": "",
+          "expected": "Objective 3: 'Context A' is highlighted. The 2 camera tiles and the right pane are shown."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Context Viewer|1"
+      ],
+      "code_exercised": [
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/shared/ContextSelector/ContextSelector.tsx:ContextSelector (auto-select first 120-130)",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/activities/ContextViewerActivity/ContextViewerActivity.tsx:ContextViewerActivity (selection state 32, key 170)"
+      ],
+      "risk_ids": [
+        "R15"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-CV-008",
+      "suite": "Context Viewer",
+      "title": "Context list: open from an alarm; a deleted target is reported to the user",
+      "objective": [
+        "The alarm's context button opens Context Viewer on that context, not on the first context.",
+        "After the context is deleted, the same button tells the user the context no longer exists; no other context is selected in its place.",
+        "The list holds only the remaining contexts, with no highlighted row."
+      ],
+      "test_type": "Error_Handling",
+      "priority": "High",
+      "precondition": "Setup-01. A second browser tab is signed in to Glass as the same user. From the setup test: 'Simulator A' and the test contexts.",
+      "steps": [
+        {
+          "action": "In Settings > Contexts, click 'Add Context'. Enter the Name. Under 'Entities', pick 'Simulator A' and 'Door', then click the door. Click 'Add Context'.",
+          "data": "Name: Context X\nSimulator A: Door 1",
+          "expected": "Setup step: 'Context X' is in the context list."
+        },
+        {
+          "action": "In Settings > Rules, click 'Add Rule'. Enter the data. Click 'Save'.",
+          "data": "Name: Rule X\nEvent type: click 'Select…', pick Simulator A and 'Door Forced' (or 'Door Held'), click OK\nContext: click 'Select…', pick 'Context X', click OK\nAction — Create Alarm: Name Alarm X, Severity High",
+          "expected": "Setup step: 'Rule X' is in the rule list."
+        },
+        {
+          "action": "Open the System Simulator web page. On the 'Live' tab, simulate Door 1 forced open (or held open, to match the rule).",
+          "data": "System Simulator: https://app.localhost/systemsimulator/",
+          "expected": "Setup step: 'Alarm X' is listed in the 'Alarm' activity."
+        },
+        {
+          "action": "In the 'Alarm' activity, click 'Alarm X'. In the alarm details, click the context button 'Context X'.",
+          "data": "",
+          "expected": "Objective 1: Context Viewer opens with only 'Context X' highlighted. The center pane shows 'All' 1 and the door."
+        },
+        {
+          "action": "In the second tab, go to Settings > Contexts. Click the delete button on the 'Context X' entry and confirm in 'Delete Context'. In the first tab, click 'Alarm' in the left navigation bar. Click 'Alarm X'. If the 'Context X' button is shown, click it.",
+          "data": "",
+          "expected": "Objective 2: The alarm details or Context Viewer say that 'Context X' no longer exists. Record whether the 'Context X' button was still shown.\nIf Context Viewer shows only 'Select a context' and 'Choose a context from the left panel to view its objects.' with no explanation, record a defect (silent failure)."
+        },
+        {
+          "action": "Look at the context list. Wait 10 s.",
+          "data": "",
+          "expected": "Objective 2: No context is highlighted. The center pane is unchanged.\nObjective 3: The list starts with 'Context A' and holds only the contexts created by the setup test."
+        }
+      ],
+      "cleanup": [
+        {
+          "action": "In Settings > Rules, delete 'Rule X'.",
+          "data": "",
+          "expected": "'Rule X' is no longer in the rule list."
+        }
+      ],
+      "requirement_ids": [
+        "Context Viewer|1"
+      ],
+      "code_exercised": [
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/activities/ContextViewerActivity/ContextViewerActivity.tsx:ContextViewerActivity (deep link 44-53, missing context 87-98)",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/activities/ContextViewerActivity/resolveContextViewerContext.ts:resolveContextViewerContext (51-52)",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/shared/ContextSelector/ContextSelector.tsx:ContextSelector (controlled selection 50-51, no auto-select 121-122)",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/shared/ContextViewSelector/ContextViewSelector.tsx:ContextViewSelector ('Select a context' 398-416)",
+        "Services/Glass.AlarmManager.Service/WebComponents/src/components/activities/Alarm/AlarmDetailView.tsx:contextNavigationButton (1114-1123)"
+      ],
+      "risk_ids": [
+        "R15"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-CV-009",
+      "suite": "Context Viewer",
+      "title": "Context list: opened context stays pinned while the search is only spaces",
+      "objective": [
+        "A context beyond the first 50 in the list, opened from an alarm, is pinned to the top and highlighted.",
+        "A search of a single space keeps the pin and does not reload the list.",
+        "A real search term filters the list and releases the pin.",
+        "Going back to a single space shows the unfiltered list with the pin at the top again.",
+        "A term that matches no context shows 'No matches found.'"
+      ],
+      "test_type": "Edge_Case",
+      "priority": "Normal",
+      "precondition": "Setup-01. Deferred: this test uses the Glass API to set up its data, and API access is not set up in the test environment yet. From the setup test: 'Simulator A' and the test contexts.",
+      "steps": [
+        {
+          "action": "Create 47 contexts with a Name only and no entities. Use the API: send one request per name, as in the data. Without the API, add each one in Settings > Contexts with 'Add Context'.",
+          "data": "Names: Filler 01 to Filler 47\nAPI: POST https://app.localhost/configuration/api/Contexts\nBody: {\"name\": \"Filler 01\"} (one request per name)\nAuthorization: an administrator access token (Data needed: how to get one in the test environment)",
+          "expected": "Setup step: Settings > Contexts lists 'Filler 01' to 'Filler 47'."
+        },
+        {
+          "action": "Click 'Add Context'. Enter the Name. Under 'Entities', pick 'Simulator A' and 'Door', then click the door. Click 'Add Context'.",
+          "data": "Name: Zz Pinned\nSimulator A: Door 1",
+          "expected": "Setup step: 'Zz Pinned' is in the context list."
+        },
+        {
+          "action": "In Settings > Rules, click 'Add Rule'. Enter the data. Click 'Save'. Then, on the System Simulator 'Live' tab, simulate Door 1 forced open (or held open, to match the rule).",
+          "data": "Name: Rule Z\nEvent type: click 'Select…', pick Simulator A and 'Door Forced' (or 'Door Held'), click OK\nContext: click 'Select…', pick 'Zz Pinned', click OK\nAction — Create Alarm: Name Alarm Z, Severity High\nSystem Simulator: https://app.localhost/systemsimulator/",
+          "expected": "Setup step: 'Alarm Z' is listed in the 'Alarm' activity."
+        },
+        {
+          "action": "In the 'Alarm' activity, click 'Alarm Z', then its context button 'Zz Pinned'.",
+          "data": "",
+          "expected": "Objective 1: 'Zz Pinned' is the first row of the context list and is highlighted. The rows below it start with 'Context A'. The center pane shows 'All' 1 and the door.\nIf nothing explains why 'Zz Pinned' is out of name order, record a user-confusion issue."
+        },
+        {
+          "action": "Scroll the context list to the end, then back to the top.",
+          "data": "",
+          "expected": "Objective 1: 'Zz Pinned' stays highlighted and is listed once.\nIf the highlighted row leaves the top with no indication, record a user-confusion issue."
+        },
+        {
+          "action": "Press F12. In the developer tools, open 'Network'. Click 'Search contexts…' and type one space.",
+          "data": "One space character\nContexts list request: Name starts with 'Contexts'",
+          "expected": "Objective 2: 'Zz Pinned' is still the first row and is highlighted. The list is unchanged. The Network list shows only the contexts list requests made before the space was typed."
+        },
+        {
+          "action": "Type Filler 4 after the space.",
+          "data": "' Filler 4'",
+          "expected": "Objective 3: The list shows only 'Filler 40' to 'Filler 47'; 'Zz Pinned' is no longer pinned at the top."
+        },
+        {
+          "action": "Clear the box. Type one space.",
+          "data": "One space character",
+          "expected": "Objective 4: The list shows 'Zz Pinned' first and highlighted, then 'Context A', 'Context B' and the other contexts."
+        },
+        {
+          "action": "Clear the box. Type zzqx9.",
+          "data": "zzqx9",
+          "expected": "Objective 5: The list shows 'No matches found.' and no context rows."
+        }
+      ],
+      "cleanup": [
+        {
+          "action": "Clear 'Search contexts…'. In Settings > Rules, delete 'Rule Z'. Delete 'Zz Pinned' and 'Filler 01' to 'Filler 47'. Use the API for the contexts: one request per context. Without the API, delete each one in Settings > Contexts.",
+          "data": "API: DELETE https://app.localhost/configuration/api/Contexts/<context id> (one request per context)\nContext ids: GET https://app.localhost/configuration/api/Contexts\nAuthorization: an administrator access token (Data needed: how to get one in the test environment)",
+          "expected": "Settings > Contexts lists only the contexts created by the setup test."
+        }
+      ],
+      "requirement_ids": [
+        "Context Viewer|1"
+      ],
+      "code_exercised": [
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/shared/ContextSelector/ContextSelector.tsx:ContextSelector (page size 46, trimmed search 54-58, fetch on trimmed term 132-172, empty texts 265-280)",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/shared/ContextSelector/computeDisplayedContexts.ts:computeDisplayedContexts (9-25)",
+        "SharedComponents/Glass.Configuration.ServiceImpl/Providers/PostgreSqlConfigurationStore.cs:GetContextsAsync (name search and sort 365-367)"
+      ],
+      "risk_ids": [
+        "R15"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Deferred",
+      "notes": "Deferred: bulk data (47 contexts) set up through the API; API access is not set up in the test environment.\nDeveloper tools: verify - confirm that a space does not reload the list; the list itself shows no sign of a reload."
+    },
+    {
+      "id": "GLASS-CV-010",
+      "suite": "Context Viewer",
+      "title": "Load failure: the context list or a context's objects cannot be read",
+      "objective": [
+        "With the contexts service stopped, Context Viewer tells the user the contexts could not be loaded instead of waiting without end.",
+        "After the service is started again, Context Viewer recovers by itself or offers a retry, without the user leaving it.",
+        "If one context's objects cannot be read, the user is told; other contexts still open."
+      ],
+      "test_type": "Error_Handling",
+      "priority": "High",
+      "precondition": "Setup-02. From the setup test: 'Context A' and 'Context C'.",
+      "steps": [
+        {
+          "action": "Click 'Object Navigator'. At the command prompt, stop the configuration service.",
+          "data": "docker compose stop configuration",
+          "expected": "Setup step: the configuration service is stopped."
+        },
+        {
+          "action": "Click 'Context Viewer'. Wait 60 s.",
+          "data": "",
+          "expected": "Objective 1: Within 60 s, a message says the contexts could not be loaded.\nIf the loading circle is still shown with no list of contexts and no message, record a defect with the time waited."
+        },
+        {
+          "action": "Start the configuration service. Stay in Context Viewer. Wait 30 s.",
+          "data": "docker compose start configuration",
+          "expected": "Objective 2: The context list appears without leaving Context Viewer, by itself or through a retry. 'Context A' is first and highlighted.\nIf the user must leave Context Viewer and come back to see the list, record a defect."
+        },
+        {
+          "action": "Press F12. In the developer tools, open 'Network request blocking'. Add the pattern and turn blocking on. Click 'Context C'.",
+          "data": "Pattern: */api/Contexts/*/Objects*",
+          "expected": "Objective 3: A message says the objects of 'Context C' could not be loaded. 'Context C' stays highlighted.\nIf the center pane shows only 'Select a context' with no message, record a defect (silent failure)."
+        },
+        {
+          "action": "Turn blocking off. Click 'Context A'.",
+          "data": "",
+          "expected": "Objective 3: 'Context A' shows its 2 camera tiles and the right pane."
+        }
+      ],
+      "cleanup": [
+        {
+          "action": "Remove the blocking pattern. Close the developer tools. Confirm the configuration service is running.",
+          "data": "docker compose ps configuration",
+          "expected": "The configuration service is listed as running."
+        }
+      ],
+      "requirement_ids": [
+        "Context Viewer|1"
+      ],
+      "code_exercised": [
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/shared/ContextSelector/ContextSelector.tsx:ContextSelector (first-page fetch with no error branch 139-165)",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/activities/ContextViewerActivity/ContextViewerActivity.tsx:ContextViewerActivity (spinner while count pending 126-142, objects read failure 100-104)"
+      ],
+      "risk_ids": [
+        "R16"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": "Developer tools: simulate data - block the request that reads one context's objects; there is no UI way to make one context unreadable while the list still loads."
+    },
+    {
+      "id": "GLASS-CV-011",
+      "suite": "Context Viewer",
+      "title": "View state: kept when the same context is re-read, reset on switch",
+      "objective": [
+        "Renaming the open context keeps the type filter, the search text and the right pane width; the list shows the new name.",
+        "Adding an object to the open context keeps the view state; the counts include the new object.",
+        "Deleting an unrelated sub-system leaves the view state unchanged, without refreshing the page.",
+        "Switching to another context and back resets the filter to 'All', clears the search and restores the default pane width."
+      ],
+      "test_type": "Positive",
+      "priority": "Normal",
+      "precondition": "Setup-01 and Setup-03. A second browser tab is signed in to Glass as the same user. From the setup test: 'Context A', 'Context B' and Door 3.",
+      "steps": [
+        {
+          "action": "In the second tab, go to Settings > Sub-Systems. Click 'Add Sub-System'. Enter the data. When the connection test fails, click 'Save Anyway'.",
+          "data": "Name: Simulator D\nGateway: System Simulator\nHostname: no-such-host.qa.invalid\nPort: 10443 (default)\nUsername: admin (default)\nPassword: admin",
+          "expected": "Setup step: 'Simulator D' is in the sub-system list, with a hostname no other sub-system uses. It cannot connect and adds no objects."
+        },
+        {
+          "action": "In the first tab, in Context Viewer, click 'Context A'. Click 'Camera'. Type the search text in 'Search object'. Drag the boundary between the camera tiles and the right pane 200 px to the left.",
+          "data": "Search text: picked by the tester. Use one or more letters that the Simulator A camera's name and at least one XProtect A camera's name both contain (names as recorded in the setup test, step 5).",
+          "expected": "Setup step: the search text, the tiles and rows shown, and the right pane width are recorded."
+        },
+        {
+          "action": "In the second tab, go to Settings > Contexts. Edit 'Context A': change the Name. Click 'Save Changes'. Return to the first tab. Wait 5 s.",
+          "data": "New name: Context A1",
+          "expected": "Objective 1: The context list shows 'Context A1', highlighted, and no 'Context A'. 'Camera' is still highlighted. The search text, the tiles and rows shown and the right pane width are unchanged.\nIf the first tab still shows 'Context A', record a defect (silent failure)."
+        },
+        {
+          "action": "In the second tab, edit 'Context A1': add Door 3 of Simulator A. Click 'Save Changes'. Return to the first tab. Wait 5 s.",
+          "data": "Simulator A: Door 3",
+          "expected": "Objective 2: 'All' reads 8 and 'Door' reads 3. 'Camera' is still highlighted. The search text, the tiles and rows shown and the right pane width are unchanged.\nIf 'All' still reads 7, record a defect (silent failure)."
+        },
+        {
+          "action": "In the second tab, go to Settings > Sub-Systems. Delete 'Simulator D'. Return to the first tab. Wait 5 s.",
+          "data": "",
+          "expected": "Objective 3: Without refreshing the page, the search text is still typed, 'Camera' is still highlighted, 'All' still reads 8 and the right pane has the same width."
+        },
+        {
+          "action": "Click 'Context B', then 'Context A1'.",
+          "data": "",
+          "expected": "Objective 4: 'All' is highlighted. 'Search object' is empty. The right pane is back to about a quarter of the center pane. The 2 camera tiles and the 'Alarm', 'Camera', 'Credential Holder' and 'Door' groups are shown."
+        }
+      ],
+      "cleanup": [
+        {
+          "action": "In Settings > Contexts, edit 'Context A1': rename it 'Context A' and remove Door 3. Click 'Save Changes'.",
+          "data": "Name: Context A",
+          "expected": "'Context A' is back in the list with its 7 original objects."
+        }
+      ],
+      "requirement_ids": [
+        "Context Viewer|1"
+      ],
+      "code_exercised": [
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/activities/ContextViewerActivity/ContextViewerActivity.tsx:ContextViewerActivity (refresh on sub-system and context changes 55-71, key 166-170)",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/shared/ContextViewSelector/ContextViewSelector.tsx:ContextViewSelector (view state 72-86, reset by remount 49-59)",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/shared/ContextSelector/ContextSelector.tsx:ContextSelector (list refresh with 300 ms debounce 29, 76-83)",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/settings/ContextSettingsView/AddOrEditContextDialog.tsx:AddOrEditContextDialog ('Save Changes' 656)"
+      ],
+      "risk_ids": [
+        "R17"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-CV-012",
+      "suite": "Context Viewer",
+      "title": "Layout: hide and show the list of contexts; resize the object pane",
+      "objective": [
+        "'Hide contexts' hides the list of contexts and a 'Show contexts' button appears left of the filter buttons.",
+        "'Show contexts' brings the list back and the button disappears.",
+        "Dragging the boundary between the camera tiles and the right pane resizes the right pane.",
+        "The right pane cannot be dragged closed: it keeps a minimum width, and it stops at a maximum width."
+      ],
+      "test_type": "Positive",
+      "priority": "High",
+      "precondition": "Setup-01 and Setup-03. From the setup test: 'Context A'.",
+      "steps": [
+        {
+          "action": "In Context Viewer, click 'Context A'. Hover the button right of 'Search contexts…'.",
+          "data": "",
+          "expected": "Objective 1: The tooltip reads 'Hide contexts'. The filter row starts with 'All'."
+        },
+        {
+          "action": "Click 'Hide contexts'.",
+          "data": "",
+          "expected": "Objective 1: The list of contexts is hidden. The camera tiles and the right pane fill the freed width. A button whose tooltip reads 'Show contexts' is shown left of 'All'."
+        },
+        {
+          "action": "Click 'Show contexts'.",
+          "data": "",
+          "expected": "Objective 2: The list of contexts is shown again, with 'Search contexts…' and 'Context A' highlighted. The 'Show contexts' button is gone, and the filter row starts with 'All' again."
+        },
+        {
+          "action": "Drag the boundary between the camera tiles and the right pane 200 px to the left.",
+          "data": "",
+          "expected": "Objective 3: The right pane is wider. The camera tiles are narrower. The right pane lists the same groups as before."
+        },
+        {
+          "action": "Drag the boundary to the right edge of the window.",
+          "data": "",
+          "expected": "Objective 4: The right pane stays open at about 160 px, with its group headers shown. The camera tiles fill the rest.\nIf nothing shows that the pane is at its limit, record a user-confusion issue."
+        },
+        {
+          "action": "Drag the boundary to the left edge of the center pane.",
+          "data": "",
+          "expected": "Objective 4: The right pane stops growing at about 520 px. The camera tiles are still shown left of it. Record the widest width reached.\nIf nothing shows that the pane is at its limit, record a user-confusion issue."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Context Viewer|2",
+        "Context Viewer|3",
+        "Context Viewer|4",
+        "Context Viewer|6",
+        "Context Viewer|7",
+        "Context Viewer|8",
+        "Context Viewer|9"
+      ],
+      "code_exercised": [
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/shared/ContextSelector/ContextSelector.tsx:ContextSelector ('Hide contexts' 229-253)",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/shared/ContextViewSelector/ContextViewSelector.tsx:ContextViewSelector ('Show contexts' 463-501, drag limits 279-299, handle 689-694)",
+        "TranslatorSdk/Glass.WebFramework.React/src/components/GlassComponents/GlassModernSidebarPageLayout.tsx:GlassModernSidebarPageLayout"
+      ],
+      "risk_ids": [
+        "R18"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-CV-013",
+      "suite": "Context Viewer",
+      "title": "Filter row: 'Scroll left' and 'Scroll right' when the buttons do not fit",
+      "objective": [
+        "When the filter buttons do not fit, 'Scroll left' and 'Scroll right' appear; at the start 'Scroll left' is disabled.",
+        "'Scroll right' moves the buttons; at the end 'Scroll right' is disabled and 'Scroll left' is enabled.",
+        "'Scroll left' returns to 'All'; at the start it is disabled again.",
+        "When every button fits, the two buttons are not shown."
+      ],
+      "test_type": "Edge_Case",
+      "priority": "Low",
+      "precondition": "Setup-01 and Setup-03. From the setup test: 'Context A' and 'Context C'.",
+      "steps": [
+        {
+          "action": "In Context Viewer, click 'Context C'. If every filter button fits, drag the window edge to narrow the window until 'Web Page' is cut off.",
+          "data": "Context C: 9 filter buttons ('All' and 8 types)",
+          "expected": "Objective 1: Two arrow buttons are shown right of the filter buttons. Their tooltips read 'Scroll left' and 'Scroll right'. 'Scroll left' is disabled. 'Scroll right' is enabled. 'All' is fully visible."
+        },
+        {
+          "action": "Click 'Scroll right' until it is disabled.",
+          "data": "",
+          "expected": "Objective 2: The buttons move left. 'Web Page' is fully visible. 'Scroll right' is disabled. 'Scroll left' is enabled."
+        },
+        {
+          "action": "Click 'Scroll left' until it is disabled.",
+          "data": "",
+          "expected": "Objective 3: 'All' is fully visible again. 'Scroll left' is disabled. 'Scroll right' is enabled."
+        },
+        {
+          "action": "Click 'Hide contexts'. Drag the window edge to widen the window until every filter button fits.",
+          "data": "",
+          "expected": "Objective 4: All 9 filter buttons are fully visible, with no scroll buttons beside them.\nIf they do not all fit at the widest window, record the width and mark this result as failed."
+        },
+        {
+          "action": "Click 'Context A'. Drag the window edge to narrow the window to about 850 px.",
+          "data": "",
+          "expected": "Objective 4: Every Context A filter button fits, with no scroll buttons beside them.\nIf disabled 'Scroll left' and 'Scroll right' buttons are shown, record a user-confusion issue: disabled buttons with nothing to scroll look broken."
+        }
+      ],
+      "cleanup": [
+        {
+          "action": "Click 'Show contexts'. Set the window back to 1280 px wide.",
+          "data": "",
+          "expected": "The list of contexts is shown."
+        }
+      ],
+      "requirement_ids": [
+        "Context Viewer|1"
+      ],
+      "code_exercised": [
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/shared/ContextViewSelector/ContextViewSelector.tsx:ContextViewSelector (overflow state 324-391, scroll buttons 545-601)"
+      ],
+      "risk_ids": [
+        "R18"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-CV-014",
+      "suite": "Context Viewer",
+      "title": "Object groups: a type group's list cannot be collapsed",
+      "objective": [
+        "Clicking a type group's header keeps all its objects shown.",
+        "The group's objects are still shown after a second click."
+      ],
+      "test_type": "Negative",
+      "priority": "Normal",
+      "precondition": "Setup-01. From the setup test: 'Context C'.",
+      "steps": [
+        {
+          "action": "In Context Viewer, click 'Context C'. In the right pane, click the header 'Door' of the 'Door' group.",
+          "data": "",
+          "expected": "Objective 1: All 3 door rows are still shown under the 'Door' header.\nIf the door rows are hidden, record a defect and go to step 2."
+        },
+        {
+          "action": "Click the header 'Door' again.",
+          "data": "",
+          "expected": "Objective 2: The 3 door rows are shown under the 'Door' header."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Context Viewer|2",
+        "Context Viewer|3",
+        "Context Viewer|4",
+        "Context Viewer|6",
+        "Context Viewer|7",
+        "Context Viewer|8",
+        "Context Viewer|9"
+      ],
+      "code_exercised": [
+        "TranslatorSdk/Glass.WebFramework.React/src/components/GlassComponents/GlassModernObjectGroupPanel.tsx:GlassModernObjectGroupPanel (expanded state 118, header toggle 131-136, Collapse 218)",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/shared/ContextViewSelector/ContextViewSelector.tsx:ContextViewSelector (group panels 742-764)"
+      ],
+      "risk_ids": [
+        "R18"
+      ],
+      "replaces": [],
+      "new": true,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-CV-015",
+      "suite": "Context Viewer",
+      "title": "Alarm: list, count, Commands first, all or one, and change the state",
+      "objective": [
+        "'Alarm' shows only the 'Alarm' group, with 2 alarms; the button and the group header read 2.",
+        "Each alarm opens on its commands: a 'Change State' section with 'Alarm State', 'Notes' and a play button.",
+        "The group header switches every alarm to 'Properties' or 'Commands' at once.",
+        "One alarm can be switched alone; the other keeps its view.",
+        "'Change State' changes the alarm's state."
+      ],
+      "test_type": "Positive",
+      "priority": "High",
+      "precondition": "Setup-01. From the setup test: 'Context C'.",
+      "steps": [
+        {
+          "action": "In Context Viewer, click 'Context C'. Click 'Alarm'.",
+          "data": "",
+          "expected": "Objective 1: 'Alarm' is highlighted and reads 2. Only the 'Alarm' group is shown. Its header reads 2 and lists the 2 alarms of Context C.\nObjective 2: Both alarm rows are open. Each shows 'Change State' with 'Alarm State', 'Notes' and a play button whose tooltip reads 'Execute'."
+        },
+        {
+          "action": "In the 'Alarm' group header, hover the two icon buttons. Click 'Properties'.",
+          "data": "",
+          "expected": "Objective 3: The tooltips read 'Commands' and 'Properties'. Both alarm rows show their properties, and the header 'Properties' button is highlighted."
+        },
+        {
+          "action": "On the first alarm row, click 'Commands'.",
+          "data": "",
+          "expected": "Objective 4: The first alarm shows 'Change State'. The second alarm still shows its properties. Only the first row's view button is highlighted."
+        },
+        {
+          "action": "In the group header, click 'Commands'.",
+          "data": "",
+          "expected": "Objective 3: Both alarm rows show 'Change State', and the header 'Commands' button is highlighted."
+        },
+        {
+          "action": "On the first alarm, click 'Properties' and note the alarm's state. Click 'Commands'. Click 'Select Alarm State…', pick another state in 'Select Alarm State' and click 'OK'. Type a note. Click the play button.",
+          "data": "Alarm states: 'New', 'In progress', 'On hold' or 'Closed'\nState: a state other than the one noted\nNotes: Context Viewer test",
+          "expected": "Objective 5: The 'Alarm State' field shows the chosen state. Record whether anything showed that the change was sent.\nIf the change fails and nothing says so, record a defect (silent failure)."
+        },
+        {
+          "action": "On the first alarm, click 'Properties'.",
+          "data": "",
+          "expected": "Objective 5: The alarm's state reads the chosen state. The second alarm's state is unchanged.\nIf the old state is still shown, record a defect (silent failure), then select 'Context A' and 'Context C' again and record what the state reads."
+        }
+      ],
+      "cleanup": [
+        {
+          "action": "Change the first alarm back to the state noted in step 5.",
+          "data": "",
+          "expected": "The state property reads the noted state."
+        }
+      ],
+      "requirement_ids": [
+        "Context Viewer|2"
+      ],
+      "code_exercised": [
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/widgets/DynamicCommandsView/DynamicCommandsView.tsx:ObjectArgumentField (67-139), handleCommand (344-365), command sections (501-557)",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/shared/ContextViewSelector/ContextViewSelector.tsx:handleBatchWidgetSelect, handleLocalTabChange, handleRowTabIndexChange (218-277)",
+        "TranslatorSdk/Glass.WebFramework.React/src/components/GlassComponents/GlassModernObjectGroupPanel.tsx:GlassModernObjectGroupPanel (batch buttons 196-214)",
+        "TranslatorSdk/Glass.WebFramework.React/src/components/GlassComponents/GlassModernObjectRow.tsx:GlassModernObjectRow (forced tab 240-254, view buttons 386-405)",
+        "Translators/SystemSimulator/Glass.Translator.SystemSimulator.Service/Providers/CommandsProvider.cs:AlarmChangeState (41-66, 75-85)"
+      ],
+      "risk_ids": [
+        "R19",
+        "R20"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-CV-016",
+      "suite": "Context Viewer",
+      "title": "Alarm State, Badge, Event Type: listed with counts; no commands offered",
+      "objective": [
+        "Each type's filter button and group header read 2, and the group lists the 2 objects of Context C.",
+        "Each row opens on its commands view, which offers no command and says that no commands are available.",
+        "The group header switches every row to 'Properties' at once.",
+        "One row can be switched alone; the other keeps its view."
+      ],
+      "test_type": "Positive",
+      "priority": "High",
+      "precondition": "Setup-01. From the setup test: 'Context C'.",
+      "steps": [
+        {
+          "action": "In Context Viewer, click 'Context C'. Click 'Alarm State'.",
+          "data": "",
+          "expected": "Objective 1: 'Alarm State' is highlighted and reads 2. Only the 'Alarm State' group is shown. Its header reads 2 and lists the 2 alarm states.\nObjective 2: Both rows are open on their commands view, which shows only 'No commands available'.\nIf the message looks like an error or a warning, record a user-confusion issue."
+        },
+        {
+          "action": "In the group header, click 'Properties'.",
+          "data": "",
+          "expected": "Objective 3: Both rows show their properties. The header 'Properties' button is highlighted."
+        },
+        {
+          "action": "On the first row, click 'Commands'.",
+          "data": "",
+          "expected": "Objective 4: The first row shows 'No commands available'. The second row still shows its properties. Only the first row's view button is highlighted."
+        },
+        {
+          "action": "Click 'Badge'.",
+          "data": "",
+          "expected": "Objective 1: 'Badge' is highlighted and reads 2. Only the 'Badge' group is shown. Its header reads 2 and lists the 2 badges.\nObjective 2: Both rows are open on their commands view, which shows only 'No commands available'."
+        },
+        {
+          "action": "In the 'Badge' group header, click 'Properties'. Then, on the first badge, click 'Commands'.",
+          "data": "",
+          "expected": "Objective 3: After the header click, both badges show their properties.\nObjective 4: After the row click, the first badge shows 'No commands available'. The second badge still shows its properties."
+        },
+        {
+          "action": "Click 'Event Type'.",
+          "data": "",
+          "expected": "Objective 1: 'Event Type' is highlighted and reads 2. Only the 'Event Type' group is shown. Its header reads 2 and lists the 2 event types.\nObjective 2: Both rows are open on their commands view, which shows only 'No commands available'."
+        },
+        {
+          "action": "In the 'Event Type' group header, click 'Properties'. Then, on the first event type, click 'Commands'.",
+          "data": "",
+          "expected": "Objective 3: After the header click, both event types show their properties.\nObjective 4: After the row click, the first event type shows 'No commands available'. The second still shows its properties."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Context Viewer|3",
+        "Context Viewer|4",
+        "Context Viewer|9"
+      ],
+      "code_exercised": [
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/widgets/DynamicCommandsView/DynamicCommandsView.tsx:DynamicCommandsView (definitions per type 376-394, empty state 443-453)",
+        "Services/Glass.WebComponents.Service/WebComponents/src/webComponentMetadataProvider.ts:getWebComponents (Commands, Properties 57-70)",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/shared/ContextViewSelector/ContextViewSelector.tsx:handleBatchWidgetSelect (218-241)",
+        "Translators/SystemSimulator/Glass.Translator.SystemSimulator.Service/Providers/CommandsProvider.cs:CommandsProvider (no command for these types)"
+      ],
+      "risk_ids": [
+        "R19"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-CV-017",
+      "suite": "Context Viewer",
+      "title": "Credential Holder: Identity first with photo, name and badges; all or one",
+      "objective": [
+        "'Credential Holder' shows only that group, with 2 credential holders; the button and the header read 2.",
+        "Each row opens on 'Identity' with the name and the badge names; a credential holder with a photo shows it.",
+        "The group header switches every row to 'Commands' or 'Properties' at once.",
+        "One row can be switched alone; the other keeps its view."
+      ],
+      "test_type": "Positive",
+      "priority": "High",
+      "precondition": "Setup-01. From the setup test: 'Context C' and the credential holder with a photo.",
+      "steps": [
+        {
+          "action": "In Context Viewer, click 'Context C'. Click 'Credential Holder'.",
+          "data": "Badge names and the credential holder given a photo: as recorded in the setup test",
+          "expected": "Objective 1: 'Credential Holder' is highlighted and reads 2. Only the 'Credential Holder' group is shown. Its header reads 2.\nObjective 2: Both rows are open on an identity box. Each box shows the name in bold and one label per recorded badge. The credential holder with a photo shows the photo."
+        },
+        {
+          "action": "Hover the icon buttons on the first row.",
+          "data": "",
+          "expected": "Objective 2: The tooltips read 'Identity', 'Commands' and 'Properties'. 'Identity' is highlighted."
+        },
+        {
+          "action": "In the group header, click 'Properties'.",
+          "data": "",
+          "expected": "Objective 3: Both rows show only their properties. The header 'Properties' button is highlighted."
+        },
+        {
+          "action": "In the group header, click 'Commands'.",
+          "data": "",
+          "expected": "Objective 3: Both rows show their commands view, with 'No commands available' and no command button. The header 'Commands' button is highlighted.\nIf the message looks like an error or a warning, record a user-confusion issue."
+        },
+        {
+          "action": "On the first row, click 'Identity'.",
+          "data": "",
+          "expected": "Objective 4: The first row shows its identity box. The second row still shows its commands view. Only the first row's view button is highlighted."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Context Viewer|7"
+      ],
+      "code_exercised": [
+        "Services/Glass.WebComponents.Service/WebComponents/src/webComponentMetadataProvider.ts:getWebComponents ('Identity' first, needs HasImage 33-40)",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/widgets/ObjectIdentityView/ObjectIdentityView.tsx:ObjectIdentityView (photo and badges 60-170, card 196-317)",
+        "Translators/SystemSimulator/Glass.Translator.SystemSimulator.Service/Providers/ObjectDefinitionsProvider.cs:CredentialHolder, Badge (28-42)",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/shared/ContextViewSelector/ContextViewSelector.tsx:handleBatchWidgetSelect (218-241)"
+      ],
+      "risk_ids": [
+        "R19"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-CV-018",
+      "suite": "Context Viewer",
+      "title": "Credential Holder: a photo that cannot load is reported, not shown as none",
+      "objective": [
+        "When the photo cannot be loaded, the box says so and looks different from a box with no photo.",
+        "The name and badge labels are still shown.",
+        "When the photo can be loaded again, it is shown."
+      ],
+      "test_type": "Edge_Case",
+      "priority": "Low",
+      "precondition": "Setup-01. From the setup test: 'Context A', 'Context C' and the credential holder with a photo.",
+      "steps": [
+        {
+          "action": "Press F12. In the developer tools, open 'Network request blocking'. Add the pattern. Turn blocking on.",
+          "data": "Pattern: */image",
+          "expected": "Setup step: blocking is on for the pattern."
+        },
+        {
+          "action": "In Context Viewer, click 'Context C'. Click 'Credential Holder'.",
+          "data": "The credential holder given a photo, as recorded in the setup test",
+          "expected": "Objective 1: That credential holder's box shows that the photo could not be loaded.\nIf the box looks the same as a box with no photo on record and nothing says the photo failed, record a defect (silent failure).\nObjective 2: Both boxes show the name and the badge labels recorded in the setup test."
+        },
+        {
+          "action": "Turn blocking off. Stay on the box for 30 s. Then click 'Context A', then 'Context C', then 'Credential Holder'.",
+          "data": "",
+          "expected": "Objective 3: After 'Context C' is selected again, the photo is shown. The other box is unchanged. Record whether the photo came back within 30 s by itself or through a retry.\nIf it came back only after selecting the context again, record a user-confusion issue."
+        }
+      ],
+      "cleanup": [
+        {
+          "action": "Remove the blocking pattern. Close the developer tools.",
+          "data": "",
+          "expected": "'Network request blocking' lists no pattern."
+        }
+      ],
+      "requirement_ids": [
+        "Context Viewer|7"
+      ],
+      "code_exercised": [
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/widgets/ObjectIdentityView/ObjectIdentityView.tsx:ObjectIdentityView (image request 134-146, placeholder 172-174, 236-252)"
+      ],
+      "risk_ids": [
+        "R19"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": "Developer tools: simulate data - block the photo request; the old test recorded no way to make one photo unreachable while the rest of the sub-system stays reachable."
+    },
+    {
+      "id": "GLASS-CV-019",
+      "suite": "Context Viewer",
+      "title": "Door: state icons, Commands first, Unlock and Lock, all or one",
+      "objective": [
+        "'Door' shows only the 'Door' group, with 3 doors; the button and the header read 3.",
+        "Each door row shows a padlock icon ('Locked' or 'Unlocked') and a door icon ('Open' or 'Closed').",
+        "Each door opens on its commands, with 'Unlock' and 'Lock'.",
+        "'Unlock' and 'Lock' change the padlock state.",
+        "A door open while locked shows a warning icon 'Forced Open'; a door held open shows 'Held Open'.",
+        "The group header switches every door to 'Properties' at once; one door can be switched alone."
+      ],
+      "test_type": "Positive",
+      "priority": "High",
+      "precondition": "Setup-01. From the setup test: 'Context C' and Door 1 to Door 3.",
+      "steps": [
+        {
+          "action": "In Context Viewer, click 'Context C'. Click 'Door'.",
+          "data": "",
+          "expected": "Objective 1: 'Door' is highlighted and reads 3. Only the 'Door' group is shown. Its header reads 3 and lists Door 1, Door 2 and Door 3.\nObjective 3: Each door row is open and shows 'Unlock' and 'Lock'."
+        },
+        {
+          "action": "On each door row, hover the icons right of the name.",
+          "data": "",
+          "expected": "Objective 2: Each door has a padlock icon whose tooltip reads 'Locked' or 'Unlocked', and a door icon whose tooltip reads 'Open' or 'Closed'. Record each door's states."
+        },
+        {
+          "action": "On Door 1, click the opposite command ('Unlock' if 'Locked', 'Lock' if 'Unlocked'). Watch the padlock icon.",
+          "data": "",
+          "expected": "Objective 4: Door 1's padlock icon changes, and its tooltip reads the opposite state. The icons of Door 2 and Door 3 are unchanged. Record how long it took, and whether anything showed that the command was sent.\nIf it does not change and nothing says the command failed, record a defect (silent failure)."
+        },
+        {
+          "action": "On Door 1, click the other command. Watch the padlock icon.",
+          "data": "",
+          "expected": "Objective 4: Door 1's padlock tooltip reads the state recorded in step 2.\nIf it does not change and nothing says the command failed, record a defect (silent failure)."
+        },
+        {
+          "action": "Lock Door 1. On the System Simulator 'Live' tab, simulate Door 1 forced open.",
+          "data": "System Simulator: https://app.localhost/systemsimulator/",
+          "expected": "Objective 5: Door 1's door icon tooltip reads 'Open', and a warning icon reads 'Forced Open'.\nIf the door icon does not change, record a defect (silent failure)."
+        },
+        {
+          "action": "On the 'Live' tab, simulate Door 1 held open.",
+          "data": "",
+          "expected": "Objective 5: Only one warning icon is shown, and its tooltip reads 'Held Open'."
+        },
+        {
+          "action": "On the 'Live' tab, close Door 1.",
+          "data": "",
+          "expected": "Objective 5: Door 1's door icon tooltip reads 'Closed'. Only the padlock and door icons are shown."
+        },
+        {
+          "action": "In the 'Door' group header, click 'Properties'. Then, on Door 1, click 'Commands'.",
+          "data": "",
+          "expected": "Objective 6: After the header click, all 3 doors show their properties, and the header 'Properties' button is highlighted. After the row click, Door 1 shows 'Unlock' and 'Lock', Door 2 and Door 3 still show their properties, and no header button is highlighted."
+        }
+      ],
+      "cleanup": [
+        {
+          "action": "Set Door 1 back to the lock state recorded in step 2.",
+          "data": "",
+          "expected": "Door 1's padlock tooltip reads the recorded state."
+        }
+      ],
+      "requirement_ids": [
+        "Context Viewer|8"
+      ],
+      "code_exercised": [
+        "Translators/SystemSimulator/Glass.Translator.SystemSimulator.Service/Providers/StatesProvider.cs:GetStateDefinitionsAsync (21-68), GetStatesAsync (forced and held rules 98-121)",
+        "TranslatorSdk/Glass.WebFramework.React/src/hooks/useObjectStates.ts:useObjectStates (live updates 62-109)",
+        "TranslatorSdk/Glass.WebFramework.React/src/components/GlassComponents/GlassModernObjectRow.tsx:GlassModernObjectRow (state icons 359-384)",
+        "Translators/SystemSimulator/Glass.Translator.SystemSimulator.Service/Providers/CommandsProvider.cs:DoorUnlockCommand, DoorLockCommand (23-39)",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/widgets/DynamicCommandsView/DynamicCommandsView.tsx:DynamicCommandsView (command buttons 465-496)"
+      ],
+      "risk_ids": [
+        "R19"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-CV-020",
+      "suite": "Context Viewer",
+      "title": "Export Job: a new export job is listed with its properties",
+      "objective": [
+        "'Export Video' on a Simulator A camera creates an export job.",
+        "A context holding the export job shows an 'Export Job' button and group, each reading 1.",
+        "The export job row shows its properties.",
+        "Its commands view offers no command.",
+        "After the export job expires, 'Context J' tells the user it is no longer available."
+      ],
+      "test_type": "Positive",
+      "priority": "Normal",
+      "precondition": "Setup-01. From the setup test: 'Context A'.",
+      "steps": [
+        {
+          "action": "In Context Viewer, click 'Context A'. Click 'Camera'. On the Simulator A camera row (right pane), click 'Commands'.",
+          "data": "",
+          "expected": "Objective 1: The row shows an 'Export Video' section with fields starting 'Start time', 'End time' and 'Retention (seconds)', and a play button."
+        },
+        {
+          "action": "Enter a Start time 10 minutes ago and an End time 5 minutes ago. Leave 'Retention (seconds)' empty. Click the play button.",
+          "data": "Times: in the time zone shown with the field name",
+          "expected": "Objective 1: No error message is shown. Record the time, and whether anything showed that the export started.\nIf the export fails and nothing says so, record a defect (silent failure)."
+        },
+        {
+          "action": "In Settings > Contexts, click 'Add Context'. Enter the Name. Under 'Entities', pick 'Simulator A' and 'Export Job'. Click the export job whose times match step 2. Click 'Add Context'.",
+          "data": "Name: Context J",
+          "expected": "Objective 1: 'Available Objects' lists a new export job whose times match step 2. Record its name.\nIf no such job is listed, record a defect (silent failure)."
+        },
+        {
+          "action": "In Context Viewer, click 'Context J'.",
+          "data": "",
+          "expected": "Objective 2: The filter row reads 'All' 1 and 'Export Job' 1. Only the 'Export Job' group is shown; its header reads 1 and lists the export job."
+        },
+        {
+          "action": "On the export job row, click 'Properties'.",
+          "data": "",
+          "expected": "Objective 3: The row lists the export job's properties. It includes the start and end times entered in step 2. Record the property names and values."
+        },
+        {
+          "action": "Click 'Commands'.",
+          "data": "",
+          "expected": "Objective 4: The commands view offers no command button. It shows 'No commands available'."
+        },
+        {
+          "action": "Leave 'Context J' for more than 1 hour, or restart the System Simulator translator. Then click 'Context A', then 'Context J'.",
+          "data": "",
+          "expected": "Objective 5: 'Context J' says the export job is no longer available.\nIf the row vanishes, its properties are empty, or only 'Select a context' is shown, with no explanation, record a defect (silent failure)."
+        }
+      ],
+      "cleanup": [
+        {
+          "action": "In Settings > Contexts, delete 'Context J'.",
+          "data": "",
+          "expected": "'Context J' is no longer in the context list."
+        }
+      ],
+      "requirement_ids": [
+        "Context Viewer|10"
+      ],
+      "code_exercised": [
+        "TranslatorSdk/Glass.Translator.ServiceImpl/Providers/ExportVideoCommand.cs:CreateDefinition (29-66)",
+        "TranslatorSdk/Glass.Translator.ServiceImpl/Providers/ExportJobProvider.cs:ExportJobProviderOptions (TerminalJobTtl 39-41)",
+        "TranslatorSdk/Glass.Core.Contracts/WellknownObjectDefinitions.cs:ExportJob (17-23)",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/widgets/DynamicCommandsView/DynamicCommandsView.tsx:DynamicCommandsView"
+      ],
+      "risk_ids": [
+        "R21"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-CV-021",
+      "suite": "Context Viewer",
+      "title": "PTZ Preset: own group with 'GoTo'; not nested under the camera",
+      "objective": [
+        "PTZ presets are listed in their own 'PTZ Preset' group, with a count, beside the camera tile.",
+        "A preset row offers 'Commands' and 'Properties'; 'Commands' shows 'GoTo'.",
+        "'GoTo' moves the camera to the preset.",
+        "The camera tile offers only 'Video Bridge', 'Commands' and 'Properties', and its properties list only the camera."
+      ],
+      "test_type": "Positive",
+      "priority": "Normal",
+      "precondition": "Setup-01. From the setup test: 'XProtect A'.",
+      "steps": [
+        {
+          "action": "In XProtect A, make sure the camera in the data has at least 2 PTZ presets; add presets if it has fewer. Then, in Settings > Contexts, click 'Add Context'. Enter the Name. Add the camera and its PTZ presets. Click 'Add Context'.",
+          "data": "Name: Context P\nXProtect A: camera 'Canon VB-M40 (192.168.101.64)' and at least 2 of its PTZ presets",
+          "expected": "Setup step: 'Context P' is in the context list. Record the preset names."
+        },
+        {
+          "action": "In Context Viewer, click 'Context P'.",
+          "data": "",
+          "expected": "Objective 1: One camera tile is shown. The right pane shows only the 'PTZ Preset' group. Its header and the 'PTZ Preset' button read the number of presets added, and 'All' reads that number plus 1.\nIf nothing shows which camera the presets belong to, record a user-confusion issue."
+        },
+        {
+          "action": "On the first preset row, hover the icon buttons. Click 'Commands'.",
+          "data": "",
+          "expected": "Objective 2: The tooltips read 'Commands' and 'Properties'. The row shows 'GoTo'."
+        },
+        {
+          "action": "Click 'GoTo'. Watch the camera tile for 10 s.",
+          "data": "",
+          "expected": "Objective 3: The camera view moves to the first preset's position.\nIf the camera does not move and nothing on screen says 'GoTo' failed, record a defect (silent failure)."
+        },
+        {
+          "action": "On the second preset row, click 'Commands', then 'GoTo'. Watch the camera tile for 10 s.",
+          "data": "",
+          "expected": "Objective 3: The camera view moves to the second preset's position.\nIf the camera does not move and nothing on screen says 'GoTo' failed, record a defect (silent failure)."
+        },
+        {
+          "action": "In the camera tile header, hover the tab buttons. Click 'Properties', then 'Video Bridge'.",
+          "data": "",
+          "expected": "Objective 4: The tooltips read only 'Video Bridge', 'Commands' and 'Properties'. 'Properties' lists only the camera's properties. 'Video Bridge' shows live, moving video again."
+        }
+      ],
+      "cleanup": [
+        {
+          "action": "In Settings > Contexts, delete 'Context P'.",
+          "data": "",
+          "expected": "'Context P' is no longer in the context list."
+        }
+      ],
+      "requirement_ids": [
+        "Context Viewer|11",
+        "Context Viewer|5"
+      ],
+      "code_exercised": [
+        "Translators/XProtect/Glass.Translator.XProtect.Client/XProtectObjectDefinitions.cs:PtzPreset (25-31)",
+        "Translators/XProtect/Glass.Translator.XProtect.Service/Providers/CommandsProvider.cs:CommandsProvider ('GoTo' 24-31)",
+        "TranslatorSdk/Glass.WebFramework/src/helpers/contextPresentation.ts:groupByFields (134-167)",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/shared/ObjectViewSelector/ObjectViewSelector.tsx:ObjectViewSelector (tile header and tabs 180-223)"
+      ],
+      "risk_ids": [
+        "R21"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": "Setup method needed: a second PTZ camera, to check that presets of two cameras can be told apart."
+    },
+    {
+      "id": "GLASS-CV-022",
+      "suite": "Context Viewer",
+      "title": "Web Page: the 'Web Page' view opens first and shows the page link",
+      "objective": [
+        "'Web Page' shows only the 'Web Page' group, with 'System Simulator WebUI'.",
+        "The row opens on the 'Web Page' view; its views are 'Web Page', 'Commands' and 'Properties'.",
+        "The 'Web Page' view shows a link to the page.",
+        "Following the link opens the System Simulator web page."
+      ],
+      "test_type": "Positive",
+      "priority": "Normal",
+      "precondition": "Setup-01. From the setup test: 'Context C'.",
+      "steps": [
+        {
+          "action": "In Context Viewer, click 'Context C'. Click 'Web Page'.",
+          "data": "",
+          "expected": "Objective 1: 'Web Page' is highlighted and reads 1. Only the 'Web Page' group is shown, with 'System Simulator WebUI'."
+        },
+        {
+          "action": "Hover the icon buttons on the row.",
+          "data": "",
+          "expected": "Objective 2: The tooltips read 'Web Page', 'Commands' and 'Properties'. 'Web Page' is highlighted and the row is open."
+        },
+        {
+          "action": "Look at the open row.",
+          "data": "",
+          "expected": "Objective 3: The row shows a link named 'System Simulator WebUI'.\nIf the page is shown inside the row instead of a link, record a defect, and check that it is the System Simulator page and can be used; a blank frame with no message is a defect (silent failure)."
+        },
+        {
+          "action": "Click the link.",
+          "data": "",
+          "expected": "Objective 4: A new browser tab opens on the System Simulator web page. Context Viewer stays open in the first tab."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Context Viewer|12"
+      ],
+      "code_exercised": [
+        "Translators/SystemSimulator/Glass.Translator.SystemSimulator.Service/Providers/WebPagesProvider.cs:GetWebPagesAsync (WebUI page 34-37)",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/widgets/WebPageView/WebPageView.tsx:WebPageView",
+        "TranslatorSdk/Glass.WebFramework.React/src/components/GlassComponents/GlassModernUriView.tsx:GlassModernUriView (link 44-83, embedded frame 85-101)",
+        "Services/Glass.WebComponents.Service/WebComponents/src/webComponentMetadataProvider.ts:getWebComponents ('Web Page' 41-48)"
+      ],
+      "risk_ids": [
+        "R21"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-CV-023",
+      "suite": "Context Viewer",
+      "title": "Camera: every camera gets a tile; columns follow the pane width",
+      "objective": [
+        "A single camera fills the camera area.",
+        "Every camera of a context gets a tile; no camera is moved to a list or left out (2 to 13 cameras).",
+        "The number of columns never exceeds the cap for the camera area's width: 2 from 600 px, 3 from 900 px, 4 from 1200 px.",
+        "Each tile shows live video and offers 'Video Bridge', 'Commands' and 'Properties'; 'Properties' shows that camera's properties.",
+        "Resizing the window reflows the tiles without overlap or empty tiles."
+      ],
+      "test_type": "Positive",
+      "priority": "High",
+      "precondition": "Setup-01 and Setup-03. From the setup test: the 'Video' contexts.",
+      "steps": [
+        {
+          "action": "Drag the window edge until the window is about 1280 px wide. Press F12. In the developer tools, open 'Elements'.",
+          "data": "Camera area width: hover the camera area's element in 'Elements'; the width is shown in pixels",
+          "expected": "Setup step: the window is about 1280 px wide, and 'Elements' is open."
+        },
+        {
+          "action": "In Context Viewer, click 'Video 01'.",
+          "data": "",
+          "expected": "Objective 1: One tile fills the whole camera area. It shows live, moving video."
+        },
+        {
+          "action": "Click 'Video 02', then 'Video 04', then 'Video 06'. For each, count the tiles and columns and read the camera area width.",
+          "data": "",
+          "expected": "Objective 2: 'Video 02' shows 2 tiles, 'Video 04' 4 tiles and 'Video 06' 6 tiles. 'All' reads the same number each time.\nObjective 3: At a camera area width from 900 to 1199 px, at most 3 columns are shown. Record the width and columns for each."
+        },
+        {
+          "action": "Click 'Video 09', then 'Video 12', then 'Video 13'. Scroll the camera area as needed.",
+          "data": "",
+          "expected": "Objective 2: 'Video 09' shows 9 tiles, 'Video 12' 12 tiles and 'Video 13' 13 tiles, one per camera. 'All' reads the same number each time.\nObjective 3: At most 3 columns are shown. Record the width and columns."
+        },
+        {
+          "action": "Click 'Hide contexts'. Drag the window edge to widen the window until the camera area is at least 1200 px wide.",
+          "data": "",
+          "expected": "Objective 3: No more than 4 columns are shown.\nObjective 2: All 13 tiles are still shown."
+        },
+        {
+          "action": "Drag the window edge to narrow the window to about 950 px.",
+          "data": "",
+          "expected": "Objective 5: The tiles reflow into fewer columns, with no overlap, and each shows video.\nObjective 3: At a width from 600 to 899 px, at most 2 columns are shown."
+        },
+        {
+          "action": "Drag the window edge to narrow the window to about 850 px. Read the camera area width.",
+          "data": "",
+          "expected": "Objective 3: At a camera area width from 600 to 899 px, at most 2 columns are shown. Record the columns.\nIf only 1 column is shown, record a defect: the requirement gives 2 columns from 600 px."
+        },
+        {
+          "action": "Click 'Show contexts'. Drag the window edge until the window is about 1280 px wide. Watch every tile for 30 s, scrolling as needed.",
+          "data": "",
+          "expected": "Objective 4: Every tile shows live, moving video.\nIf a tile is black, frozen or empty with no message, record a defect (silent failure)."
+        },
+        {
+          "action": "On one tile, hover the tab buttons in its header. Click 'Properties'.",
+          "data": "",
+          "expected": "Objective 4: The tooltips read 'Video Bridge', 'Commands' and 'Properties'. The tile shows that camera's properties. The other tiles still show live video."
+        },
+        {
+          "action": "On the same tile, click 'Commands', then 'Video Bridge'.",
+          "data": "",
+          "expected": "Objective 4: 'Commands' shows the camera's commands, including 'Export Video'. 'Video Bridge' shows live, moving video again in that tile."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Context Viewer|5",
+        "Context Viewer|6"
+      ],
+      "code_exercised": [
+        "TranslatorSdk/Glass.WebFramework.React/src/components/GlassComponents/GlassModernCameraGrid.tsx:resolveColumnCount (59-103)",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/shared/ContextViewSelector/ContextViewSelector.tsx:ContextViewSelector (camera pane 650-683, single column on small screens 68, 665)",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/shared/ObjectViewSelector/ObjectViewSelector.tsx:ObjectViewSelector (tile tabs 180-223)",
+        "Services/Glass.WebComponents.Service/WebComponents/src/webComponentMetadataProvider.ts:getWebComponents ('Video Bridge' order -20, 71-83)"
+      ],
+      "risk_ids": [
+        "R22"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": "Developer tools: verify - read the camera area width; no screen shows it."
+    },
+    {
+      "id": "GLASS-CV-024",
+      "suite": "Context Viewer",
+      "title": "Camera: tiles scrolled out of view stop their video and restart when back",
+      "objective": [
+        "Tiles scrolled out of view close their video connections.",
+        "Scrolling them back shows a loading circle, then live video, and opens new connections.",
+        "Tiles that stay in view keep playing."
+      ],
+      "test_type": "Risk-Based",
+      "priority": "Normal",
+      "precondition": "Setup-01 and Setup-03. From the setup test: 'Video 13'.",
+      "steps": [
+        {
+          "action": "Press F12. In the developer tools, open 'Network' and select the 'WS' filter. Keep them open.",
+          "data": "Video connection: Name starts with 'live?ticket='\nOpen connection: Time shows 'Pending'",
+          "expected": "Setup step: the Network list is open, filtered to 'WS'."
+        },
+        {
+          "action": "In Context Viewer, click 'Video 13'. Drag the window edge to narrow the window to about 950 px. Wait until the tiles in view show live video.",
+          "data": "",
+          "expected": "Objective 1: The camera area can be scrolled. The number of open video connections equals the number of tiles in view, counting tiles that are partly in view. Record both."
+        },
+        {
+          "action": "Scroll the camera area down until the first row of tiles is out of view. Wait 5 s.",
+          "data": "",
+          "expected": "Objective 1: The video connections of the tiles now out of view are closed.\nObjective 3: The tiles in view still show live, moving video."
+        },
+        {
+          "action": "Scroll back to the top. Watch the first row for 10 s.",
+          "data": "",
+          "expected": "Objective 2: Each tile of the first row shows a loading circle, then live, moving video. New video connections are open for them."
+        }
+      ],
+      "cleanup": [
+        {
+          "action": "Set the window back to 1280 px wide. Close the developer tools.",
+          "data": "",
+          "expected": "The tiles reflow to the wider area."
+        }
+      ],
+      "requirement_ids": [
+        "Context Viewer|5",
+        "Context Viewer|6"
+      ],
+      "code_exercised": [
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/widgets/VideoBridgeView/VideoBridgeView.tsx:VideoBridgeView (visibility gate 251-263, live address 826-831, close 1925-1945)"
+      ],
+      "risk_ids": [
+        "R23"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": "Developer tools: verify - confirm that the video connections close and reopen; scrolling is done in Glass as an end user."
+    },
+    {
+      "id": "GLASS-CV-025",
+      "suite": "Context Viewer",
+      "title": "Camera: a 12-tile video wall stays live for 60 minutes",
+      "objective": [
+        "All 12 tiles keep live, moving video at 0, 30 and 60 minutes.",
+        "Browser memory and CPU do not keep growing.",
+        "Leaving the context and returning 5 times restarts every camera's video with no extra connections."
+      ],
+      "test_type": "Risk-Based",
+      "priority": "High",
+      "precondition": "Setup-01. From the setup test: 'Video 12' and 'Context B'.",
+      "steps": [
+        {
+          "action": "Press Shift+Esc to open the browser's Task manager. Press F12; in the developer tools, open 'Network' and select 'WS'.",
+          "data": "",
+          "expected": "Setup step: the Task manager and the Network list are open."
+        },
+        {
+          "action": "In Context Viewer, click 'Video 12'. Click 'Hide contexts'. Size the window so all 12 tiles are in view.",
+          "data": "",
+          "expected": "Objective 1: 12 tiles show live, moving video.\nObjective 2: The tab's memory and CPU at 0 minutes are recorded from the Task manager."
+        },
+        {
+          "action": "Leave the view running. At 30 minutes, look at every tile.",
+          "data": "",
+          "expected": "Objective 1: Every tile shows live, moving video.\nObjective 2: Memory and CPU at 30 minutes are recorded."
+        },
+        {
+          "action": "At 60 minutes, look at every tile.",
+          "data": "",
+          "expected": "Objective 1: Every tile shows live, moving video.\nObjective 2: Memory and CPU at 60 minutes are recorded, with the change from 0 to 60 minutes. Neither memory nor CPU rises at every reading.\nIf memory or CPU rises at every reading, record a defect."
+        },
+        {
+          "action": "Click 'Show contexts'. Click 'Context B', then 'Video 12'. Repeat 5 times. Wait 15 s.",
+          "data": "5 repetitions",
+          "expected": "Objective 3: 12 tiles show live, moving video. Exactly 12 video connections are open. All others are closed."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Context Viewer|5",
+        "Context Viewer|6"
+      ],
+      "code_exercised": [
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/widgets/VideoBridgeView/VideoBridgeView.tsx:VideoBridgeView",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/activities/ContextViewerActivity/ContextViewerActivity.tsx:ContextViewerActivity (remount on context switch 166-170)"
+      ],
+      "risk_ids": [
+        "R23"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": "Developer tools: verify - count the open video connections in step 5."
+    },
+    {
+      "id": "GLASS-CV-026",
+      "suite": "Context Viewer",
+      "title": "Large context: 500 objects open and respond without noticeable delay",
+      "objective": [
+        "A context with 500 or more objects opens with no noticeable delay that could confuse a user, and shows that it is loading.",
+        "'All' reads the number of objects added, and the type counts add up to it.",
+        "Scrolling the object list reaches the last object without the page freezing.",
+        "Switching filters and opening rows respond with no noticeable delay that could confuse a user."
+      ],
+      "test_type": "Risk-Based",
+      "priority": "Normal",
+      "precondition": "Setup-01. Deferred: this test uses the Glass API to set up its data, and API access is not set up in the test environment yet. From the setup test: 'Simulator A' and 'Context A'.",
+      "steps": [
+        {
+          "action": "Create at least 500 doors for Simulator A and add them to a new context. Use the API: first the System Simulator request, then the Glass requests, as in the data. Without the API, add the doors in the System Simulator web page, then add each one in Settings > Contexts with 'Add Context'.",
+          "data": "Name: Context L\nAPI 1 (System Simulator): POST https://app.localhost/systemsimulator/SimulatorControl/api/Batch/Doors\nBody: {\"controllerId\": <id>, \"createCount\": 500, \"autoGenerateName\": true, \"doorNamePrefix\": \"Load\"}\nController id: GET https://app.localhost/systemsimulator/SimulatorControl/api/Controllers\nAPI 2 (Glass): POST https://app.localhost/configuration/api/Contexts, body {\"name\": \"Context L\"}\nAPI 3 (Glass): POST https://app.localhost/configuration/api/Contexts/Objects, body {\"contextId\": <id>, \"objectId\": <id>, \"objectName\": <name>}, one request per door\nDoor ids and names: GET https://app.localhost/translator-systemsimulator/api/Objects\nAuthorization: an administrator access token (Data needed: how to get one in the test environment)",
+          "expected": "Setup step: 'Context L' is in the context list. Record the number of objects added."
+        },
+        {
+          "action": "In Context Viewer, click 'Context A', then 'Context L'. Time from the click until the object rows are shown.",
+          "data": "",
+          "expected": "Objective 1: Right after the click, the pane shows that 'Context L' is loading. Only 'Context L' objects appear under its highlight, with no noticeable delay that could confuse a user. Record the time.\nIf 'Context A' objects stay on screen under the new highlight, record a defect: the user could act on objects of the wrong context.\nObjective 2: 'All' reads the number of objects added, and the type buttons' numbers add up to it."
+        },
+        {
+          "action": "Scroll the object list to the last object.",
+          "data": "",
+          "expected": "Objective 3: The last object is shown. The list scrolls smoothly to the end and the page stays responsive."
+        },
+        {
+          "action": "Click each type button, then 'All'. Time each switch.",
+          "data": "",
+          "expected": "Objective 4: Each switch shows the new list with no noticeable delay that could confuse a user. Record the times."
+        },
+        {
+          "action": "Open and close 5 object rows one after another.",
+          "data": "",
+          "expected": "Objective 4: Each row opens and closes with no noticeable delay that could confuse a user."
+        }
+      ],
+      "cleanup": [
+        {
+          "action": "Delete 'Context L'. Use the API, as in the data. Without the API, delete it in Settings > Contexts.",
+          "data": "API: DELETE https://app.localhost/configuration/api/Contexts/<Context L id>\nAuthorization: an administrator access token (Data needed: how to get one in the test environment)",
+          "expected": "'Context L' is no longer in the context list."
+        }
+      ],
+      "requirement_ids": [
+        "Context Viewer|1"
+      ],
+      "code_exercised": [
+        "SharedComponents/Glass.Configuration.ServiceImpl/Providers/PostgreSqlConfigurationStore.cs:GetContextObjectsAsync (451-473)",
+        "TranslatorSdk/Glass.Core.Hosting/Sql/SqlQueryBuilder.cs:ToQuery (limit only with a page size 178-189)",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/shared/ContextViewSelector/ContextViewSelector.tsx:ContextViewSelector (rows open when no camera is shown 756)"
+      ],
+      "risk_ids": [
+        "R24"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Deferred",
+      "notes": "Deferred: bulk data (500 objects) set up through the API; API access is not set up in the test environment."
+    },
+    {
+      "id": "GLASS-CV-027",
+      "suite": "Context Viewer",
+      "title": "Two sub-systems: same-named doors are listed apart, each with its source",
+      "objective": [
+        "The 'Door' group lists 3 doors: both doors named 'Door 1' are shown; none is merged.",
+        "Each row shows a sub-system icon whose tooltip names its sub-system: 'Simulator A' or 'Simulator B'.",
+        "Objects are grouped by type, not by sub-system: 'All' 4 is 'Alarm' 1 plus 'Door' 3.",
+        "A door from each sub-system opens its own commands and properties."
+      ],
+      "test_type": "Edge_Case",
+      "priority": "High",
+      "precondition": "Setup-01. From the setup test: 'Context D'.",
+      "steps": [
+        {
+          "action": "In Context Viewer, click 'Context D'.",
+          "data": "",
+          "expected": "Objective 3: The filter row reads 'All' 4, 'Alarm' 1 and 'Door' 3. Only the 'Alarm' and 'Door' groups are shown, grouped by type.\nObjective 1: The 'Door' group header reads 3. Two door rows are named 'Door 1'; one is named 'Door 2'."
+        },
+        {
+          "action": "Hover the small icon at the left of each row.",
+          "data": "",
+          "expected": "Objective 2: One 'Door 1' row's tooltip reads 'Simulator A', the other 'Simulator B'. 'Door 2' and the alarm read 'Simulator B'.\nIf the two 'Door 1' rows can only be told apart by the tooltip, record a user-confusion issue."
+        },
+        {
+          "action": "On the 'Door 1' row of Simulator A, click 'Properties'. On the 'Door 1' row of Simulator B, click 'Properties'.",
+          "data": "",
+          "expected": "Objective 4: Each of the two rows shows its own property list. Both lists show the name 'Door 1'.\nIf neither list shows which sub-system the door belongs to, record a user-confusion issue."
+        },
+        {
+          "action": "On both 'Door 1' rows, click 'Commands'.",
+          "data": "",
+          "expected": "Objective 4: Each of the two rows shows 'Unlock' and 'Lock'."
+        }
+      ],
+      "cleanup": [],
+      "requirement_ids": [
+        "Context Viewer|1"
+      ],
+      "code_exercised": [
+        "TranslatorSdk/Glass.WebFramework/src/helpers/contextPresentation.ts:groupByFields (group by type name 143-146)",
+        "TranslatorSdk/Glass.WebFramework.React/src/components/GlassComponents/GlassModernObjectRow.tsx:GlassModernObjectRow (sub-system lookup 210-232, sub-system icon and tooltip 317-329)"
+      ],
+      "risk_ids": [
+        "R25"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-CV-028",
+      "suite": "Context Viewer",
+      "title": "Two sub-systems: commands and live state changes arrive in one view",
+      "objective": [
+        "A door command sent from the context reaches its sub-system, and the new state appears in the same view without refreshing the page.",
+        "A state change made outside this view appears in it without refreshing the page, on the right row.",
+        "An alarm command sent to the second sub-system takes effect, and the door states stay as they are."
+      ],
+      "test_type": "Positive",
+      "priority": "High",
+      "precondition": "Setup-01. A second browser tab is signed in to Glass as the same user. From the setup test: 'Context D'.",
+      "steps": [
+        {
+          "action": "In both tabs, open Context Viewer and click 'Context D'. In the first tab, hover the padlock icons.",
+          "data": "",
+          "expected": "Setup step: the lock state of each door is recorded."
+        },
+        {
+          "action": "In the first tab, on the 'Door 1' row of Simulator A, click 'Commands', then the opposite command. Watch the padlock icon.",
+          "data": "",
+          "expected": "Objective 1: That row's padlock tooltip reads the opposite state, without refreshing the page. The 'Door 1' row of Simulator B and 'Door 2' are unchanged. Record how long it took.\nIf it does not change and nothing says the command failed, record a defect (silent failure)."
+        },
+        {
+          "action": "In the second tab, on 'Door 2', click 'Commands', then the opposite command. In the first tab, wait 10 s without clicking.",
+          "data": "",
+          "expected": "Objective 2: In the first tab, the 'Door 2' padlock tooltip reads the new state, without refreshing the page. Both 'Door 1' rows are unchanged.\nIf the first tab still shows the old state after 10 s, record a defect (silent failure)."
+        },
+        {
+          "action": "In the first tab, on the alarm row, click 'Properties' and record the alarm's state. Click 'Commands'. Click 'Select Alarm State…', pick another state, click 'OK', then click the play button.",
+          "data": "Alarm states: 'New', 'In progress', 'On hold' or 'Closed'",
+          "expected": "Objective 3: No error message is shown, and the door padlocks are unchanged. Record whether anything showed that the change was sent."
+        },
+        {
+          "action": "On the alarm row, click 'Properties'.",
+          "data": "",
+          "expected": "Objective 3: The alarm's state reads the chosen state.\nIf the old state is shown, record a defect (silent failure)."
+        }
+      ],
+      "cleanup": [
+        {
+          "action": "Set each door back to the lock state recorded in step 1. Set the alarm back to the noted state.",
+          "data": "",
+          "expected": "Each padlock tooltip and the alarm state read the recorded values."
+        }
+      ],
+      "requirement_ids": [
+        "Context Viewer|1",
+        "Context Viewer|2",
+        "Context Viewer|8"
+      ],
+      "code_exercised": [
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/widgets/DynamicCommandsView/DynamicCommandsView.tsx:handleCommand (sub-system of the object 344-365)",
+        "TranslatorSdk/Glass.Core.Sdk/Providers/GenericCommandsProvider.cs:CanExecuteCommand (instance check)",
+        "TranslatorSdk/Glass.WebFramework.React/src/hooks/useObjectStates.ts:useObjectStates (live updates 62-109)"
+      ],
+      "risk_ids": [
+        "R25"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-CV-029",
+      "suite": "Context Viewer",
+      "title": "Deleted sub-system: its objects drop out of the open view and the counts",
+      "objective": [
+        "Before the deletion, the context shows 3 doors from two sub-systems.",
+        "Deleting a sub-system removes its objects from the open view without refreshing the page.",
+        "'All' then leaves out the removed objects and equals the sum of the type counts.",
+        "Object Navigator's view of the same context leaves out the same objects.",
+        "Settings and Context Viewer count the context's objects the same way, also after the sub-system is added again."
+      ],
+      "test_type": "Risk-Based",
+      "priority": "High",
+      "precondition": "Setup-01. A second browser tab is signed in to Glass as the same user. From the setup test: 'Simulator A' and its Door 1.",
+      "steps": [
+        {
+          "action": "In the second tab, go to Settings > Sub-Systems. Click 'Add Sub-System'. Enter the data and save.",
+          "data": "Name: OnGuard A\nGateway: LenelS2 OnGuard\nHostname: 192.168.111.54\nPort: 8080 (default)\nUsername: SA\nPassword: Firewall1@",
+          "expected": "Setup step: 'OnGuard A' is in the sub-system list, and its status shows it is connected.\nIf it does not connect, record an environment defect; this test cannot run until it does."
+        },
+        {
+          "action": "In Settings > Contexts, click 'Add Context'. Enter the Name. Add the doors in the data. Click 'Add Context'.",
+          "data": "Name: Context S\nSimulator A: Door 1\nOnGuard A: 2 doors, picked in 'Available Objects'\nData needed: the names of the 2 OnGuard A doors (record them)",
+          "expected": "Setup step: 'Context S' is in the context list. Record the 2 OnGuard A door names."
+        },
+        {
+          "action": "In the first tab, in Context Viewer, click 'Context S'. Hover the small icon at the left of each door row.",
+          "data": "",
+          "expected": "Objective 1: 'All' reads 3 and 'Door' reads 3. The 'Door' group lists Door 1 and the 2 OnGuard A doors. Door 1's tooltip reads 'Simulator A'; the other two read 'OnGuard A'."
+        },
+        {
+          "action": "In the second tab, go to Settings > Sub-Systems. Delete 'OnGuard A'. In the first tab, wait 10 s without clicking.",
+          "data": "",
+          "expected": "Objective 2: Only the Door 1 row of Simulator A is shown, without refreshing the page.\nIf nothing says the OnGuard A doors were removed because their sub-system was deleted, record a user-confusion issue.\nObjective 3: 'All' reads 1 and 'Door' reads 1."
+        },
+        {
+          "action": "In the first tab, click 'Object Navigator'. Open the 'Context S' object.",
+          "data": "Path: Services > Configuration > Context > Context S",
+          "expected": "Objective 4: The view lists only Door 1 of Simulator A. 'All' reads 1."
+        },
+        {
+          "action": "In the second tab, add 'OnGuard A' again with the data of step 1. In the first tab, click 'Context Viewer', then 'Context S'.",
+          "data": "",
+          "expected": "Objective 5: Only the Door 1 row of Simulator A is shown, and 'All' reads 1.\nIf nothing says the OnGuard A doors are no longer in 'Context S', record a user-confusion issue."
+        },
+        {
+          "action": "In the second tab, go to Settings > Contexts. Read the object count of 'Context S'.",
+          "data": "",
+          "expected": "Objective 5: Settings > Contexts shows the same number of objects for 'Context S' as Context Viewer.\nIf the counts differ, record a defect."
+        }
+      ],
+      "cleanup": [
+        {
+          "action": "In Settings > Contexts, delete 'Context S'. In Settings > Sub-Systems, delete 'OnGuard A'.",
+          "data": "",
+          "expected": "Neither 'Context S' nor 'OnGuard A' is listed."
+        }
+      ],
+      "requirement_ids": [
+        "Context Viewer|1"
+      ],
+      "code_exercised": [
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/activities/ContextViewerActivity/ContextViewerActivity.tsx:ContextViewerActivity (refresh on sub-system change 55-61)",
+        "TranslatorSdk/Glass.WebFramework/src/helpers/contextPresentation.ts:deriveContextPresentation (live filter 189-197)",
+        "Services/Glass.Configuration.Service/WebComponents/src/components/widgets/ContextView/ContextView.tsx:ContextView (same selector 19, 105, 137-139)"
+      ],
+      "risk_ids": [
+        "R26"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-CV-030",
+      "suite": "Context Viewer",
+      "title": "Sub-system offline: its objects stay listed; the rest keeps working",
+      "objective": [
+        "When a sub-system's translator stops, its objects are still listed. What each row shows is recorded.",
+        "A command to an object of the stopped sub-system leaves its state unchanged.",
+        "Objects of the sub-system still connected keep working.",
+        "After refreshing the page while it is stopped, its objects keep their type names and icons; missing state icons or badges are explained.",
+        "After the translator starts again, its objects return to a live state; after refreshing the page, the type names and icons are back."
+      ],
+      "test_type": "Error_Handling",
+      "priority": "High",
+      "precondition": "Setup-02. From the setup test: 'Context A'.",
+      "steps": [
+        {
+          "action": "In Context Viewer, click 'Context A'. Click 'Door'. Hover the padlock icons on the 2 door rows. On the first door, click 'Commands'.",
+          "data": "",
+          "expected": "Setup step: each door's lock state is recorded. 'Unlock' and 'Lock' are shown on the first door."
+        },
+        {
+          "action": "At the command prompt, stop the System Simulator translator. Wait 30 s. Do not refresh the page.",
+          "data": "docker compose stop translator-systemsimulator",
+          "expected": "Objective 1: The 2 doors are still listed. Record what each row shows (icon, color, tooltip)."
+        },
+        {
+          "action": "On the first door, click 'Commands', then the opposite command. Wait 10 s.",
+          "data": "",
+          "expected": "Objective 2: The padlock tooltip still reads the state recorded in step 1, and a message says the command failed.\nIf no message is shown, record a defect (silent failure)."
+        },
+        {
+          "action": "On the second door, click 'Commands'.",
+          "data": "",
+          "expected": "Objective 2: A message says the commands cannot be loaded.\nIf it shows 'No commands available', record a defect (silent failure)."
+        },
+        {
+          "action": "Click 'All'.",
+          "data": "",
+          "expected": "Objective 1: The alarm, the camera and the credential holder of Simulator A are still listed. Record what each row shows (icon, color, tooltip)."
+        },
+        {
+          "action": "Watch the 2 XProtect A tiles for 30 s. On one tile, click 'Properties', then 'Video Bridge'.",
+          "data": "",
+          "expected": "Objective 3: Both tiles show live, moving video. 'Properties' lists the camera's properties. 'Video Bridge' shows live video again."
+        },
+        {
+          "action": "Press F5. Click 'Context A'.",
+          "data": "",
+          "expected": "Objective 4: The Simulator A objects are listed under 'Alarm', 'Camera', 'Credential Holder' and 'Door', with their type names and icons.\nIf a type name is replaced by a technical identifier, or an icon or the credential holder's badges are missing with no explanation, record a defect (silent failure)."
+        },
+        {
+          "action": "Start the translator. Without refreshing the page, watch the Simulator A rows. Record how long until the rows show their earlier look. Click 'Door'. On the first door, click 'Commands', then the opposite command.",
+          "data": "docker compose start translator-systemsimulator",
+          "expected": "Objective 5: The padlock tooltip reads the opposite state, without refreshing the page. Record how long the rows took to show their earlier look.\nIf the rows change only after refreshing the page, record a defect (silent failure)."
+        },
+        {
+          "action": "Press F5. Click 'Context A'.",
+          "data": "",
+          "expected": "Objective 5: The filter row reads 'All' 7, 'Alarm' 1, 'Camera' 3, 'Credential Holder' 1 and 'Door' 2, each with its type name and icon."
+        }
+      ],
+      "cleanup": [
+        {
+          "action": "Set the first door back to the lock state recorded in step 1.",
+          "data": "",
+          "expected": "The padlock tooltip reads the recorded state."
+        }
+      ],
+      "requirement_ids": [
+        "Context Viewer|1",
+        "Context Viewer|8"
+      ],
+      "code_exercised": [
+        "TranslatorSdk/Glass.WebFramework.React/src/hooks/useObjectStates.ts:useObjectStates (no unavailable state)",
+        "TranslatorSdk/Glass.WebFramework/src/helpers/contextPresentation.ts:groupByFields (group name falls back to the type identifier 143-146)",
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/widgets/DynamicCommandsView/DynamicCommandsView.tsx:handleCommand (359-361)"
+      ],
+      "risk_ids": [
+        "R27"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-CV-031",
+      "suite": "Context Viewer",
+      "title": "Command failure: a door command that fails is reported to the operator",
+      "objective": [
+        "A failed command leaves the door's state unchanged.",
+        "The operator sees a message that the command failed.",
+        "The command button returns to its normal look.",
+        "After the sub-system is back, a new command changes the state."
+      ],
+      "test_type": "Error_Handling",
+      "priority": "High",
+      "precondition": "Setup-02. From the setup test: 'Context C' and Door 1.",
+      "steps": [
+        {
+          "action": "In Context Viewer, click 'Context C'. Click 'Door'. Hover the padlock icon of Door 1.",
+          "data": "",
+          "expected": "Setup step: the lock state of Door 1 is recorded."
+        },
+        {
+          "action": "At the command prompt, stop the System Simulator translator. Wait 30 s.",
+          "data": "docker compose stop translator-systemsimulator",
+          "expected": "Setup step: the System Simulator translator is stopped."
+        },
+        {
+          "action": "On Door 1, click the opposite command. Watch the screen for 30 s.",
+          "data": "",
+          "expected": "Objective 1: The padlock tooltip still reads the state recorded in step 1.\nObjective 2: A message on screen says the command failed and stays until the user dismisses it.\nIf no message is shown, record a defect (silent failure).\nObjective 3: The command button is no longer highlighted."
+        },
+        {
+          "action": "Start the translator. Wait 60 s. Click the opposite command again. Wait 10 s.",
+          "data": "docker compose start translator-systemsimulator",
+          "expected": "Objective 4: The padlock tooltip reads the opposite state."
+        }
+      ],
+      "cleanup": [
+        {
+          "action": "Set Door 1 back to the lock state recorded in step 1.",
+          "data": "",
+          "expected": "The padlock tooltip reads the recorded state."
+        }
+      ],
+      "requirement_ids": [
+        "Context Viewer|1"
+      ],
+      "code_exercised": [
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/widgets/DynamicCommandsView/DynamicCommandsView.tsx:handleCommand (failure to the alert service 359-361, executing state 348, 362-364, button highlight 486)"
+      ],
+      "risk_ids": [
+        "R28"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Exported",
+      "notes": ""
+    },
+    {
+      "id": "GLASS-CV-032",
+      "suite": "Context Viewer",
+      "title": "Keyboard: context list, filters, object rows and commands without a mouse",
+      "objective": [
+        "Every control can be reached with Tab, in a logical order, with a visible focus indicator.",
+        "Enter or Space selects a context, a filter button and an object row's view.",
+        "A door command can be sent with the keyboard.",
+        "Door states are shown by icon shape and tooltip text, not by color alone."
+      ],
+      "test_type": "Accessibility",
+      "priority": "Normal",
+      "precondition": "Setup-01 and Setup-03. From the setup test: 'Context C'.",
+      "steps": [
+        {
+          "action": "In Context Viewer, press Tab repeatedly until the context list is reached.",
+          "data": "",
+          "expected": "Objective 1: The focus moves to 'Search contexts…', 'Hide contexts' and each context row, in that order. Each focused control has a visible outline."
+        },
+        {
+          "action": "Move the focus to 'Context C'. Press Enter.",
+          "data": "",
+          "expected": "Objective 2: 'Context C' is selected and its objects are shown."
+        },
+        {
+          "action": "Press Tab until 'Door' in the filter row has the focus. Press Enter.",
+          "data": "",
+          "expected": "Objective 1: The focus passes each filter button in order, with a visible outline.\nObjective 2: 'Door' is highlighted. Only doors are shown."
+        },
+        {
+          "action": "Press Tab until 'Search object' has the focus.",
+          "data": "",
+          "expected": "Objective 1: 'Search object' has the focus, with a visible outline.\nIf it cannot be reached with Tab, record an accessibility defect."
+        },
+        {
+          "action": "Press Tab until 'Properties' on Door 1 has the focus. Press Space.",
+          "data": "",
+          "expected": "Objective 1: On the way, the focus passes the view buttons of each door row in order, with a visible outline.\nObjective 2: Door 1 shows its properties."
+        },
+        {
+          "action": "Press Shift+Tab to 'Commands' on Door 1. Press Enter. Tab to the opposite command. Press Enter. Wait 10 s.",
+          "data": "",
+          "expected": "Objective 3: Door 1's padlock state changes.\nIf it does not change and nothing says the command failed, record a defect (silent failure)."
+        },
+        {
+          "action": "Move the keyboard focus to Door 1, then to Door 2.",
+          "data": "",
+          "expected": "Objective 4: With the focus on each door, its lock state can be read without a mouse, and a locked and an unlocked padlock have different icon shapes.\nIf the state can only be read by hovering with a mouse, record an accessibility defect."
+        },
+        {
+          "action": "Click 'All'. Drag the window edge to narrow the window until 'Scroll left' and 'Scroll right' are shown beside the filter row. Press Tab until 'Scroll right' has the focus. Press Enter.",
+          "data": "",
+          "expected": "Objective 1: 'Scroll right' has the focus, with a visible outline, and Enter moves the filter buttons.\nIf the scroll buttons cannot be reached with Tab, record an accessibility defect."
+        }
+      ],
+      "cleanup": [
+        {
+          "action": "Set Door 1 back to its starting lock state.",
+          "data": "",
+          "expected": "The padlock tooltip reads the starting state."
+        },
+        {
+          "action": "Set the window back to 1280 px wide.",
+          "data": "",
+          "expected": "Every filter button fits, with no scroll buttons."
+        }
+      ],
+      "requirement_ids": [
+        "Context Viewer|1",
+        "Context Viewer|8"
+      ],
+      "code_exercised": [
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/shared/ContextSelector/ContextSelector.tsx:ContextSelector",
+        "TranslatorSdk/Glass.WebFramework.React/src/components/GlassComponents/GlassModernWidgetButtonCluster.tsx:GlassModernWidgetButtonCluster",
+        "Translators/SystemSimulator/Glass.Translator.SystemSimulator.Service/Providers/StatesProvider.cs:GetStateDefinitionsAsync (icons 31-35)"
+      ],
+      "risk_ids": [
+        "R29"
+      ],
+      "replaces": [],
+      "new": false,
+      "status": "Deferred",
+      "notes": "Deferred: accessibility."
+    },
+    {
+      "suite": "Context Viewer",
+      "cleanup": [
+        {
+          "action": "Remove the blocked address from 'Network request blocking'. Close the developer tools.",
+          "data": "",
+          "expected": "'Network request blocking' lists no address."
+        }
+      ],
+      "risk_ids": [],
+      "replaces": [],
+      "new": true,
+      "requirement_ids": [
+        "Context Viewer|1"
+      ],
+      "title": "Context list: a failed search is reported to the user",
+      "objective": [
+        "When the context search cannot be run, the user is told.",
+        "When the search can be run again, the matching contexts are shown."
+      ],
+      "test_type": "Error_Handling",
+      "priority": "Normal",
+      "precondition": "Setup-01. From the setup test: the 'Video' contexts.",
+      "status": "Exported",
+      "steps": [
+        {
+          "action": "Press F12. In the developer tools, open 'Network'. In Context Viewer, type Video in 'Search contexts…'.",
+          "data": "Search text: Video",
+          "expected": "Setup step: a request whose Name starts with 'Contexts' is in the Network list."
+        },
+        {
+          "action": "Right-click that request. Choose 'Block request URL'. Clear 'Search contexts…'. Type Video again. Wait 10 s.",
+          "data": "",
+          "expected": "Objective 1: A message says the contexts could not be searched.\nIf the earlier list stays with no message, record a defect (silent failure)."
+        },
+        {
+          "action": "Open 'Network request blocking'. Turn blocking off. Clear 'Search contexts…'. Type Video again.",
+          "data": "",
+          "expected": "Objective 2: The list shows only the 7 'Video' contexts."
+        }
+      ],
+      "code_exercised": [
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/shared/ContextSelector/ContextSelector.tsx:search reload (91-118, 132-172; no error handling)"
+      ],
+      "notes": "Developer tools: simulate data - block the search request; there is no manual way to make it fail.",
+      "id": "GLASS-CV-033"
+    },
+    {
+      "suite": "Context Viewer",
+      "cleanup": [],
+      "risk_ids": [],
+      "replaces": [],
+      "new": true,
+      "requirement_ids": [
+        "Context Viewer|1"
+      ],
+      "title": "Open context deleted: the user viewing it is told",
+      "objective": [
+        "A context opened in Context Viewer shows its object.",
+        "When another user deletes it, the viewer is told the context no longer exists, without refreshing the page.",
+        "Other contexts still open."
+      ],
+      "test_type": "Error_Handling",
+      "priority": "Normal",
+      "precondition": "Setup-01. A second browser tab is signed in to Glass as the same user. From the setup test: 'Simulator A' and 'Context A'.",
+      "status": "Exported",
+      "steps": [
+        {
+          "action": "In the second tab, go to Settings > Contexts. Click 'Add Context'. Enter the Name. Under 'Entities', pick 'Simulator A' and 'Door', then click the door. Click 'Add Context'.",
+          "data": "Name: Context Z\nSimulator A: Door 3",
+          "expected": "Setup step: 'Context Z' is in the context list."
+        },
+        {
+          "action": "In the first tab, in Context Viewer, click 'Context Z'.",
+          "data": "",
+          "expected": "Objective 1: 'Context Z' is highlighted. 'All' reads 1 and Door 3 is shown."
+        },
+        {
+          "action": "In the second tab, click the delete button on the 'Context Z' entry. In 'Delete Context', confirm. In the first tab, wait 10 s without clicking.",
+          "data": "",
+          "expected": "Objective 2: Without refreshing the page, a message says 'Context Z' no longer exists. 'Context Z' is gone from the list, and no context is highlighted.\nIf the pane shows only 'Select a context' with no explanation, or Door 3 is still shown as if nothing happened, record a defect (silent failure)."
+        },
+        {
+          "action": "Click 'Context A'.",
+          "data": "",
+          "expected": "Objective 3: 'Context A' is highlighted. Its 2 camera tiles and the right pane are shown."
+        }
+      ],
+      "code_exercised": [
+        "Services/Glass.WebComponents.Service/WebComponents/src/components/activities/ContextViewerActivity/ContextViewerActivity.tsx:selected context not found (93-98)"
+      ],
+      "notes": "",
+      "id": "GLASS-CV-034"
+    }
+  ],
+  "retire": []
+}

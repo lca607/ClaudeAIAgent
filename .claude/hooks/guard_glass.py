@@ -2,16 +2,18 @@
 
 Policy
   * READ: the entire Glass repo may be read by any tool. No read restrictions.
-  * WRITE: changes are allowed ONLY under  <glass>/docs/ , and every such
-    write requires the user's approval (a permission prompt is forced).
+  * WRITE: changes are allowed ONLY under  <glass>/qa/glass-manual-test-plan/ , and every such write requires the user's  approval (a permission prompt is forced).
     Nothing else in the Glass repo (source, config, build output, git
     history/branches) may be changed by any tool.
   * SELF-PROTECTION: the agent may never change its own instructions, settings
     or hooks:  ClaudeAIAgent/.claude/**  and  ClaudeAIAgent/CLAUDE.md .
-  * BROWSER (Playwright MCP): the browser may only open the local Glass app
-    (https://app.localhost); files it saves (screenshots etc.) may only go
-    under ClaudeAIAgent/output/; tools that run arbitrary JavaScript or read
-    local files are blocked.
+  * DENIED OPERATIONS (any repo): shell commands may not write, delete, move or
+    rename files (Set-Content, Out-File, Remove-Item, Move-Item, Rename-Item, rm,
+    mv, del, .NET or Python file writes) wherever a command starts. Text inside
+    quotes is a mention, unless it is code run by pwsh -Command, bash -c or
+    python -c. Files are changed with the Edit and Write tools; the user deletes,
+    moves and renames. Scripts under ClaudeAIAgent/tools/ may write their outputs.
+  * MCP TOOLS: blocked unless their server is listed in APPROVED_MCP below.
 
 Exit 0 = allow, exit 0 + "ask" JSON = prompt the user, exit 2 = block
 (stderr is shown to Claude).
@@ -22,7 +24,7 @@ import re
 import sys
 
 GLASS = "c:/users/lca/repos/glass"
-DOCS = GLASS + "/docs"
+DOCS = GLASS + "/qa/glass-manual-test-plan"
 AGENT = "c:/users/lca/repos/claudeaiagent"
 AGENT_PROTECTED = (AGENT + "/.claude", AGENT + "/claude.md")
 
@@ -81,10 +83,10 @@ def check_file_tool(tool, tin, cwd):
                 block(f"{tool} to '{t}' would change the agent's own instructions, "
                       "settings or hooks. Only the user may change these files.")
             if in_glass(p) and not in_docs(p):
-                block(f"{tool} to '{t}' is outside glass/docs. Only glass/docs "
+                block(f"{tool} to '{t}' is outside glass/qa/glass-manual-test-plan. Only glass/qa/glass-manual-test-plan "
                       "may be changed.")
             if in_docs(p):
-                ask(f"{tool} will change '{t}' in glass/docs. Approve only if you "
+                ask(f"{tool} will change '{t}' in glass/qa/glass-manual-test-plan. Approve only if you "
                     "have reviewed this draft.")
     sys.exit(0)
 
@@ -125,6 +127,54 @@ AGENT_CFG_TOKEN = re.compile(r"[^\s'\";|&()<>]*(?:\.claude(?=/|$|[\s'\";|&)])|cl
                              r"[^\s'\";|&()<>]*", re.I)
 
 
+# ---------------------------------------------------------------- denied operations (any repo)
+# The settings deny list matches only the start of a command. This check finds the same
+# operations wherever a command starts (at the beginning, or after ; | & ( a quote or a new
+# line), and file writes done through code. Text inside quotes is a mention, not a command,
+# unless it is code handed to a shell or an interpreter (pwsh -Command, bash -c, python -c).
+CMD_START = r"(?:^|&&|\|\||[;|&(\n\"'])\s*"
+DENIED_CMDS = re.compile(
+    CMD_START + r"(set-content|add-content|clear-content|out-file|remove-item|move-item|"
+    r"rename-item|rm|rmdir|del|erase|mv)(?=[\s;|&)\"']|$)",
+    re.I | re.M)
+SHELL_CODE = re.compile(r"(?:^|[\s;|&(])(?:pwsh|powershell|bash|sh|cmd)(?:\.exe)?\s+"
+                        r"(?:-\S+\s+)*?(?:-c|-command|/c)(?=\s)", re.I)
+CODE_RUN = re.compile(r"(?:^|[\s;|&(])(?:python3?|py|node)(?:\.exe)?\s+(?:-\S+\s+)*?-c(?=\s)",
+                      re.I)
+QUOTED = re.compile(r"\"[^\"]*\"|'[^']*'")
+TOOLS_DIR = AGENT + "/tools/"
+
+
+def check_denied(cmd, cwd):
+    """Block file writes, deletes, moves and renames done by shell commands. Files are changed
+    with the Edit and Write tools; deletes, moves and renames are left to the user.
+    Scripts under ClaudeAIAgent/tools/ may write their own outputs."""
+    text = cmd.replace("\\", "/")
+    bare = QUOTED.sub('""', text)                 # quoted text is a mention, not a command
+    shell_code = SHELL_CODE.search(text)
+    m = DENIED_CMDS.search(text if shell_code else bare)
+    if m:
+        block(f"'{m.group(1)}' is not allowed in any form. Change files with the Edit or "
+              "Write tool; ask the user to delete, move or rename files.")
+    if API_WRITES.search(text if (shell_code or CODE_RUN.search(text)) else bare):
+        block("this command writes, deletes or moves files through code. Use the Edit or "
+              "Write tool instead.")
+    for sm in SCRIPT_RUN.finditer(text):
+        script = next(g for g in sm.groups() if g)
+        path = norm(script, cwd)
+        if path.startswith(TOOLS_DIR):
+            continue                      # the repo's own tools may write their outputs
+        try:
+            with open(path, encoding="utf-8", errors="ignore") as fh:
+                body = fh.read().replace("\\", "/")
+        except OSError:
+            continue                      # check_shell asks about scripts it cannot read
+        shell_script = path.endswith((".ps1", ".sh"))
+        if API_WRITES.search(body) or (shell_script and DENIED_CMDS.search(body)):
+            block(f"the script '{script}' writes, deletes or moves files. Only the tools in "
+                  "ClaudeAIAgent/tools/ may write files; use the Edit or Write tool.")
+
+
 def has_redirect_write(cmd):
     c = re.sub(r"\d*>&\d", " ", cmd)                                    # 2>&1
     c = re.sub(r"\d*>>?\s*(?:/dev/null|nul|\$null)\b", " ", c, flags=re.I)
@@ -147,6 +197,7 @@ def check_git(cmd):
 def check_shell(tin, cwd):
     cmd = tin.get("command", "") or ""
     text = cmd.replace("\\", "/")
+    check_denied(cmd, cwd)
 
     # include the contents of any script being run, so its paths are checked too
     uninspected = []
@@ -191,43 +242,27 @@ def check_shell(tin, cwd):
     bad = [p for p in locations if not in_docs(p)]
     if bad and re.search(r"(?:^|[\s;&|])(?:cd|pushd|set-location|sl)\s", text, re.I):
         block("changing directory and then writing is not allowed against Glass; "
-              "use absolute paths under glass/docs.")
+              "use absolute paths under glass/qa/glass-manual-test-plan.")
     if bad:
-        block(f"write/build command touches '{bad[0]}', outside glass/docs. "
-              "Only glass/docs may be changed.")
-    ask("this command writes into glass/docs. Approve only if you have reviewed "
+        block(f"write/build command touches '{bad[0]}', outside glass/qa/glass-manual-test-plan. "
+            "Only glass/qa/glass-manual-test-plan may be changed.")
+    ask("this command writes into glass/qa/glass-manual-test-plan. Approve only if you have reviewed "
         "the draft being copied.")
 
 
-# ---------------------------------------------------------------- browser (Playwright MCP)
-PW_PREFIX = "mcp__playwright__"
-OUTPUT = AGENT + "/output"
-ALLOWED_URL = re.compile(r"^(?:https?://app\.localhost(?::\d+)?(?:[/?#]|$)|about:blank$)", re.I)
-# run arbitrary JavaScript, or read files from the local disk into the browser
-PW_BLOCKED = {"browser_evaluate", "browser_run_code_unsafe", "browser_file_upload",
-              "browser_drop", "browser_set_storage_state", "browser_install"}
-PW_FILE_KEYS = ("filename", "path", "paths", "outputPath", "output_path", "file")
+# ---------------------------------------------------------------- MCP tools
+# No MCP server is approved today. To approve one later, add its server name (the part
+# between "mcp__" and the next "__" in the tool name, for example "jira" for
+# "mcp__jira__get_issue") to APPROVED_MCP, and add any rules for its tools to check_mcp.
+APPROVED_MCP = set()
 
 
-def check_playwright(tool, tin, cwd):
-    name = tool[len(PW_PREFIX):]
-    if name in PW_BLOCKED:
-        block(f"browser tool '{name}' is not allowed for UX review (it runs arbitrary "
-              "code or reads local files).")
-    for key in ("url",):
-        url = tin.get(key)
-        if url and not ALLOWED_URL.match(str(url).strip()):
-            block(f"the browser may only open the local Glass app (https://app.localhost), "
-                  f"not '{url}'.")
-    for key in PW_FILE_KEYS:
-        vals = tin.get(key)
-        if not vals:
-            continue
-        for v in (vals if isinstance(vals, list) else [vals]):
-            s = str(v).replace("\\", "/")
-            absolute = re.match(r"^(?:[a-zA-Z]:/|/|~|\$|%)", s) is not None
-            if ".." in s.split("/") or (absolute and not norm(s, cwd).startswith(OUTPUT + "/")):
-                block(f"browser files may only be saved under ClaudeAIAgent/output, not '{v}'.")
+def check_mcp(tool, tin, cwd):
+    parts = tool.split("__")
+    server = parts[1] if len(parts) >= 3 else ""
+    if server not in APPROVED_MCP:
+        block(f"MCP tool '{tool}' is not approved for this agent. Approved MCP servers are "
+              "listed in APPROVED_MCP in guard_glass.py.")
     sys.exit(0)
 
 
@@ -236,10 +271,8 @@ def main():
     tool = data.get("tool_name", "")
     tin = data.get("tool_input", {}) or {}
     cwd = data.get("cwd", "") or ""
-    if tool.startswith(PW_PREFIX):
-        check_playwright(tool, tin, cwd)
-    elif tool.startswith("mcp__"):
-        block(f"MCP tool '{tool}' is not approved for this agent.")
+    if tool.startswith("mcp__"):
+        check_mcp(tool, tin, cwd)
     elif tool in ("Bash", "PowerShell"):
         check_shell(tin, cwd)
     else:

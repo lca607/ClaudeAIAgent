@@ -1,0 +1,951 @@
+﻿Key,Name,Status,Precondition,Objective,Folder,Priority,Component,Labels,Owner,Estimated Time,Coverage (Issues),Coverage (Pages),Test Script (Step-by-Step) - Step,Test Script (Step-by-Step) - Test Data,Test Script (Step-by-Step) - Expected Result,Test Script (Plain Text),Test Script (BDD)
+,"[GLASS-AM-001] Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)",Draft,"Glass running at https://app.localhost/ui. Sign in as glass / Firewall1 (administrator). Chrome or Edge, maximized window.","Objectives:
+1. 'Alarm' and 'Context Viewer' are in the left navigation bar.
+2. Sub-systems 'Simulator A' and 'XProtect A' are added and connected.
+3. 'AM Context' (2 XProtect A cameras, Door 1 and Door 2) and 'AM Context B' (Door 3) are added.
+4. The rules 'AM Rule Critical', 'AM Rule High', 'AM Rule Medium', 'AM Rule Low', 'AM Rule B' and 'AM Rule Held' are added.
+5. Every alarm processor and Automated Resolution are switched off.
+6. Door events have created the alarms named 'AM Alarm ...'.",/Glass/Alarm Manager,High,,Setup,,,,,Check the left navigation bar. Add any missing Activity with 'Add Activities'.,"Alarm
+Context Viewer",Objective 1: The left navigation bar shows 'Alarm' and 'Context Viewer'.,,
+,,,,,,,,,,,,,"Go to Settings > Sub-Systems. If 'Simulator A' is already in the sub-system list, keep it. Otherwise click 'Add Sub-System', enter the data and save.","Name: Simulator A
+Gateway: System Simulator
+Hostname: systemsimulator (default)
+Port: 10443 (default)
+Username: admin (default)
+Password: admin","Objective 2: 'Simulator A' is in the sub-system list and its status shows it is connected.
+If it does not connect, record an environment defect; the Alarm Manager tests cannot run until it does.",,
+,,,,,,,,,,,,,"If 'XProtect A' is already in the sub-system list, keep it. Otherwise click 'Add Sub-System', enter the data and save.","Name: XProtect A
+Gateway: Milestone XProtect
+Hostname: 192.168.111.53
+Port: 443
+Use HTTPS (recommended): checked
+Username: TEST
+Password: Firewall1@","Objective 2: 'XProtect A' is in the sub-system list and its status shows it is connected.
+If 'SSL Error' is shown or it does not connect, record an environment defect; for 'SSL Error', uncheck 'Validate SSL certificates (recommended)', save again and record that the server's certificate is not trusted.",,
+,,,,,,,,,,,,,"Go to Settings > Contexts. Click 'Add Context'. Enter the Name. Under 'Entities', pick the sub-system and the object type, then click each object in 'Available Objects'. Click 'Add Context'.","Name: AM Context
+XProtect A, Camera: the first 2 cameras with live video (record their names)
+Simulator A, Door: the first 2 doors listed (Door 1 and Door 2; record their names)
+Data needed: whether those 2 cameras have a recording that covers 15 seconds before to 15 seconds after the alarm times","Objective 3: 'AM Context' is in the context list. Its entry shows 4 objects: the 2 cameras, Door 1 and Door 2. Record the 4 names.",,
+,,,,,,,,,,,,,"Click 'Add Context'. Enter the Name. Under 'Entities', pick 'Simulator A' and 'Door', then click the third door in 'Available Objects'. Click 'Add Context'.","Name: AM Context B
+Simulator A, Door: the third door listed (Door 3; record its name)","Objective 3: 'AM Context B' is in the context list. Its entry shows 1 object, Door 3.",,
+,,,,,,,,,,,,,"Go to Settings > Rules. For each line of the data, click 'Add Rule', enter the line and click 'Save'.","Every line: Event type: click 'Select…', pick Simulator A and 'Door Forced', click OK. Context: click 'Select…', pick 'AM Context', click OK.
+AM Rule Critical: Action Create Alarm: Name AM Alarm Critical, Description AM description Critical, Severity Critical
+AM Rule High: Name AM Alarm High, Description AM description High, Severity High
+AM Rule Medium: Name AM Alarm Medium, Description AM description Medium, Severity Medium
+AM Rule Low: Name AM Alarm Low, Description AM description Low, Severity Low","Objective 4: 'AM Rule Critical', 'AM Rule High', 'AM Rule Medium' and 'AM Rule Low' are in the rule list.",,
+,,,,,,,,,,,,,Click 'Add Rule'. Enter the data. Click 'Save'.,"Name: AM Rule B
+Event type: click 'Select…', pick Simulator A and 'Door Forced', click OK
+Context: click 'Select…', pick 'AM Context B', click OK
+Action Create Alarm: Name AM Alarm B, Description AM description B, Severity High",Objective 4: 'AM Rule B' is in the rule list.,,
+,,,,,,,,,,,,,Click 'Add Rule'. Enter the data. Click 'Save'.,"Name: AM Rule Held
+Event type: click 'Select…', pick Simulator A and 'Door Held', click OK
+Context: click 'Select…', pick 'AM Context', click OK
+Action Create Alarm: Name AM Alarm Held, Description AM description Held, Severity Medium",Objective 4: 'AM Rule Held' is in the rule list.,,
+,,,,,,,,,,,,,Go to Settings > Alarms. Untick 'Enabled' on every processor and click 'Save' under 'Alarm Processors'. Switch 'Automatically resolve alarms confirmed as false by verification' off and click 'Save' under 'Automated Resolution'. Record the processor names listed.,"Expected processor names: System Simulator Processor (Always Verified), (Always Failure), (Always False Alarm), (Always Unknown) and (Always Not Applicable)","Objective 5: No processor has 'Enabled' ticked, and the Automated Resolution switch is off.",,
+,,,,,,,,,,,,,"Open the System Simulator web page. On the 'Live' tab, simulate Door 1 forced open, Door 2 forced open, Door 3 forced open and Door 1 held open. Click 'Alarm' in the left bar.","System Simulator: https://app.localhost/systemsimulator/
+Door 1, Door 2, Door 3: the doors recorded in steps 4 and 5
+Data needed: whether a door must be closed between two forced-open events for each to raise an alarm","Objective 6: The 'Alarm' activity lists 'AM Alarm Critical', 'AM Alarm High', 'AM Alarm Medium' and 'AM Alarm Low' for Door 1 and for Door 2, 'AM Alarm B' for Door 3 and 'AM Alarm Held' for Door 1. Record how many alarms are listed and how many show 'Active'.",,
+,"[GLASS-AM-002] View mode: List View by default; Map View, Synopsis View, narrow drop-down",Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.
+
+Also needed:
+- A second browser profile (separate from the first, for example a second Chrome profile) is open at https://app.localhost/ui and signed in as operator / Firewall1 (not an administrator; Settings is not available to this user). Both sessions have the 'Alarm' activity open. Session A is the administrator (glass); session B is the operator.
+- Window width matters in this test: window at least 1280 pixels wide unless a step changes it. To read a window width, open developer tools in a separate window (Dock side: undock), open 'Elements' and hover the 'html' element. Widths in steps are approximate.","Objectives:
+1. The Alarm activity opens in List View when the user has not changed it before.
+2. The view-mode buttons are labeled 'List View', 'Map View' and 'Synopsis View'.
+3. 'Map View' and 'Synopsis View' replace the alarm list with the alarm map area.
+4. A browser window narrower than 600 pixels shows a 'View mode' drop-down with the same three choices instead of the buttons.",/Glass/Alarm Manager,High,,Positive,,,,,"In session B (operator), click 'Alarm' in the left bar. Hover each view-mode button.","Data needed: an account that has never changed the Alarm activity; 'operator' is assumed. If it has changed the view mode, this opening is not the default.","Objective 1: 'List View' is highlighted and the alarm list is shown.
+Objective 2: The three buttons show the tooltips 'List View', 'Map View' and 'Synopsis View', in that order.",,
+,,,,,,,,,,,,,Click 'Map View'.,"Data needed: whether the Maps service is part of the test environment. This step assumes it is not. If it is, the map from that service is shown and its content is not specified.",Objective 3: The alarm list is replaced by a panel that reads 'The alarm map is not available.',,
+,,,,,,,,,,,,,Click 'Synopsis View'.,,"Objective 3: The alarm list is replaced by a panel that reads 'The alarm map is not available.'
+If 'Synopsis View' shows something other than the list or the map area, record a user-confusion issue: the name suggests synopsis video.",,
+,,,,,,,,,,,,,Click 'List View'. Drag the browser window's edge until its width is below 600 pixels.,Width: about 550 pixels,Objective 4: The three buttons are replaced by a drop-down labeled 'View mode' that shows 'List View'.,,
+,,,,,,,,,,,,,Open the 'View mode' drop-down.,,"Objective 4: The drop-down offers 'List View', 'Map View' and 'Synopsis View'.",,
+,,,,,,,,,,,,,Widen the window again. Click 'List View'.,,Setup step: The window is at least 1280 pixels wide and 'List View' is highlighted.,,
+,[GLASS-AM-003] Layout buttons: details button disabled until an alarm is chosen; Split Map,Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.
+
+Also needed:
+- Window width matters in this test: window at least 1280 pixels wide unless a step changes it. To read a window width, open developer tools in a separate window (Dock side: undock), open 'Elements' and hover the 'html' element. Widths in steps are approximate.","Objectives:
+1. With no alarm selected, the details layout button is disabled and its tooltip reads 'Select an alarm to enable split alarm details view.'
+2. With an alarm selected, its tooltip names the layout it switches to and clicking it switches the layout.
+3. 'Toggle Split Map' is a separate button that is never disabled and is shown only in List View and Synopsis View.
+4. 'Toggle Split Map' replaces the alarm list with the alarm map area.",/Glass/Alarm Manager,Normal,,Positive,,,,,"Click 'Alarm' in the left bar. If an alarm detail panel is open, click 'Close alarm detail view'. Hover the details layout button next to 'Toggle Split Map' and click it.",Window at least 900 pixels wide,Objective 1: The button is dimmed and nothing changes when it is clicked. Its tooltip reads 'Select an alarm to enable split alarm details view.',,
+,,,,,,,,,,,,,Click the first alarm row. Hover the details layout button.,,"Objective 2: The detail panel opens. The tooltip reads 'Show Alarm Details View on the right' when the panel is at the bottom, or 'Show Alarm Details View on the bottom' when it is on the right. The button is not highlighted.",,
+,,,,,,,,,,,,,Click the details layout button.,,Objective 2: The detail panel moves to the other side and the tooltip now names the opposite layout.,,
+,,,,,,,,,,,,,Click 'Toggle Split Map'.,,Objective 4: The alarm list is replaced by the alarm map area. The 'Toggle Split Map' button is highlighted.,,
+,,,,,,,,,,,,,Click 'Toggle Split Map' again. Click 'Map View'.,,"Objective 3: In 'Map View' there is no 'Toggle Split Map' button, and the details layout button is still shown.",,
+,,,,,,,,,,,,,Click 'Synopsis View'. Click 'Toggle Split Map' twice. Click 'List View'.,,Objective 3: 'Toggle Split Map' is shown in 'Synopsis View' and is never dimmed. In 'List View' it sits in its own box next to the layout button.,,
+,"[GLASS-AM-004] Alarm list: columns, default sort, sorting, Show/hide columns, empty state",Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.
+
+Also needed:
+- A second browser profile (separate from the first, for example a second Chrome profile) is open at https://app.localhost/ui and signed in as operator / Firewall1 (not an administrator; Settings is not available to this user). Both sessions have the 'Alarm' activity open. Session A is the administrator (glass); session B is the operator.","Objectives:
+1. The columns are ID, Date/Time, Severity, Title, Source, State and Verification, and the list opens sorted by Date/Time, newest first.
+2. ID, Date/Time, Severity, Title and State sort when their header is clicked; Source and Verification do not.
+3. 'Show/hide columns' hides a column and shows it again.
+4. When no alarm matches, the list reads 'No alarms' and 'No alarms match your current filters.', and every severity and state count reads 0.",/Glass/Alarm Manager,Normal,,Positive,,,,,"In session B (operator), click 'Alarm' in the left bar. Read the column headers and the Date/Time of the first 3 rows.",Data needed: an account that has never changed the Alarm activity; 'operator' is assumed.,"Objective 1: The headers read ID, Date/Time, Severity, Title, Source, State and Verification, in that order. The Date/Time of the first row is the newest and the next rows are older or equal.",,
+,,,,,,,,,,,,,"Click the 'ID' header twice. Then click each of 'Date/Time', 'Severity', 'Title' and 'State' once.",,Objective 2: Each click orders the rows by that column. The second click on 'ID' reverses the order. Record the order each header gives.,,
+,,,,,,,,,,,,,"Click the 'Source' header, then the 'Verification' header.",,Objective 2: The order of the rows does not change.,,
+,,,,,,,,,,,,,"Click 'Show/hide columns', untick 'Source' and close the menu. Open it again and tick 'Source'.",,Objective 3: The 'Source' column disappears after the first change and returns after the second.,,
+,,,,,,,,,,,,,Type the search text in 'Search by name or number…'.,Search text: zzzz-no-match,"Objective 4: The list reads 'No alarms' and 'No alarms match your current filters.'. Every severity count (Critical, High, Medium, Low) and every state count reads 0.",,
+,,,,,,,,,,,,,Clear the search text. Click 'Date/Time' until its arrow points down.,,"Setup step: The full list is shown, newest first.",,
+,"[GLASS-AM-005] Alarm list: a rule-generated alarm shows name, severity, source and context",Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.
+
+From the setup test: Door 1 and 'AM Rule High'.","Objectives:
+1. A rule-generated alarm lists the name, description and severity from its rule and the state 'Active'.
+2. The Source column shows Door 1's name with its icons.
+3. The Details tab shows ID, Date / Time, Severity and Source.
+4. The Related Objects tab lists the objects of 'AM Context'.
+5. The Source filter in Advanced Filters lists Door 1 and returns the alarm.",/Glass/Alarm Manager,High,,Positive,,,,,"Open the System Simulator web page. On the 'Live' tab, simulate Door 1 forced open. Click 'Alarm' in the left bar and click the first row titled 'AM Alarm High'.","System Simulator: https://app.localhost/systemsimulator/
+Door 1: as recorded in the setup test","Objective 1: The row reads the title 'AM Alarm High', the description 'AM description High', the severity 'High' and the state 'Active'. The detail panel opens for it.",,
+,,,,,,,,,,,,,Look at the Source cell of the row.,,"Objective 2: The cell shows Door 1's name, with an icon for the System Simulator and an icon for a door. Record both icons.",,
+,,,,,,,,,,,,,"In the detail panel, click the 'Details' tab.",,"Objective 3: The tab shows ID, Date / Time, Severity 'High' and Source (Door 1's name). Record the ID and whether a 'Sub-System' field is shown.
+If the ID is a long internal address instead of the number shown in the list, record a user-confusion issue.",,
+,,,,,,,,,,,,,Click the 'Related Objects' tab.,,Objective 4: The tab lists the objects of 'AM Context' that have no video: a 'Door' group with Door 1 and Door 2. The 2 cameras are not listed here.,,
+,,,,,,,,,,,,,Click 'Advanced Filters'. Open the 'SOURCE' list and tick Door 1.,,"Objective 5: 'SOURCE' lists Door 1, Door 2 and Door 3 by name. Only alarms whose Source is Door 1 are listed, and the row from step 1 is one of them.",,
+,,,,,,,,,,,,,Click 'Clear All' in the Advanced Filters panel. Click 'Advanced Filters' to close the panel.,,Setup step: No filter is active and the full list is shown.,,
+,"[GLASS-AM-006] Alarm list: a rule with no name or severity gives 'Alarm', severity Medium",Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.
+
+From the setup test: 'AM Context B' and Door 3.","Objectives:
+1. A rule whose Create Alarm Name is empty creates an alarm titled 'Alarm'.
+2. A rule with no Severity chosen creates an alarm with severity 'Medium'.",/Glass/Alarm Manager,Normal,,Edge_Case,,,,,Go to Settings > Rules. Click 'Add Rule'. Enter the data. Leave the alarm Name empty and choose no Severity. Click 'Save'.,"Name: AM Rule Default
+Event type: click 'Select…', pick Simulator A and 'Door Forced', click OK
+Context: click 'Select…', pick 'AM Context B', click OK
+Action Create Alarm: Name empty, Description empty, Severity not chosen",Setup step: 'AM Rule Default' is in the rule list.,,
+,,,,,,,,,,,,,"Open the System Simulator web page. On the 'Live' tab, simulate Door 3 forced open. Click 'Alarm' in the left bar. Look at the first 2 rows.","System Simulator: https://app.localhost/systemsimulator/
+Door 3: as recorded in the setup test","Objective 1: One new row is titled 'AM Alarm B' and another new row is titled 'Alarm'.
+Objective 2: The row titled 'Alarm' shows the severity 'Medium'.",,
+,,,,,,,,,,,,,Go to Settings > Rules. Delete 'AM Rule Default' and confirm.,,Setup step: 'AM Rule Default' is no longer in the rule list.,,
+,"[GLASS-AM-007] Alarm list: new alarms and status changes arrive live, once each",Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.
+
+From the setup test: Door 1 and the alarms.
+
+Also needed:
+- A second browser profile (separate from the first, for example a second Chrome profile) is open at https://app.localhost/ui and signed in as operator / Firewall1 (not an administrator; Settings is not available to this user). Both sessions have the 'Alarm' activity open. Session A is the administrator (glass); session B is the operator.","Objectives:
+1. Alarms created by a rule appear at the top of the open list without refreshing the page.
+2. Each new alarm appears exactly once.
+3. A status change made in another session shows in this list without refreshing the page, on the same row.
+4. The state counts follow the change.",/Glass/Alarm Manager,High,,Positive,,,,,"In session A (glass), click 'Alarm' in the left bar. Record how many rows are listed and what the 'Active' and 'Snoozed' counts read.",,Setup step: The numbers of rows and the 'Active' and 'Snoozed' counts are recorded.,,
+,,,,,,,,,,,,,"Open the System Simulator web page. On the 'Live' tab, simulate Door 1 forced open. Return to session A and do not refresh the page. Watch the top of the list.","System Simulator: https://app.localhost/systemsimulator/
+Door 1: as recorded in the setup test","Objective 1: New rows titled 'AM Alarm Critical', 'AM Alarm High', 'AM Alarm Medium' and 'AM Alarm Low' appear at the top. Record how many seconds each took.
+If they appear only after refreshing the page, record a defect (silent failure).
+Objective 2: Each of the 4 titles appears once for this event, and the number of rows grew by 4.",,
+,,,,,,,,,,,,,"In session B (operator), open the State menu of the first row titled 'AM Alarm Low' and click 'Snoozed'.",,"Objective 3: In session A the same row changes to 'Snoozed' without refreshing the page, and no second row for that alarm appears.",,
+,,,,,,,,,,,,,"In session A, read the 'Active' and 'Snoozed' counts.",,"Objective 4: 'Active' is 3 higher than the value from step 1 (4 new Active alarms, 1 now Snoozed), and 'Snoozed' is 1 higher.",,
+,,,,,,,,,,,,,"In session A, open the State menu of the Snoozed row and click 'Active'.",,Setup step: The alarm is 'Active' again.,,
+,[GLASS-AM-008] Alarm list: an alarm list that cannot be loaded is reported to the user,Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.
+
+Also needed:
+- A PowerShell window is open on the Glass host, in the Glass folder that holds docker-compose.yml and devcompose.ps1. If Glass was started with devcompose.ps1, use '.\devcompose.ps1 stop <service>' and '.\devcompose.ps1 start <service>' in place of 'docker compose stop <service>' and 'docker compose start <service>'.","Objectives:
+1. When the alarms cannot be loaded, the screen says so instead of reading 'No alarms'.
+2. The list loads again after the service returns, without signing in again.",/Glass/Alarm Manager,High,,Error_Handling,,,,,"In PowerShell, stop the Alarm Manager service. Refresh the browser page. Click 'Alarm' in the left bar.",docker compose stop alarm-manager (start it again in step 3),"Objective 1: A message says the alarms could not be loaded.
+If the list reads 'No alarms' and 'No alarms match your current filters.' and nothing says the load failed, record a defect (silent failure).",,
+,,,,,,,,,,,,,Click 'Map View'.,Data needed: whether the Maps service is part of the test environment. Without it the panel reads 'The alarm map is not available.' and shows no load message.,Objective 1: A message says the alarms could not be loaded. Record the wording and where it is shown.,,
+,,,,,,,,,,,,,"In PowerShell, start the Alarm Manager service. Refresh the browser page. Click 'Alarm' in the left bar. Click 'List View'.",docker compose start alarm-manager,Objective 2: The alarm list shows the alarms again.,,
+,[GLASS-AM-011] Alarm list: live updates stop and recover after the event connection drops,Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.
+
+From the setup test: Door 1, Door 2 and Door 3.
+
+Also needed:
+- A PowerShell window is open on the Glass host, in the Glass folder that holds docker-compose.yml and devcompose.ps1. If Glass was started with devcompose.ps1, use '.\devcompose.ps1 stop <service>' and '.\devcompose.ps1 start <service>' in place of 'docker compose stop <service>' and 'docker compose start <service>'.","Objectives:
+1. When live updates stop, the screen says so.
+2. After the connection returns, the alarms raised during the outage are listed without refreshing the page, once each.
+3. Alarms raised after the connection returns arrive live again.",/Glass/Alarm Manager,High,,Error_Handling,,,,,Click 'Alarm' in the left bar. Record how many rows are listed.,,Setup step: The number of rows is recorded.,,
+,,,,,,,,,,,,,"In PowerShell, stop the event bridge. Wait 10 seconds. Look at the Alarm activity.",docker compose stop signalr-bridge (start it again in step 4),"Objective 1: A message or an indicator says that live updates have stopped.
+If nothing on screen says so, record a defect (silent failure).",,
+,,,,,,,,,,,,,"Open the System Simulator web page. On the 'Live' tab, simulate Door 1 forced open and Door 2 forced open.","System Simulator: https://app.localhost/systemsimulator/
+Keep the outage short: the browser stops retrying after its last automatic attempt.",Setup step: 8 alarms were raised while updates were stopped.,,
+,,,,,,,,,,,,,"In PowerShell, start the event bridge. Return to the Alarm activity and do not refresh the page. Wait up to 60 seconds and record when the alarms appear.",docker compose start signalr-bridge,"Objective 2: The 8 alarms raised in step 3 are listed, each once, and the number of rows grew by 8.
+If they are missing until the page is refreshed, record a defect (silent failure).",,
+,,,,,,,,,,,,,Simulate Door 3 forced open on the System Simulator 'Live' tab. Watch the top of the list.,,Objective 3: A row titled 'AM Alarm B' appears at the top without refreshing the page.,,
+,[GLASS-AM-012] Alarm list: the selected alarm stays selected when filters change,Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.","Objectives:
+1. A filter that still includes the selected alarm keeps it selected and its detail panel open.
+2. A filter that excludes the selected alarm keeps the detail panel on the same alarm.
+3. Clearing the filter brings the row back, still highlighted.",/Glass/Alarm Manager,Normal,,Edge_Case,,,,,Click 'Alarm' in the left bar. Click the first row titled 'AM Alarm Critical'.,,Setup step: The row is highlighted and the detail panel shows 'AM Alarm Critical' with the severity 'Critical'. Record its number.,,
+,,,,,,,,,,,,,"In the toolbar, click the severity filter 'Critical'.",,Objective 1: Only 'Critical' alarms are listed. The row is still highlighted and the detail panel still shows the same alarm number.,,
+,,,,,,,,,,,,,Click 'Critical' again to clear it. Click 'Low'.,,Objective 2: Only 'Low' alarms are listed and the selected row is not among them. The detail panel still shows the same alarm number and title.,,
+,,,,,,,,,,,,,Click 'Low' again to clear it.,,Objective 3: The full list returns. The 'AM Alarm Critical' row is highlighted again and the detail panel shows the same alarm.,,
+,,,,,,,,,,,,,Click 'Close alarm detail view'.,,Setup step: No alarm is selected.,,
+,[GLASS-AM-013] Alarm list: alarm state is not shown by color; severity keeps its color,Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.
+
+From the setup test: Door 1 and the rules.","Objectives:
+1. Every State control in the list has the same text, background and border color, whatever the state.
+2. Every item of the State menu has the same default text color, and the state counts beside the filters are gray.
+3. In the detail heading the state label is the same neutral gray for every state.
+4. Severity keeps its own color for Critical, High, Medium and Low in the row stripe, the severity filters and the detail heading.",/Glass/Alarm Manager,High,,Regression,,,,,"Open the System Simulator web page. On the 'Live' tab, simulate Door 1 forced open. Click 'Alarm' in the left bar. For the 4 new rows, open the State menu: set 'AM Alarm Critical' to 'Resolve', 'AM Alarm High' to 'Dismissed' and 'AM Alarm Medium' to 'Snoozed'. Leave 'AM Alarm Low' as it is.",System Simulator: https://app.localhost/systemsimulator/,"Setup step: The 4 new alarms read 'Resolved', 'Dismissed', 'Snoozed' and 'Active'.",,
+,,,,,,,,,,,,,Compare the State controls of the 4 new rows.,,"Objective 1: The 4 controls have the same text, background and border color. Record the color.
+If one state is drawn in its own color (for example Active red or Resolved green), record a user-confusion issue.",,
+,,,,,,,,,,,,,Open the State menu of the 'Active' row. Read the state counts beside the filters.,,"Objective 2: Every menu item has the same default text color. The Active, Resolved, Dismissed and Snoozed counts are the same gray.",,
+,,,,,,,,,,,,,Click each of the 4 rows in turn and look at the state label in the detail heading.,,"Objective 3: The state label is the same neutral gray for 'Resolved', 'Dismissed', 'Snoozed' and 'Active'.",,
+,,,,,,,,,,,,,"Look at the row stripes, the 'Critical', 'High', 'Medium' and 'Low' filter buttons and the severity label in the detail heading.",,"Objective 4: Each severity has its own color, and the color is the same in the stripe, the filter button and the header chip.",,
+,,,,,,,,,,,,,Click a 'Resolved' row. Click the 'History' tab.,,"Objective 3: The History events are listed with their icons.
+If the History tab colors events by state (for example triggered red, resolved green) while the list does not, record a user-confusion issue: the product disagrees with itself about whether state has a color.",,
+,"[GLASS-AM-015] Verification column: processor icons, one verdict icon, Cancelled, error",Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.
+
+From the setup test: Door 1 and the alarms.","Objectives:
+1. While an alarm is Pending or Processing, the column shows one icon per enabled processor: a spinning icon for the running one and a 'Not started' icon for each one behind it.
+2. Hovering the column lists every processor by name with its status, and names the running processor's current step.
+3. After verification, one verdict icon replaces the processor icons, and the tooltip keeps the breakdown below the verdict.
+4. A processor that never ran because an earlier one found a false alarm reads 'Cancelled'; a processor that failed reads 'Processing error'; the two have different icons.",/Glass/Alarm Manager,High,,Positive,,,,,"Go to Settings > Alarms. Under 'Alarm Processors', tick 'Enabled' on the processors in the data, in that order (drag the grip to reorder), and click 'Save'.","Processor sequence: 1 System Simulator Processor (Always Verified), 2 System Simulator Processor (Always Failure)",Setup step: The two processors show 'Step 1' and 'Step 2' in that order and 'Save' is dimmed again.,,
+,,,,,,,,,,,,,Click 'Alarm' in the left bar. Click 'Verifying' to switch it on. Simulate Door 1 forced open on the System Simulator 'Live' tab. Watch the Verification cell of the first new 'AM Alarm High' row.,"System Simulator: https://app.localhost/systemsimulator/
+Each processor takes a few seconds: act at once and record how long the processing icons were shown.",Objective 1: The cell shows 2 icons: a spinning icon for the running processor and an empty circle for the processor behind it. Record which processor was running.,,
+,,,,,,,,,,,,,Hover the Verification cell while it is processing.,,Objective 2: The tooltip lists 'System Simulator Processor (Always Verified)' and 'System Simulator Processor (Always Failure)' with their status. The running one reads 'Processing – Step <n>: <step name>' and the other 'Not started'.,,
+,,,,,,,,,,,,,Wait until the icons change. Hover the cell.,,Objective 3: One amber '!' icon replaces the 2 icons. The tooltip starts with 'Processing error' and lists 'Always Verified: Verified' and 'Always Failure: Processing error'.,,
+,,,,,,,,,,,,,"Go to Settings > Alarms. Untick 'Always Failure', tick 'Always False Alarm' and drag it above 'Always Verified', then click 'Save'. Click 'Alarm'. Simulate Door 1 forced open. When the new 'AM Alarm High' row settles, hover its Verification cell.","Processor sequence: 1 System Simulator Processor (Always False Alarm), 2 System Simulator Processor (Always Verified)","Objective 4: The tooltip starts with 'False alarm'. 'Always False Alarm' reads 'False alarm' and 'Always Verified' reads 'Cancelled'.
+Objective 3: One verdict icon is shown for the alarm.",,
+,,,,,,,,,,,,,Compare the icon of the 'Cancelled' processor with the icon of the 'Processing error' processor from step 4.,,"Objective 4: The two icons are different: 'Cancelled' is a muted circle with a cross, 'Processing error' is an amber '!'.",,
+,,,,,,,,,,,,,"Go to Settings > Alarms. Untick 'Enabled' on every processor and click 'Save'. In the Alarm activity, switch 'Verifying' off.",,Setup step: No processor has 'Enabled' ticked and 'Verifying' is off.,,
+,"[GLASS-AM-016] Quick filters: severity and state with counts, Resolved Auto and Manual",Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.
+
+From the setup test: Door 1, Door 2 and the alarms.","Objectives:
+1. The severity filters are Critical, High, Medium and Low, each with a count, and no Unknown filter is offered.
+2. The state filters are Active, Resolved, Dismissed and Snoozed, each with a count, and Resolved has a drop-down with 'Auto' and 'Manual'.
+3. A filter lists only alarms of its kind, and its count equals the rows listed when it is the only filter.
+4. 'Auto' lists only auto-resolved alarms and 'Manual' lists only manually resolved alarms, each with a count that equals its rows.",/Glass/Alarm Manager,High,,Positive,,,,,Go to Settings > Alarms. Switch on 'Automatically resolve alarms confirmed as false by verification' and click 'Save' under 'Automated Resolution'. Tick 'Enabled' on 'System Simulator Processor (Always False Alarm)' and click 'Save' under 'Alarm Processors'.,,Setup step: The switch is on and 'Always False Alarm' shows 'Step 1'.,,
+,,,,,,,,,,,,,Simulate Door 1 forced open on the System Simulator 'Live' tab. Click 'Alarm'. Click 'Verifying' to switch it on. Wait until the 4 new rows read 'Auto-resolved'. Switch 'Verifying' off.,System Simulator: https://app.localhost/systemsimulator/,"Setup step: The 4 new alarms (Critical, High, Medium and Low) read 'Auto-resolved'.",,
+,,,,,,,,,,,,,"Go to Settings > Alarms. Untick 'Enabled' on 'Always False Alarm', click 'Save' under 'Alarm Processors', switch the Automated Resolution switch off and click 'Save' under 'Automated Resolution'.",,Setup step: No processor is enabled and the switch is off.,,
+,,,,,,,,,,,,,"Simulate Door 2 forced open on the System Simulator 'Live' tab. Click 'Alarm'. In the 4 new rows, set 'AM Alarm Critical' to 'Resolve', 'AM Alarm High' to 'Dismissed' and 'AM Alarm Medium' to 'Snoozed'. Leave 'AM Alarm Low' as it is.",,"Setup step: Alarms exist in every state: Active, manually resolved, Dismissed, Snoozed and auto-resolved.",,
+,,,,,,,,,,,,,Read the severity buttons. Click 'Critical'.,,"Objective 1: The buttons are 'Critical', 'High', 'Medium' and 'Low', each with a count. Only 'Critical' alarms are listed and the 'Critical' count equals the number of rows.",,
+,,,,,,,,,,,,,Click 'Critical' again to clear it. Read the state buttons. Open the drop-down of 'Resolved'.,,"Objective 2: The buttons are 'Active', 'Resolved', 'Dismissed' and 'Snoozed', each with a count. The drop-down lists 'Auto' and 'Manual', each with a count.",,
+,,,,,,,,,,,,,Click 'Dismissed'. Click it again to clear it.,,"Objective 3: Only rows reading 'Dismissed' are listed, and the 'Dismissed' count equals the number of rows. After the second click the full list returns.",,
+,,,,,,,,,,,,,"In the 'Resolved' drop-down, click 'Auto'.",,"Objective 4: The button reads 'Auto Resolved'. Only rows reading 'Auto-resolved' are listed, and the count equals the number of rows.",,
+,,,,,,,,,,,,,"Click 'Auto' again, then click 'Manual'.",,"Objective 4: The button reads 'Manual Resolved'. Only rows reading 'Resolved' are listed, and the count equals the number of rows.",,
+,,,,,,,,,,,,,Click 'Manual' to clear it.,,Setup step: No filter is active.,,
+,[GLASS-AM-017] Quick filters: counts follow other filters; a count of 0 is selectable,Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.
+
+From the setup test: Door 2 and the rules.
+
+Also needed:
+- Window width matters in this test: window at least 1280 pixels wide unless a step changes it. To read a window width, open developer tools in a separate window (Dock side: undock), open 'Elements' and hover the 'html' element. Widths in steps are approximate.","Objectives:
+1. Selecting a severity changes the state counts to that severity's alarms and leaves the severity counts unchanged.
+2. Selecting a state as well changes the severity counts to the alarms in that state.
+3. A search and a Source filter narrow both groups of counts.
+4. A filter whose count is 0 can still be selected.",/Glass/Alarm Manager,High,,Positive,,,,,"Simulate Door 2 forced open on the System Simulator 'Live' tab. Click 'Alarm'. In the 4 new rows, set 'AM Alarm Critical' to 'Resolve', 'AM Alarm High' to 'Dismissed' and 'AM Alarm Medium' to 'Snoozed'. Leave 'AM Alarm Low' as it is.",System Simulator: https://app.localhost/systemsimulator/,Setup step: Alarms of 4 severities and 4 states exist.,,
+,,,,,,,,,,,,,Record the 4 severity counts and the 4 state counts (Resolved is the sum of its Auto and Manual counts).,,Setup step: The 8 counts are recorded.,,
+,,,,,,,,,,,,,Click 'Critical'.,,Objective 1: The 4 severity counts are the same as recorded. The state counts add up to the 'Critical' count.,,
+,,,,,,,,,,,,,Click 'Active' as well.,,Objective 2: The 4 severity counts add up to the 'Active' count recorded in step 2.,,
+,,,,,,,,,,,,,Click 'Critical' and 'Active' to clear them. Type the search text. Click 'Advanced Filters' and tick Door 2 in 'SOURCE'.,Search text: AM Alarm High,"Objective 3: 'Critical', 'Medium' and 'Low' read 0. 'High' equals the number of rows listed. The state counts add up to the number of rows listed.",,
+,,,,,,,,,,,,,"Click 'Critical', whose count is 0.",,Objective 4: 'Critical' is highlighted and the list reads 'No alarms'.,,
+,,,,,,,,,,,,,Click 'Clear All' in the Advanced Filters panel. Clear the search text. Close the panel.,,Setup step: No filter is active and the full list is shown.,,
+,[GLASS-AM-018] Quick filters: 'Verifying' hides alarms being verified; setting is kept,Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.
+
+From the setup test: Door 1.","Objectives:
+1. Alarms whose verification is Pending or Processing are not listed while 'Verifying' is off.
+2. The 'Verifying' count shows how many are held back and does not react to other filters.
+3. The state and severity counts do not include the held-back alarms.
+4. Switching 'Verifying' on lists them with live processor icons; after verification they stay listed with a verdict and the 'Verifying' count falls to 0.
+5. 'Verifying' keeps its state after refreshing the page.",/Glass/Alarm Manager,High,,Positive,,,,,"Go to Settings > Alarms. Tick 'Enabled' on the processors in the data, in that order, and click 'Save'.","Processor sequence: 1 System Simulator Processor (Always Verified), 2 System Simulator Processor (Always Unknown), 3 System Simulator Processor (Always Not Applicable)","Setup step: The 3 processors show 'Step 1', 'Step 2' and 'Step 3'.",,
+,,,,,,,,,,,,,"Click 'Alarm'. Make sure 'Verifying' is off. Record the 'Verifying' count, the 'Active' count and the 'High' count. Simulate Door 1 forced open on the System Simulator 'Live' tab. Look at the top of the list at once.","System Simulator: https://app.localhost/systemsimulator/
+The processors take several seconds: act at once.",Objective 1: None of the new alarms is listed while the Verification of 'AM Alarm High' would show processor icons.,,
+,,,,,,,,,,,,,"Read the 'Verifying', 'Active' and 'High' counts while the alarms are still being verified.",,"Objective 2: The 'Verifying' count is higher than before by the number of alarms still being verified. Record it.
+Objective 3: The 'Active' and 'High' counts are the same as recorded in step 2.",,
+,,,,,,,,,,,,,"Click 'High', read the 'Verifying' count, then click 'High' again to clear it.",,Objective 2: The 'Verifying' count is the same with and without the 'High' filter.,,
+,,,,,,,,,,,,,Click 'Verifying' to switch it on while the alarms are still being verified.,,Objective 4: The held-back alarms are listed and their Verification cells show the processor icons.,,
+,,,,,,,,,,,,,Wait until the Verification cells show a verdict icon.,,Objective 4: The alarms stay listed with a verdict icon and the 'Verifying' count reads 0.,,
+,,,,,,,,,,,,,"With 'Verifying' on, refresh the page and click 'Alarm'.",,Objective 5: 'Verifying' is still switched on.,,
+,,,,,,,,,,,,,"Click 'Verifying' to switch it off. Go to Settings > Alarms, untick 'Enabled' on every processor and click 'Save'.",,Setup step: 'Verifying' is off and no processor has 'Enabled' ticked.,,
+,[GLASS-AM-019] Automated Resolution: 'Auto-resolved'; re-opened and resolved: 'Resolved',Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.
+
+From the setup test: Door 1.","Objectives:
+1. An auto-resolved alarm's state label reads 'Auto-resolved' and its State menu offers Active, Dismissed and Snoozed.
+2. Setting it to Active and then to Resolve makes the state label read 'Resolved' and counts it under 'Manual', not 'Auto'.
+3. With Automated Resolution off, an alarm with a false-alarm verdict stays 'Active' for the operator.",/Glass/Alarm Manager,Normal,,Edge_Case,,,,,Go to Settings > Alarms. Switch on 'Automatically resolve alarms confirmed as false by verification' and click 'Save' under 'Automated Resolution'. Tick 'Enabled' on 'System Simulator Processor (Always False Alarm)' and click 'Save' under 'Alarm Processors'.,,Setup step: The switch is on and 'Always False Alarm' shows 'Step 1'.,,
+,,,,,,,,,,,,,Click 'Alarm'. Simulate Door 1 forced open on the System Simulator 'Live' tab. Click 'Verifying' on. Wait until the first new 'AM Alarm High' row stops showing processor icons. Open the 'Resolved' drop-down and record the 'Auto' and 'Manual' counts. Open the row's State menu.,System Simulator: https://app.localhost/systemsimulator/,"Objective 1: The state label reads 'Auto-resolved'. The menu offers 'Active', 'Dismissed' and 'Snoozed'.",,
+,,,,,,,,,,,,,In the menu click 'Active'. Open the State menu again and click 'Resolve'.,,Objective 2: The state label reads 'Resolved'. In the 'Resolved' drop-down the 'Manual' count is 1 higher and the 'Auto' count is 1 lower than recorded in step 2.,,
+,,,,,,,,,,,,,Go to Settings > Alarms. Switch the Automated Resolution switch off and click 'Save' under 'Automated Resolution'. Simulate Door 1 forced open again. Click 'Alarm'. Wait until the new 'AM Alarm High' row stops showing processor icons.,,Objective 3: The Verification cell shows 'False alarm' and the state label reads 'Active'.,,
+,,,,,,,,,,,,,"Go to Settings > Alarms. Untick 'Enabled' on every processor and click 'Save'. In the Alarm activity, switch 'Verifying' off.",,Setup step: No processor is enabled and 'Verifying' is off.,,
+,[GLASS-AM-020] Search: alarm name or number; a source name finds nothing; no zero-padding,Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.","Objectives:
+1. The search box reads 'Search by name or number…' and filters the list after a short pause.
+2. A name lists only alarms whose title contains it.
+3. A source object's name finds no alarm.
+4. The ID column and the detail heading show the alarm number without leading zeros, searching for that number finds the alarm, and a zero-padded number finds none.",/Glass/Alarm Manager,High,,Positive,,,,,Click 'Alarm'. Click the search box and read its hint.,,Objective 1: The hint reads 'Search by name or number…'.,,
+,,,,,,,,,,,,,Type the name. Record how long the list takes to change after the last letter.,Search text: AM Alarm Low,"Objective 1: The list changes to the matching rows after a short pause.
+Objective 2: Every listed row is titled 'AM Alarm Low'.",,
+,,,,,,,,,,,,,Clear the search box. Type Door 1's name.,Door 1: as recorded in the setup test,Objective 3: The list reads 'No alarms'.,,
+,,,,,,,,,,,,,Clear the search box. Click the 'ID' header until the lowest number is first. Click that row.,Data needed: an alarm whose number is below 100 and above 9 (for example 6); on a stack with 100 or more alarms the lowest number may be above 99,Setup step: The first row is the alarm with the lowest number. Record the number.,,
+,,,,,,,,,,,,,Read the ID column and the detail heading for that alarm.,,Objective 4: The ID column shows the number without leading zeros (for example 6) and the header shows it after '#' (for example '#6').,,
+,,,,,,,,,,,,,Type the number into the search box.,Search text: the number from step 4,Objective 4: The alarm is listed. Other alarms whose number or title contains the same digits are listed too.,,
+,,,,,,,,,,,,,Clear the search box. Type the number with leading zeros.,Search text: the number from step 4 with 2 zeros in front (for example 006),Objective 4: The list reads 'No alarms'.,,
+,,,,,,,,,,,,,Clear the search box. Click 'Date/Time' until its arrow points down.,,"Setup step: The full list is shown, newest first.",,
+,[GLASS-AM-021] Search: a term that matches nothing and special characters,Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.","Objectives:
+1. A term that matches no alarm clears the earlier rows and shows the empty state.
+2. Special characters are treated as plain text and list only alarms whose title contains them.
+3. Clearing the term restores the full list.",/Glass/Alarm Manager,Normal,,Negative,,,,,Click 'Alarm'. Record the number of rows. Type the term.,Search text: zzzz-no-match,Objective 1: The list reads 'No alarms' and 'No alarms match your current filters.'. No earlier row stays on screen.,,
+,,,,,,,,,,,,,"Clear the search box. Type each of the terms in turn, clearing the box between them.","Terms: %  _  *  '  ""  \  <b>x</b>","Objective 2: Each term lists no alarm, because no alarm title contains it, and the page shows no failure.
+If the list stays blank or the page shows an error, record a defect (silent failure).",,
+,,,,,,,,,,,,,Clear the search box.,,Objective 3: The full list returns with the number of rows recorded in step 1.,,
+,[GLASS-AM-022] Advanced filters: time range presets and Custom range,Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.
+
+Also needed:
+- Window width matters in this test: window at least 1280 pixels wide unless a step changes it. To read a window width, open developer tools in a separate window (Dock side: undock), open 'Elements' and hover the 'html' element. Widths in steps are approximate.","Objectives:
+1. TIME RANGE offers 15m, 1h, 4h, 8h, 24h, 7d and Custom.
+2. A preset narrows the list to that period and shows a chip; clicking the selected preset again clears it.
+3. FROM and TO are enabled only when Custom is selected.
+4. A Custom range narrows the list to its dates and shows a chip with those dates.",/Glass/Alarm Manager,High,,Positive,,,,,Click 'Alarm'. Click 'Advanced Filters'. Read TIME RANGE. Click in FROM.,,"Objective 1: TIME RANGE offers '15m', '1h', '4h', '8h', '24h', '7d' and 'Custom'.
+Objective 3: FROM and TO are dimmed and cannot be edited.",,
+,,,,,,,,,,,,,Click '1h'.,,"Objective 2: '1h' is highlighted and a chip 'Last 1 h' is shown. Every listed row has a Date/Time within the last hour.
+Objective 3: FROM and TO stay dimmed.",,
+,,,,,,,,,,,,,Click '1h' again.,,"Objective 2: No preset is highlighted, the chip is gone and the full list returns.",,
+,,,,,,,,,,,,,Click 'Custom'. Enter FROM and TO.,"FROM: yesterday 00:00
+TO: today 23:59","Objective 3: FROM and TO can be edited.
+Objective 4: Every listed row has a Date/Time between the two values. The chip reads 'From: <yesterday's date> To: <today's date>'.",,
+,,,,,,,,,,,,,Enter a FROM time later than now.,FROM: tomorrow 00:00,Objective 4: The list reads 'No alarms' and the chip shows the new FROM date.,,
+,,,,,,,,,,,,,Click '24h'.,,"Objective 3: FROM and TO are dimmed and empty.
+Objective 2: '24h' is highlighted and the chip reads 'Last 24 h'.",,
+,,,,,,,,,,,,,Click 'Clear All'. Close the panel.,,Setup step: No filter is active and the full list is shown.,,
+,"[GLASS-AM-023] Advanced filters: source, severity, state, verification; tags and Clear All",Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.
+
+From the setup test: Door 1 and the alarms.
+
+Also needed:
+- Window width matters in this test: window at least 1280 pixels wide unless a step changes it. To read a window width, open developer tools in a separate window (Dock side: undock), open 'Elements' and hover the 'html' element. Widths in steps are approximate.","Objectives:
+1. The panel offers TIME RANGE, FROM, TO, SOURCE, SEVERITY, STATE and VERIFICATION, and no Context filter.
+2. VERIFICATION always offers all six values: Not verified, Pending, Processing, False alarm, Verified and Processing error.
+3. The filters narrow the list together, and VERIFICATION lists only alarms with that result.
+4. Each active filter shows as a chip ('Severity: ...', 'State: ...', 'Source: ...', 'Verification: ...') beside 'Clear All'; the Filters button is highlighted and shows no count.
+5. 'Clear All' resets every filter and returns the full list.",/Glass/Alarm Manager,High,,Positive,,,,,Click 'Alarm'. Click 'Advanced Filters'. Read the labels. Open the 'VERIFICATION' list.,,"Objective 1: The labels are TIME RANGE, FROM, TO, SOURCE, SEVERITY, STATE and VERIFICATION, and there is no CONTEXT label.
+Objective 2: 'VERIFICATION' offers 'Not verified', 'Pending', 'Processing', 'False alarm', 'Verified' and 'Processing error'.",,
+,,,,,,,,,,,,,"Choose the values in the data: tick 'High' in SEVERITY, 'Active' in STATE, Door 1 in SOURCE and 'Not verified' in VERIFICATION.","SEVERITY: High
+STATE: Active
+SOURCE: Door 1
+VERIFICATION: Not verified","Objective 3: Every listed row is 'High', 'Active', from Door 1 and shows the 'Not verified' icon.",,
+,,,,,,,,,,,,,Read the chips and the 'Filters' button.,,"Objective 4: The chips read 'Severity: High', 'State: Active', 'Source: <Door 1's name>' and 'Verification: Not verified', beside a 'Clear All' button. The Filters button is highlighted and shows no number.",,
+,,,,,,,,,,,,,Click the cross on the 'Source: ...' chip.,,"Objective 3: The chip is gone and rows from other doors that are 'High', 'Active' and 'Not verified' are listed too.",,
+,,,,,,,,,,,,,Click 'Advanced Filters' to close the panel.,,"Objective 4: The Filters button stays highlighted with the panel closed, and the same rows are still listed.",,
+,,,,,,,,,,,,,Open the panel. Click 'Clear All'.,,"Objective 5: Every chip is gone and the SEVERITY, STATE, SOURCE and VERIFICATION lists read 'All'. The 'High' and 'Active' quick filters are off and the full list returns.",,
+,,,,,,,,,,,,,Close the Advanced Filters panel.,,Setup step: The panel is closed and the Filters button is not highlighted.,,
+,[GLASS-AM-024] Advanced filters: a Custom range that starts after it ends,Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.","Objectives:
+1. A Custom range whose FROM is later than its TO is rejected with a message or corrected, and is not applied silently.
+2. 'Clear All' resets the filters and returns the full list.",/Glass/Alarm Manager,Normal,,Edge_Case,,,,,Click 'Alarm'. Click 'Advanced Filters'. Click 'Custom'. Enter FROM and TO.,"FROM: today 23:00
+TO: today 01:00","Objective 1: A message says FROM must be before TO, or the two values are corrected.
+If the range is applied as typed, the list reads 'No alarms' and no message appears, record a defect (silent failure).",,
+,,,,,,,,,,,,,Click 'Clear All'.,,"Objective 2: FROM and TO are empty, the Filters button is no longer highlighted and the full list returns.",,
+,,,,,,,,,,,,,Close the Advanced Filters panel.,,Setup step: The panel is closed.,,
+,[GLASS-AM-026] Detail tabs: labels become icons with tooltips when the panel is narrow,Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.
+
+Also needed:
+- Window width matters in this test: window at least 1280 pixels wide unless a step changes it. To read a window width, open developer tools in a separate window (Dock side: undock), open 'Elements' and hover the 'html' element. Widths in steps are approximate.","Objectives:
+1. When the tab bar is too narrow, the labels become icons and each icon shows its label as a tooltip.
+2. Widening the panel returns the labels, and the panel cannot be made narrower than 320 pixels.",/Glass/Alarm Manager,Low,,Edge_Case,,,,,Click 'Alarm'. Click the first row. Click the details layout button until the detail panel is on the right.,Window at least 900 pixels wide,Setup step: The detail panel is on the right of the list.,,
+,,,,,,,,,,,,,Drag the handle between the list and the panel to the right until the tab labels no longer fit. Hover each icon.,,"Objective 1: The 5 tabs show icons only. The tooltips read 'Details', 'Map', 'Related Objects', 'Verification' and 'History'.",,
+,,,,,,,,,,,,,Drag the handle as far to the right as it goes. Read the panel width.,"To read a width: developer tools in a separate window, 'Elements', hover the panel.",Objective 2: The panel stops narrowing at 320 pixels or wider. Record the narrowest width.,,
+,,,,,,,,,,,,,Drag the handle to the left until the panel is about 560 pixels wide.,,Objective 2: The tab labels return.,,
+,,,,,,,,,,,,,Click the details layout button to return to the bottom layout. Click 'Close alarm detail view'.,,Setup step: The panel is closed.,,
+,[GLASS-AM-027] Detail tabs: Details fields and the loading and empty messages,Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.","Objectives:
+1. The Details tab shows ID, Date / Time and Severity, plus Source when the alarm has one.
+2. The Related Objects tab and the camera area show their loading messages while the context loads.
+3. An alarm whose context has no objects without video shows 'No related objects for this context.'
+4. An alarm with no verification data shows 'No verification data available for this alarm.' on the Verification tab, and an alarm with verification data shows its processors.
+5. An unresolved alarm's History ends with 'No further history events recorded.'",/Glass/Alarm Manager,Normal,,Edge_Case,,,,,Click 'Alarm'. Click the first row titled 'AM Alarm Medium'. Click 'Details'.,,"Objective 1: The tab shows ID, Date / Time, Severity 'Medium' and Source (the door's name).",,
+,,,,,,,,,,,,,Click 'Verification'.,,Objective 4: The tab reads 'No verification data available for this alarm.' (no processor ran for this alarm).,,
+,,,,,,,,,,,,,Click 'History'.,,Objective 5: The list shows 'Alarm triggered' with its time and ends with 'No further history events recorded.',,
+,,,,,,,,,,,,,Go to Settings > Alarms. Tick 'Enabled' on 'System Simulator Processor (Always Verified)' and click 'Save'. Simulate Door 1 forced open on the System Simulator 'Live' tab. Click 'Alarm'. Click 'Verifying' on. Click the new 'AM Alarm Medium' row after it settles. Click 'Verification'.,System Simulator: https://app.localhost/systemsimulator/,Objective 4: The tab lists 'System Simulator Processor (Always Verified)' with its status and steps.,,
+,,,,,,,,,,,,,"Slow the connection: open developer tools in a separate window, 'Network', throttling 'Slow 3G'. Click another row, then 'Related Objects' at once.",Developer tools: set the throttling back to 'No throttling' afterwards.,"Objective 2: 'Loading related objects…' is shown, and 'Loading context…' in the camera area, until the context loads.",,
+,,,,,,,,,,,,,Select an alarm whose context holds only cameras. Click 'Related Objects'.,Setup method needed: an alarm from a context with only cameras (a System Simulator event cannot raise it; an XProtect event is needed),Objective 3: The tab reads 'No related objects for this context.',,
+,,,,,,,,,,,,,"Go to Settings > Alarms. Untick 'Enabled' on every processor and click 'Save'. In the Alarm activity, switch 'Verifying' off.",,Setup step: No processor is enabled and 'Verifying' is off.,,
+,"[GLASS-AM-028] Related Objects: cameras by media player, not type label; group order",Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.
+
+From the setup test: 'AM Context'.","Objectives:
+1. An XProtect A camera appears in the camera area.
+2. A System Simulator object typed 'Camera' (no media player) is listed under Related Objects, not in the camera area.
+3. Related Objects groups are named by the object type's display name, sorted alphabetically, with the icon registered by the translator; no raw icon text is shown.
+4. Context Viewer shows the same objects as cameras and as non-cameras.",/Glass/Alarm Manager,High,,Positive,,,,,"Go to Settings > Contexts, open 'AM Context' and add the first Simulator A object of type 'Camera'. Click 'Save'.","Simulator A, Camera: the first camera listed (record its name)","Setup step: The 'AM Context' entry shows 5 objects, including the Simulator A camera. (Remove it in the cleanup.)",,
+,,,,,,,,,,,,,Simulate Door 1 forced open on the System Simulator 'Live' tab. Click 'Alarm'. Click the first row titled 'AM Alarm High'. Look at the camera area.,System Simulator: https://app.localhost/systemsimulator/,"Objective 1: The camera area shows the 2 XProtect A cameras of 'AM Context'.
+Objective 2: The Simulator A camera is not in the camera area.",,
+,,,,,,,,,,,,,Click 'Related Objects'.,,"Objective 2: The tab lists the Simulator A camera in its own group, so it can be reached.
+Objective 3: The group names are the display names of the object types, in alphabetical order, each with its icon, and no icon is shown as text. Record the group names.",,
+,,,,,,,,,,,,,"Click the context button in the detail heading ('AM Context'). In Context Viewer, read the camera tiles and the right pane.",,Objective 4: The 2 XProtect A cameras are camera tiles. The Simulator A camera and the 2 doors are in the right pane.,,
+,,,,,,,,,,,,,"Go to Settings > Contexts. Open 'AM Context', remove the Simulator A camera and click 'Save'.",,Setup step: The 'AM Context' entry shows 4 objects.,,
+,[GLASS-AM-029] Camera row: the player opens on LIVE; PLAYBACK loops the alarm's recording,Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.
+
+From the setup test: Door 1, Door 3 and the cameras.
+
+Also needed:
+- The two XProtect A cameras of 'AM Context' show live video, and the first camera has a recording that covers 15 seconds before to 15 seconds after the time of every alarm raised in the test.","Objectives:
+1. A camera's player opens on LIVE with moving video, and its LIVE/PLAYBACK toggle shows LIVE selected.
+2. PLAYBACK plays the recording by itself, without a Play click, from 15 seconds before the alarm's time, and jumps back to the start on reaching 15 seconds after it.
+3. The player's controls appear while the pointer is over the tile and hide when it leaves.
+4. Selecting another alarm keeps the player on its mode, and PLAYBACK restarts 15 seconds before the newly selected alarm's time.
+5. Selecting an alarm whose context has no cameras removes the video, and no video connection stays open.",/Glass/Alarm Manager,High,,Positive,,,,,Simulate Door 1 forced open on the System Simulator 'Live' tab. Click 'Alarm'. Click the first row titled 'AM Alarm High'. Click 'Details' and record its Date / Time. Look at the first camera's player (left half of the camera row).,"System Simulator: https://app.localhost/systemsimulator/
+Data needed: whether the first camera has a recording around the alarm's time (see the setup test)","Objective 1: A loading circle shows briefly, then live, moving video plays. Hovering the player shows the LIVE/PLAYBACK toggle with LIVE selected.",,
+,,,,,,,,,,,,,"Move the pointer over the camera tile, then away from it.",,"Objective 3: 'Toggle live and playback mode', 'Select playback time' and the snapshot controls appear while the pointer is over the tile and hide when it leaves.",,
+,,,,,,,,,,,,,Click PLAYBACK. Watch for 40 seconds.,,"Objective 2: The recording plays by itself from 15 seconds before the alarm's Date / Time. On reaching 15 seconds after it, the video jumps to the start and plays again. Record the start and end times shown.",,
+,,,,,,,,,,,,,Click LIVE.,,"Objective 1: Live, moving video plays again.",,
+,,,,,,,,,,,,,"Simulate Door 1 forced open again. With the player on LIVE, click the new first row titled 'AM Alarm High'.",,Objective 4: The player stays on LIVE and shows live video.,,
+,,,,,,,,,,,,,Click PLAYBACK.,,"Objective 4: The loop starts 15 seconds before the Date / Time of the alarm now selected, not the first one.",,
+,,,,,,,,,,,,,"With the player on PLAYBACK, click the older row titled 'AM Alarm High'.",,Objective 4: The player stays on PLAYBACK and restarts the loop 15 seconds before the older alarm's Date / Time.,,
+,,,,,,,,,,,,,"Simulate Door 3 forced open. Click the first row titled 'AM Alarm B'. Open developer tools in a separate window, 'Network', filter 'WS'.","'AM Alarm B' belongs to 'AM Context B', which has no camera.",Objective 5: The camera area shows no player. The video connections of the earlier selection show as closed.,,
+,[GLASS-AM-030] Camera row: 'Loop' plays the alarm's recording with no controls,Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.
+
+From the setup test: Door 1 and the cameras.
+
+Also needed:
+- The two XProtect A cameras of 'AM Context' show live video, and the first camera has a recording that covers 15 seconds before to 15 seconds after the time of every alarm raised in the test.","Objectives:
+1. With no processor media, the pane beside the player has 'Synopsis' and 'Loop' buttons, 'Loop' is selected, and the recording plays by itself from 15 seconds before the alarm's time and jumps back at 15 seconds after it.
+2. The 'Loop' video shows no controls when the pointer is over it or when it is tapped.
+3. Keyboard focus reaches 'Synopsis', 'Loop' and the pane's 'Focus this camera' button, and never the looping video.
+4. 'Synopsis' shows 'NO SYNOPSIS' with the camera's name, and 'Loop' starts the loop again.
+5. Double-clicking the 'Loop' button keeps 'Loop' selected and does not open the focus view.",/Glass/Alarm Manager,High,,Positive,,,,,Simulate Door 1 forced open on the System Simulator 'Live' tab. Click 'Alarm'. Click the first row titled 'AM Alarm High'. Look at the pane beside the first camera's player (right half of the camera row).,"System Simulator: https://app.localhost/systemsimulator/
+No alarm processor is enabled (setup test), so the camera has no processor media.","Objective 1: The pane header shows 'Synopsis' and 'Loop' with 'Loop' selected. A loading circle shows briefly, then the recording plays by itself from 15 seconds before the alarm's time and jumps back to the start at 15 seconds after it.",,
+,,,,,,,,,,,,,"Move the pointer over the 'Loop' video. On a touch screen, tap it.",,"Objective 2: No control appears: no LIVE/PLAYBACK toggle, no 'Select playback time', no Play/Pause and no snapshot control.",,
+,,,,,,,,,,,,,Press Tab repeatedly from the player through the pane.,,"Objective 3: Keyboard focus reaches 'Synopsis', 'Loop' and the pane's 'Focus this camera' button, which becomes visible. The looping video never takes keyboard focus.",,
+,,,,,,,,,,,,,Click 'Synopsis'.,,"Objective 4: The pane shows 'NO SYNOPSIS' with the camera's name in its header, and the loop is no longer shown.",,
+,,,,,,,,,,,,,Click 'Loop'.,,Objective 4: The loop starts again from 15 seconds before the alarm's time.,,
+,,,,,,,,,,,,,Double-click the 'Loop' button.,,Objective 5: 'Loop' stays selected and the focus view does not open.,,
+,[GLASS-AM-031] Camera row: 'No recorded video' when the alarm's time has no recording,Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.
+
+From the setup test: Door 1 and the cameras.
+
+Also needed:
+- The two XProtect A cameras of 'AM Context' show live video, and the first camera has a recording that covers 15 seconds before to 15 seconds after the time of every alarm raised in the test.","Objectives:
+1. When the camera has no recording from 15 seconds before to 15 seconds after the alarm's time, the 'Loop' pane shows 'No recorded video' on a black background, centered, with no loading circle, and never shows video from before or after that time.
+2. PLAYBACK in the player shows 'No recorded video' in the same way.
+3. LIVE shows live, moving video and the message is gone.
+4. The message and its icon stay centered and scale with the tile when the panel is made smaller and larger.",/Glass/Alarm Manager,High,,Negative,,,,,Simulate Door 1 forced open on the System Simulator 'Live' tab. Click 'Alarm'. Click the first row titled 'AM Alarm High'. Find the camera row of the camera that has no recording at that time. Watch its 'Loop' pane for 60 seconds.,"System Simulator: https://app.localhost/systemsimulator/
+Data needed: an XProtect A camera in 'AM Context' with no recording at the alarm's time, and its name; record which camera was used","Objective 1: The pane shows 'No recorded video' on a black background, centered, with no loading circle. No video from before or after the alarm's time shows at any moment.",,
+,,,,,,,,,,,,,Hover that camera's player and click PLAYBACK.,,Objective 2: The player shows 'No recorded video' in the same way and shows no earlier or later recording.,,
+,,,,,,,,,,,,,Click LIVE.,,"Objective 3: Live, moving video plays and 'No recorded video' is gone.",,
+,,,,,,,,,,,,,"Drag the handle between the alarm list and the detail panel up and down to make the camera tiles smaller, then larger.",,Objective 4: The 'No recorded video' message and its icon stay centered and scale with the tile.,,
+,[GLASS-AM-032] Camera row: the 'Synopsis'/'Loop' pane stacks under the player when narrow,Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.
+
+From the setup test: Door 1 and the cameras.
+
+Also needed:
+- The two XProtect A cameras of 'AM Context' show live video, and the first camera has a recording that covers 15 seconds before to 15 seconds after the time of every alarm raised in the test.
+- Window width matters in this test: window at least 1280 pixels wide unless a step changes it. To read a window width, open developer tools in a separate window (Dock side: undock), open 'Elements' and hover the 'html' element. Widths in steps are approximate.","Objectives:
+1. In the bottom layout of a window at least 1200 pixels wide, the player and the 'Synopsis'/'Loop' pane sit side by side, each half of the row's width.
+2. In the right-hand layout, the pane stacks beneath the player, and 'Loop' still plays.
+3. In the bottom layout of a window narrower than 1200 pixels, the pane stacks beneath the player.
+4. In the narrow layout, 'Focus this camera' on the pane shows only the pane, and 'Exit focus mode' brings the stacked row back.",/Glass/Alarm Manager,Normal,,Positive,,,,,Simulate Door 1 forced open on the System Simulator 'Live' tab. Click 'Alarm'. Click the first row titled 'AM Alarm High'. Make sure the detail panel is at the bottom and the window is at least 1200 pixels wide. Look at the camera row.,System Simulator: https://app.localhost/systemsimulator/,"Objective 1: The player and the pane sit side by side, each half of the row's width.",,
+,,,,,,,,,,,,,Click the details layout button to move the panel to the right.,,Objective 2: The pane stacks beneath the player. Both are usable and 'Loop' still plays.,,
+,,,,,,,,,,,,,Click the details layout button to move the panel back to the bottom. Drag the window's edge until its width is below 1200 pixels.,Width: about 1100 pixels,Objective 3: The pane stacks beneath the player again.,,
+,,,,,,,,,,,,,"On the pane, click 'Focus this camera'. Then click 'Exit focus mode'.",,"Objective 4: Only the pane fills the activity while focused, and the stacked row returns after the exit.",,
+,,,,,,,,,,,,,Widen the window to at least 1280 pixels.,,Setup step: The window is at least 1280 pixels wide.,,
+,[GLASS-AM-033] Camera row: the player and 'Loop' while the XProtect translator is stopped,Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.
+
+From the setup test: Door 1 and the cameras.
+
+Also needed:
+- A PowerShell window is open on the Glass host, in the Glass folder that holds docker-compose.yml and devcompose.ps1. If Glass was started with devcompose.ps1, use '.\devcompose.ps1 stop <service>' and '.\devcompose.ps1 start <service>' in place of 'docker compose stop <service>' and 'docker compose start <service>'.
+- The two XProtect A cameras of 'AM Context' show live video, and the first camera has a recording that covers 15 seconds before to 15 seconds after the time of every alarm raised in the test.","Objectives:
+1. While the XProtect translator is stopped, the player and the 'Loop' pane each show a loading circle and, after 5 seconds, 'Video not available', centered in the tile; the 'Loop' pane still shows no controls.
+2. The focused player shows the same loading circle and then 'Video not available'.
+3. After the translator starts again, the player resumes live video and the 'Loop' pane resumes the loop by themselves, without selecting the alarm again.",/Glass/Alarm Manager,High,,Negative,,,,,Simulate Door 1 forced open on the System Simulator 'Live' tab. Click 'Alarm'. Click the first row titled 'AM Alarm High'.,System Simulator: https://app.localhost/systemsimulator/,Setup step: The first camera's player shows live video and its 'Loop' pane shows the loop.,,
+,,,,,,,,,,,,,"In PowerShell, stop the XProtect translator. Wait 10 seconds.",docker compose stop translator-xprotect (start it again in step 4),"Objective 1: The player and the 'Loop' pane each show a loading circle and, after 5 seconds, 'Video not available', centered in the tile. The 'Loop' pane shows no controls.
+If a tile shows a frozen picture or nothing at all with no message, record a defect (silent failure).",,
+,,,,,,,,,,,,,Click 'Focus this camera' on the player while the translator is stopped.,,Objective 2: The focused player shows the same loading circle and then 'Video not available'.,,
+,,,,,,,,,,,,,"Click 'Exit focus mode'. In PowerShell, start the XProtect translator again. Wait without touching the players. Record how long they take.",docker compose start translator-xprotect,Objective 3: The player resumes live video and the 'Loop' pane resumes the loop by themselves.,,
+,[GLASS-AM-034] Synopsis: processor media in the camera's pane; focus view; stacked layout,Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.
+
+From the setup test: Door 1 and the cameras.
+
+Also needed:
+- The two XProtect A cameras of 'AM Context' show live video, and the first camera has a recording that covers 15 seconds before to 15 seconds after the time of every alarm raised in the test.","Objectives:
+1. Once a processor reports its media, the camera's side pane shows it titled with the camera's name, and it is the processor's clip, not a second live view of the camera.
+2. 'Focus this camera' on the pane shows the synopsis alone, titled with the camera's name.
+3. In the right-hand layout the synopsis stacks beneath the camera's player, and both stay usable.",/Glass/Alarm Manager,High,,Positive,,,,,Go to Settings > Alarms. Tick 'Enabled' on 'System Simulator Processor (Always Verified)' and click 'Save'.,Data needed: the XProtect A camera must have a recording so the camera export succeeds and the processor has media to work on,Setup step: 'Always Verified' shows 'Step 1'.,,
+,,,,,,,,,,,,,Simulate Door 1 forced open on the System Simulator 'Live' tab. Click 'Alarm'. Click 'Verifying' on. Click the first new row titled 'AM Alarm High' and wait until its Verification cell shows a verdict icon. Look at the pane beside the first camera's player.,"System Simulator: https://app.localhost/systemsimulator/
+The processor attaches the sample clip it ships with",Objective 1: The pane shows 'Synopsis' selected with a video titled with the camera's name. The player beside it shows live video of the camera.,,
+,,,,,,,,,,,,,Compare the synopsis with the camera's player.,,Objective 1: The synopsis plays the processor's sample clip and the player shows the camera's live picture; they are different pictures.,,
+,,,,,,,,,,,,,"On the pane, click 'Focus this camera'.",,"Objective 2: Only the synopsis fills the activity, titled with the camera's name. 'Exit focus mode' is shown.",,
+,,,,,,,,,,,,,Click 'Exit focus mode'. Click the details layout button to move the panel to the right.,,"Objective 3: The synopsis stacks beneath its camera's player, and both are usable.",,
+,,,,,,,,,,,,,"Click the details layout button to return to the bottom layout. Go to Settings > Alarms, untick 'Enabled' on every processor and click 'Save'. In the Alarm activity, switch 'Verifying' off.",,Setup step: No processor is enabled and 'Verifying' is off.,,
+,[GLASS-AM-035] Camera row: 'Synopsis' replaces 'Loop' on processor media; chosen view kept,Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.
+
+From the setup test: Door 1 and the cameras.
+
+Also needed:
+- The two XProtect A cameras of 'AM Context' show live video, and the first camera has a recording that covers 15 seconds before to 15 seconds after the time of every alarm raised in the test.","Objectives:
+1. A camera's pane shows 'Loop' first and changes to 'Synopsis' by itself when the processor's media arrives, titled with the camera's name.
+2. A view the operator chose is kept when another alarm is selected, even when that alarm's media arrives.
+3. A view the operator chose is kept when the detail layout changes.",/Glass/Alarm Manager,Normal,,Positive,,,,,Go to Settings > Alarms. Tick 'Enabled' on 'System Simulator Processor (Always Verified)' and click 'Save'.,Data needed: the XProtect A camera must have a recording so the camera export succeeds,Setup step: 'Always Verified' shows 'Step 1'.,,
+,,,,,,,,,,,,,"Simulate Door 1 forced open on the System Simulator 'Live' tab. Click 'Alarm'. Click 'Verifying' on. At once, click the first new 'AM Alarm High' row. Watch the first camera's pane until the Verification tab shows the processor has finished.",System Simulator: https://app.localhost/systemsimulator/,"Objective 1: The pane shows 'Loop' first. When the media arrives, it changes to 'Synopsis' by itself and plays the media, titled with the camera's name.",,
+,,,,,,,,,,,,,Click 'Loop'.,,Objective 2: The loop of the alarm's recording plays in the pane.,,
+,,,,,,,,,,,,,"Simulate Door 1 forced open again. At once, click the new first 'AM Alarm High' row, before its processor finishes. Wait until its Verification tab shows the processor has finished.",,Objective 2: The pane stays on 'Loop' and does not change to 'Synopsis' when this alarm's media arrives.,,
+,,,,,,,,,,,,,"Click the older 'AM Alarm High' row, then the newer one again.",,Objective 2: The pane is still on 'Loop' for both.,,
+,,,,,,,,,,,,,Click the details layout button to move the panel to the right.,,"Objective 3: The pane is still on 'Loop'.
+If the pane returns to 'Synopsis' after the layout change, record a user-confusion issue: the operator's choice is lost.",,
+,,,,,,,,,,,,,Click 'Loop'. Refresh the page. Click 'Alarm'. Click the same alarm.,,Objective 3: Record which view the pane shows after refreshing the page.,,
+,,,,,,,,,,,,,"Click the details layout button to return to the bottom layout. Go to Settings > Alarms, untick 'Enabled' on every processor and click 'Save'. In the Alarm activity, switch 'Verifying' off.",,Setup step: No processor is enabled and 'Verifying' is off.,,
+,[GLASS-AM-036] Synopsis: media for a device outside the context gets its own row,Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.
+
+From the setup test: Door 1.
+
+Also needed:
+- The two XProtect A cameras of 'AM Context' show live video, and the first camera has a recording that covers 15 seconds before to 15 seconds after the time of every alarm raised in the test.","Objectives:
+1. Media that a processor reports against a device outside the alarm's context is still shown, in a row of its own beneath the cameras.
+2. That tile is titled with the device name carried on the media itself.",/Glass/Alarm Manager,Normal,,Edge_Case,,,,,Raise an alarm whose processor reports media against a device that is not one of 'AM Context's cameras. Click 'Alarm'. Click that alarm's row. Click 'Related Objects'.,Setup method needed: a processor or a stored attachment that names a device outside 'AM Context'. The bundled simulator processors name a camera inside it. Record what was used.,"Objective 1: The media is shown in a row of its own beneath the camera rows, not dropped.",,
+,,,,,,,,,,,,,Read that tile's title.,,"Objective 2: The title is the device name carried on the media, and it is not blank.",,
+,[GLASS-AM-037] Synopsis: attachments build up as processors report; one has no carousel,Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.
+
+From the setup test: Door 1 and the cameras.
+
+Also needed:
+- The two XProtect A cameras of 'AM Context' show live video, and the first camera has a recording that covers 15 seconds before to 15 seconds after the time of every alarm raised in the test.","Objectives:
+1. The first processor's media appears as soon as it is reported.
+2. The second processor's media is added; the first processor's media is not removed or replaced, and the tile rotates through the attachments it holds.
+3. A tile that holds one attachment shows no previous or next controls.
+4. After refreshing the page the same attachments are listed, with no duplicates.",/Glass/Alarm Manager,Normal,,Positive,,,,,"Go to Settings > Alarms. Tick 'Enabled' on the processors in the data, in that order, and click 'Save'.","Processor sequence: 1 System Simulator Processor (Always Verified), 2 Data needed: the name of a second simulator processor that also uploads media and completes",Setup step: The 2 processors show 'Step 1' and 'Step 2'.,,
+,,,,,,,,,,,,,Simulate Door 1 forced open on the System Simulator 'Live' tab. Click 'Alarm'. Click 'Verifying' on. Click the first new 'AM Alarm High' row. Watch the first camera's synopsis as the first processor reports.,System Simulator: https://app.localhost/systemsimulator/,"Objective 1: The first processor's media appears as soon as the Verification tab shows that processor finished.
+Objective 3: The tile that holds one attachment shows no previous or next control.",,
+,,,,,,,,,,,,,Watch the same tile as the second processor reports.,,"Objective 2: The second processor's media is added, the first is still there, and the tile rotates through both. Previous and next controls are shown.",,
+,,,,,,,,,,,,,Refresh the page. Click 'Alarm'. Click the same alarm.,,"Objective 4: The same 2 attachments are listed, with no duplicates.",,
+,,,,,,,,,,,,,"Go to Settings > Alarms, untick 'Enabled' on every processor and click 'Save'. In the Alarm activity, switch 'Verifying' off.",,Setup step: No processor is enabled and 'Verifying' is off.,,
+,[GLASS-AM-038] Context button: opens Context Viewer on the alarm's context; re-targets it,Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.
+
+From the setup test: Door 1, Door 3 and the two contexts.","Objectives:
+1. The alarm's context shows as one button with the context icon and name in the identity row beside the severity and state badges, with no context drop-down.
+2. Clicking the button opens Context Viewer on that context.
+3. With Context Viewer already open, the button for a second context re-targets it, and no second Context Viewer is added.
+4. A context chosen by hand in Context Viewer stays selected when the user leaves and comes back.",/Glass/Alarm Manager,High,,Positive,,,,,Simulate Door 1 forced open and Door 3 forced open on the System Simulator 'Live' tab. Click 'Alarm'. Click the first row titled 'AM Alarm High'. Look at the identity row of the detail panel.,System Simulator: https://app.localhost/systemsimulator/,"Objective 1: The row shows the severity label, the state label and one button with an icon and the text 'AM Context'. There is no drop-down for choosing a context.",,
+,,,,,,,,,,,,,Click the 'AM Context' button.,,"Objective 2: Context Viewer opens and is in view, already showing 'AM Context' as the selected context.",,
+,,,,,,,,,,,,,Click 'Alarm' in the left bar. Click the first row titled 'AM Alarm B'. Click the 'AM Context B' button.,,"Objective 3: Context Viewer, already open, shows 'AM Context B' as the selected context and is in view. The left bar still has one 'Context Viewer' icon.",,
+,,,,,,,,,,,,,"In Context Viewer, click 'AM Context' in the context list. Click 'Alarm' in the left bar, then 'Context Viewer' again.",,Objective 4: 'AM Context' is still the selected context.,,
+,[GLASS-AM-039] Context button: Context Viewer unavailable,Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.
+
+From the setup test: Door 1.
+
+Also needed:
+- A PowerShell window is open on the Glass host, in the Glass folder that holds docker-compose.yml and devcompose.ps1. If Glass was started with devcompose.ps1, use '.\devcompose.ps1 stop <service>' and '.\devcompose.ps1 start <service>' in place of 'docker compose stop <service>' and 'docker compose start <service>'.","Objectives:
+1. While the service that provides Context Viewer is stopped, the Alarm activity still loads and 'Context Viewer' is not offered in 'Add Activities'.
+2. Clicking the context button then leaves the Alarm activity in view, and the user is told why Context Viewer did not open.
+3. After the service starts, the context button opens Context Viewer on the alarm's context.",/Glass/Alarm Manager,Normal,,Error_Handling,,,,,"Simulate Door 1 forced open on the System Simulator 'Live' tab. Close the Context Viewer activity if it is open. In PowerShell, stop the service that serves Context Viewer. Refresh the page.","System Simulator: https://app.localhost/systemsimulator/
+docker compose stop webcomponents (start it again in step 4). The same service serves Object Navigator.",Setup step: The page loads and the 'Alarm' activity is in the left bar.,,
+,,,,,,,,,,,,,Click 'Alarm'. Click the 'Add Activities' icon.,,"Objective 1: The Alarm activity loads, and the 'Add Activities' pop-up window does not offer 'Context Viewer'.",,
+,,,,,,,,,,,,,Close the pop-up window. Click the first row titled 'AM Alarm High'. Click the 'AM Context' button.,,"Objective 2: The Alarm activity stays in view.
+If nothing opens and nothing on screen says why, record a defect (silent failure).",,
+,,,,,,,,,,,,,"In PowerShell, start the service. Refresh the page. Click 'Alarm'. Click the first row titled 'AM Alarm High'. Click the 'AM Context' button.",docker compose start webcomponents,"Objective 3: Context Viewer opens and is in view, showing 'AM Context'.",,
+,[GLASS-AM-040] Context button: a long context name is cut; tooltip and accessible name,Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.
+
+From the setup test: Door 3.","Objectives:
+1. A long context name is truncated inside the button, does not wrap and does not push the severity and state badges out of the identity row.
+2. Hovering the button shows the context name in full.
+3. The button's accessible name reads 'Go to <full context name>'.",/Glass/Alarm Manager,Normal,,Edge_Case,,,,,Go to Settings > Contexts. Click 'Add Context'. Enter the data. Click 'Add Context'.,"Name: AM Context with a long name: 0123456789 0123456789 0123456789 0123456789 0123456789
+Simulator A, Door: Door 3",Setup step: The context is in the context list with 1 object.,,
+,,,,,,,,,,,,,Go to Settings > Rules. Click 'Add Rule'. Enter the data. Click 'Save'.,"Name: AM Rule Long
+Event type: click 'Select…', pick Simulator A and 'Door Forced', click OK
+Context: click 'Select…', pick the long-named context, click OK
+Action Create Alarm: Name AM Alarm Long, Description AM description Long, Severity High",Setup step: 'AM Rule Long' is in the rule list.,,
+,,,,,,,,,,,,,Simulate Door 3 forced open on the System Simulator 'Live' tab. Click 'Alarm'. Click the first row titled 'AM Alarm Long'. Look at the identity row.,System Simulator: https://app.localhost/systemsimulator/,Objective 1: The context name is cut with an ellipsis inside the button on one line. The severity label and the state label stay in the row.,,
+,,,,,,,,,,,,,Hover the button.,,Objective 2: The tooltip shows the whole context name.,,
+,,,,,,,,,,,,,"Open developer tools in a separate window. In 'Elements', select the button and read its 'aria-label'.",,Objective 3: The label reads 'Go to ' followed by the full context name.,,
+,,,,,,,,,,,,,Go to Settings > Rules and delete 'AM Rule Long'. Go to Settings > Contexts and delete the long-named context. Confirm each.,,Setup step: Neither the rule nor the context is listed.,,
+,[GLASS-AM-042] Context: a deleted or unreadable context is not shown as no context,Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.
+
+From the setup test: Door 3.
+
+Also needed:
+- A PowerShell window is open on the Glass host, in the Glass folder that holds docker-compose.yml and devcompose.ps1. If Glass was started with devcompose.ps1, use '.\devcompose.ps1 stop <service>' and '.\devcompose.ps1 start <service>' in place of 'docker compose stop <service>' and 'docker compose start <service>'.","Objectives:
+1. While the context can be read, the detail shows its button and its related objects.
+2. When the contexts cannot be read, the detail says the context could not be loaded and offers a way to retry.
+3. When the alarm's context has been deleted, the detail says the context was deleted, so the operator can tell it from an alarm raised without one.",/Glass/Alarm Manager,Normal,,Error_Handling,,,,,Go to Settings > Contexts. Click 'Add Context'. Enter the data. Click 'Add Context'. Go to Settings > Rules. Click 'Add Rule'. Enter the rule. Click 'Save'.,"Context name: AM Context Temp, Simulator A, Door: Door 3
+Rule: AM Rule Temp, event type Simulator A 'Door Forced', context 'AM Context Temp', Action Create Alarm: Name AM Alarm Temp, Severity High",Setup step: 'AM Context Temp' and 'AM Rule Temp' are listed.,,
+,,,,,,,,,,,,,Simulate Door 3 forced open on the System Simulator 'Live' tab. Click 'Alarm'. Click the first row titled 'AM Alarm Temp'.,System Simulator: https://app.localhost/systemsimulator/,"Objective 1: The detail shows the 'AM Context Temp' button, and the Related Objects tab lists Door 3.",,
+,,,,,,,,,,,,,"In PowerShell, stop the configuration service. Click 'Close alarm detail view'. Click the same row again.",docker compose stop configuration (start it again in step 4),"Objective 2: The detail says the context could not be loaded and offers a retry.
+If the button is gone and the camera area reads 'No context available for this alarm.', exactly as for an alarm raised without a context, record a defect (silent failure).",,
+,,,,,,,,,,,,,"In PowerShell, start the configuration service. Click 'Close alarm detail view'. Click the same row again.",docker compose start configuration,Objective 1: The 'AM Context Temp' button and the related objects are back.,,
+,,,,,,,,,,,,,"With the alarm selected, open Settings > Contexts in a second browser tab, delete 'AM Context Temp' and confirm. Return to the first tab.",,"Objective 3: The detail says the context has been deleted.
+If the detail shows 'No context available for this alarm.' and nothing says the context was deleted, record a defect (silent failure).",,
+,,,,,,,,,,,,,Go to Settings > Rules and delete 'AM Rule Temp'. Confirm.,,"Setup step: 'AM Rule Temp' is not listed, and the configuration service is running.",,
+,[GLASS-AM-043] Panel resizing: dragging up always leaves two alarm rows visible,Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.
+
+Also needed:
+- Window width matters in this test: window at least 1280 pixels wide unless a step changes it. To read a window width, open developer tools in a separate window (Dock side: undock), open 'Elements' and hover the 'html' element. Widths in steps are approximate.","Objectives:
+1. Dragging the handle up as far as it goes leaves at least 2 alarm rows and the list header visible.
+2. The limit holds in a small window, in a maximized window and at 80%, 100% and 150% zoom.
+3. After the handle is released, the panel stays at the limit.",/Glass/Alarm Manager,High,,Edge_Case,,,,,Maximize the window and set the browser zoom to 100%. Click 'Alarm'. Click a row. Make sure the detail panel is at the bottom.,,Setup step: The detail panel is at the bottom of the activity.,,
+,,,,,,,,,,,,,Drag the handle between the alarm list and the detail panel as far up as it goes.,,Objective 1: The panel stops growing while at least 2 alarm rows and the list header are visible above it.,,
+,,,,,,,,,,,,,Release the handle. Read the panel and the list.,,Objective 3: The panel stays at the limit. It does not snap back or leave the list scrolled past its last row.,,
+,,,,,,,,,,,,,Set the zoom to 150% (Ctrl and +). Drag the handle as far up as it goes.,,Objective 2: At least 2 alarm rows and the list header are visible above the panel.,,
+,,,,,,,,,,,,,Set the zoom to 80%. Drag the handle as far up as it goes.,,Objective 2: At least 2 alarm rows and the list header are visible above the panel.,,
+,,,,,,,,,,,,,Set the zoom to 100%. Resize the window to about 1000 by 600 pixels. Drag the handle as far up as it goes.,,Objective 2: At least 2 alarm rows and the list header are visible above the panel.,,
+,,,,,,,,,,,,,Maximize the window. Set the zoom to 100%. Click 'Close alarm detail view'.,,Setup step: The window is maximized at 100% and no alarm is selected.,,
+,[GLASS-AM-044] Panel resizing: dragging down always leaves one video row visible,Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.
+
+From the setup test: Door 1 and the cameras.
+
+Also needed:
+- The two XProtect A cameras of 'AM Context' show live video, and the first camera has a recording that covers 15 seconds before to 15 seconds after the time of every alarm raised in the test.
+- Window width matters in this test: window at least 1280 pixels wide unless a step changes it. To read a window width, open developer tools in a separate window (Dock side: undock), open 'Elements' and hover the 'html' element. Widths in steps are approximate.","Objectives:
+1. Dragging the handle down as far as it goes leaves at least one video row visible inside the panel, and the panel never shrinks to a sliver showing only its header.
+2. Making the video panes wider makes the rows taller, and the panel opens as needed to keep one row visible.
+3. At a width where one video row is taller than 220 pixels, the panel stops above 220 pixels.",/Glass/Alarm Manager,High,,Edge_Case,,,,,Simulate Door 1 forced open on the System Simulator 'Live' tab. Click 'Alarm'. Click the first row titled 'AM Alarm High'. Make sure the detail panel is at the bottom.,System Simulator: https://app.localhost/systemsimulator/,Setup step: The detail panel is at the bottom with the camera row visible.,,
+,,,,,,,,,,,,,Drag the handle between the alarm list and the detail panel as far down as it goes.,,"Objective 1: The panel stops shrinking while at least one video row is visible inside it, and it is more than its header.",,
+,,,,,,,,,,,,,Drag the vertical splitter between the camera area and the tab area to the left to make the video panes wider. Drag the handle down again.,,"Objective 2: The video rows are taller, and the panel is at least as tall as one video row plus its header.",,
+,,,,,,,,,,,,,Drag the vertical splitter to the left as far as it goes. Drag the handle down. Measure the panel height.,"To read a height: developer tools in a separate window, 'Elements', hover the panel.","Objective 3: The panel stops above 220 pixels, at the height of one video row plus its header. Record the height.",,
+,,,,,,,,,,,,,Drag the vertical splitter back to the right. Click 'Close alarm detail view'.,,Setup step: No alarm is selected.,,
+,[GLASS-AM-045] Panel resizing: Advanced Filters clamps the panel and the height returns,Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.","Objectives:
+1. With the Advanced Filters panel open, the detail panel is clamped smaller to keep 2 alarm rows visible, and no size is lost.
+2. Closing Advanced Filters returns the detail panel to the height chosen before.
+3. After refreshing the page with Advanced Filters closed, the panel has the same height.",/Glass/Alarm Manager,High,,Edge_Case,,,,,Click 'Alarm'. Click a row. Make sure the detail panel is at the bottom and Advanced Filters is closed. Drag the handle up as far as it goes. Measure the panel height.,"To read a height: developer tools in a separate window, 'Elements', hover the panel.",Setup step: The panel is at its maximum height. Record the height.,,
+,,,,,,,,,,,,,Click 'Advanced Filters'.,,Objective 1: The detail panel is shorter than recorded and at least 2 alarm rows and the list header are visible above it.,,
+,,,,,,,,,,,,,Click 'Advanced Filters' to close the panel.,,Objective 2: The detail panel has the height recorded in step 1.,,
+,,,,,,,,,,,,,Refresh the page. Click 'Alarm'.,,Objective 3: The detail panel has the same height.,,
+,,,,,,,,,,,,,Click 'Close alarm detail view'.,,Setup step: No alarm is selected.,,
+,[GLASS-AM-046] Panel resizing: widening the right panel never scrolls the grid,Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.
+
+Also needed:
+- Window width matters in this test: window at least 1280 pixels wide unless a step changes it. To read a window width, open developer tools in a separate window (Dock side: undock), open 'Elements' and hover the 'html' element. Widths in steps are approximate.","Objectives:
+1. Dragging the right-hand panel as wide as it goes never gives the alarm grid a horizontal scrollbar, and every visible column keeps its minimum width.
+2. Hiding grid columns lets the panel be widened further.
+3. Showing the hidden columns again while the panel is wide clamps the panel back, and the grid still does not scroll horizontally.",/Glass/Alarm Manager,High,,Edge_Case,,,,,Click 'Alarm'. Make sure all 7 columns are shown. Click a row. Click the details layout button until the panel is on the right.,Window at least 1280 pixels wide,Setup step: The panel is on the right and the grid shows 7 columns.,,
+,,,,,,,,,,,,,Drag the handle between the grid and the panel to the left as far as it goes. Measure the panel width.,"To read a width: developer tools in a separate window, 'Elements', hover the panel.","Objective 1: The panel stops widening, the grid has no horizontal scrollbar and every column is readable. Record the width.",,
+,,,,,,,,,,,,,"Click 'Show/hide columns' and hide 'Source', 'State' and 'Verification'. Drag the handle to the left as far as it goes. Measure the width.",,Objective 2: The panel gets wider than the width recorded in step 2. The grid has no horizontal scrollbar.,,
+,,,,,,,,,,,,,Click 'Show/hide columns' and show the 3 columns again.,,"Objective 3: The panel is narrower again, at the width recorded in step 2 or less. The grid has no horizontal scrollbar.",,
+,,,,,,,,,,,,,Click the details layout button to return to the bottom layout. Click 'Close alarm detail view'.,,Setup step: No alarm is selected and all 7 columns are shown.,,
+,[GLASS-AM-047] Panel resizing: the limits are measured again on window resize and zoom,Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.
+
+From the setup test: Door 1 and the cameras.
+
+Also needed:
+- The two XProtect A cameras of 'AM Context' show live video, and the first camera has a recording that covers 15 seconds before to 15 seconds after the time of every alarm raised in the test.
+- Window width matters in this test: window at least 1280 pixels wide unless a step changes it. To read a window width, open developer tools in a separate window (Dock side: undock), open 'Elements' and hover the 'html' element. Widths in steps are approximate.","Objectives:
+1. With the panel near its limit, making the window smaller clamps the panel to the new layout with no content cut off.
+2. Changing the zoom recalculates the limits, and the required alarm rows and the video row stay visible.
+3. Making the window larger again returns the panel toward the size first chosen.
+4. Resizing the window during a drag makes the drag follow the new limits.",/Glass/Alarm Manager,Normal,,Edge_Case,,,,,"Simulate Door 1 forced open on the System Simulator 'Live' tab. Click 'Alarm'. Click the first row titled 'AM Alarm High'. With the panel at the bottom, drag the handle up to the limit. Measure the panel height.","System Simulator: https://app.localhost/systemsimulator/
+To read a height: developer tools in a separate window, 'Elements', hover the panel.",Setup step: The panel is at its maximum. Record the height.,,
+,,,,,,,,,,,,,Drag the window's bottom edge up to make the window about 150 pixels shorter.,,"Objective 1: The panel becomes shorter by itself, with no page refresh, at least 2 alarm rows stay visible above it and nothing in the panel is cut off.",,
+,,,,,,,,,,,,,"Change the zoom with the keyboard (Ctrl and +, three times).",Use the keyboard so the window size does not change at the same time.,Objective 2: The limits are recalculated: at least 2 alarm rows and one video row are visible.,,
+,,,,,,,,,,,,,Set the zoom back to 100%. Drag the window's bottom edge down to its original size.,,Objective 3: The panel returns toward the height recorded in step 1.,,
+,,,,,,,,,,,,,"Press and hold the handle and drag it up. While holding it, resize the window shorter, then keep dragging.",,"Objective 4: The panel stops at the limit of the new window size, not at the limit from the start of the drag.",,
+,,,,,,,,,,,,,Maximize the window. Set the zoom to 100%. Click 'Close alarm detail view'.,,Setup step: The window is maximized at 100% and no alarm is selected.,,
+,"[GLASS-AM-048] Status transition: Active, Resolved, Dismissed, Snoozed, menu and back",Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.
+
+From the setup test: Door 1 and the rules.","Objectives:
+1. From Active, the State menu offers Resolve, Dismissed and Snoozed, and each change shows at once and is kept after refreshing the page.
+2. From Resolved the menu offers Active, Dismissed and Snoozed; from Dismissed it offers Active, Resolve and Snoozed; from Snoozed it offers Active, Resolve and Dismissed.
+3. Snoozed asks for no period and stays until an operator changes it, including after refreshing the page.
+4. The 'Download investigation report' icon is shown next to closed (Resolved and Dismissed) rows only.
+5. Changing a Snoozed alarm back to Active updates the Active and Snoozed counts without refreshing the page.",/Glass/Alarm Manager,High,,Positive,,,,,Simulate Door 1 forced open on the System Simulator 'Live' tab. Click 'Alarm'. Open the State menu of the first new 'AM Alarm Low' row.,System Simulator: https://app.localhost/systemsimulator/,"Objective 1: The menu offers 'Resolve', 'Dismissed' and 'Snoozed'.",,
+,,,,,,,,,,,,,"Set 'AM Alarm Critical' to 'Resolve', 'AM Alarm High' to 'Dismissed' and 'AM Alarm Medium' to 'Snoozed'. Record the 'Snoozed' and 'Active' counts.",,"Objective 1: Each row changes to 'Resolved', 'Dismissed' or 'Snoozed' at once. No period is asked for.
+Objective 3: The 'Snoozed' row shows no snooze period or time.",,
+,,,,,,,,,,,,,"Open the State menu of the Resolved row, then of the Dismissed row, then of the Snoozed row.",,"Objective 2: The Resolved row offers 'Active', 'Dismissed' and 'Snoozed'. The Dismissed row offers 'Active', 'Resolve' and 'Snoozed'. The Snoozed row offers 'Active', 'Resolve' and 'Dismissed'.",,
+,,,,,,,,,,,,,Look at the State cells of the 4 new rows.,,Objective 4: The 'Download investigation report' icon is next to the 'Resolved' and 'Dismissed' rows only.,,
+,,,,,,,,,,,,,Refresh the page. Click 'Alarm'. Find the 4 rows.,,"Objective 1: The 4 rows still read 'Resolved', 'Dismissed', 'Snoozed' and 'Active'.
+Objective 3: The Snoozed row is still 'Snoozed'.",,
+,,,,,,,,,,,,,Open the State menu of the Snoozed row and click 'Active'.,,"Objective 5: The row reads 'Active'. The 'Active' count is 1 higher and the 'Snoozed' count is 1 lower than recorded in step 2, without refreshing the page.",,
+,"[GLASS-AM-049] Status transition: 'Resolve' label, closed-alarm header and History entries",Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.
+
+From the setup test: Door 1.
+
+Also needed:
+- Window width matters in this test: window at least 1280 pixels wide unless a step changes it. To read a window width, open developer tools in a separate window (Dock side: undock), open 'Elements' and hover the 'html' element. Widths in steps are approximate.","Objectives:
+1. The resolve action is labeled 'Resolve' in the detail heading (wide and narrow layouts) and in the State menu.
+2. A resolved alarm's header shows only 'Download Report' and no state buttons, in the bottom and the right layout; setting it to Active brings 'Resolve', 'Dismiss' and 'Snooze' back.
+3. History shows 'Manually resolved by <user>' with a time after resolving, 'Dismissed by <user>' after dismissing, and only 'Alarm triggered' after the alarm is Active again.",/Glass/Alarm Manager,High,,Positive,,,,,Simulate Door 1 forced open on the System Simulator 'Live' tab. Click 'Alarm'. Click the first new 'AM Alarm Medium' row. Read the action buttons in the detail heading. Open its State menu.,"System Simulator: https://app.localhost/systemsimulator/
+User name: glass","Objective 1: The header buttons are 'Resolve', 'Dismiss' and 'Snooze'. The State menu item is labeled 'Resolve'.",,
+,,,,,,,,,,,,,Click the details layout button to move the panel to the right. Read the header buttons.,,"Objective 1: The header buttons are 'Resolve', 'Dismiss' and 'Snooze' in the right layout too.",,
+,,,,,,,,,,,,,"Click 'Resolve' in the header. Read the header in the right layout, then click the details layout button to return to the bottom layout and read it again.",,Objective 2: The state label reads 'Resolved'. The header shows only 'Download Report' in both layouts.,,
+,,,,,,,,,,,,,Refresh the page. Click 'Alarm'. Click the same row. Click 'History'.,,"Objective 3: The list shows 'Manually resolved by glass' with a time, and 'Alarm triggered'.",,
+,,,,,,,,,,,,,"In the list, open the State menu of the row and click 'Active'. Then open it again and click 'Dismissed'. Refresh the page. Click 'Alarm'. Click the row. Click 'History'.",,"Objective 3: The list shows 'Dismissed by glass' with a time, and 'Alarm triggered'.",,
+,,,,,,,,,,,,,Open the State menu of the row and click 'Active'. Click 'History'.,,"Objective 2: The header shows 'Resolve', 'Dismiss' and 'Snooze' again.
+Objective 3: The list shows only 'Alarm triggered' and ends with 'No further history events recorded.'
+If the earlier 'Manually resolved' and 'Dismissed' entries are gone, record a user-confusion issue: the audit trail loses who closed the alarm.",,
+,,,,,,,,,,,,,"Click the details layout button if the panel is on the right, to return it to the bottom. Click 'Close alarm detail view'.",,Setup step: No alarm is selected.,,
+,[GLASS-AM-050] Status transition: a rejected change reverts and is reported,Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.
+
+From the setup test: Door 1.
+
+Also needed:
+- A PowerShell window is open on the Glass host, in the Glass folder that holds docker-compose.yml and devcompose.ps1. If Glass was started with devcompose.ps1, use '.\devcompose.ps1 stop <service>' and '.\devcompose.ps1 start <service>' in place of 'docker compose stop <service>' and 'docker compose start <service>'.","Objectives:
+1. When the service rejects a status change, the row returns to its previous status and the screen tells the operator the change failed.
+2. After two quick changes that are both rejected, the row shows the status the service holds (Active).
+3. After the service returns and the page is refreshed, the status shown matches the service.",/Glass/Alarm Manager,High,,Error_Handling,,,,,"Simulate Door 1 forced open on the System Simulator 'Live' tab. Click 'Alarm'. In PowerShell, stop the Alarm Manager service. Open the State menu of the first new 'AM Alarm Low' row and click 'Resolve'.","System Simulator: https://app.localhost/systemsimulator/
+docker compose stop alarm-manager (start it again in step 3)","Objective 1: The row first reads 'Resolved', then returns to 'Active'. A message says the change failed.
+If nothing on screen says so, record a defect (silent failure).",,
+,,,,,,,,,,,,,"With the service still stopped, open the State menu of the first new 'AM Alarm Medium' row, click 'Resolve', and at once open the menu again and click 'Dismissed'.",,"Objective 2: When both requests have failed, the row reads 'Active'.
+If the row stays on 'Resolved' or 'Dismissed', which the service never accepted, record a defect (silent failure) and the status shown.",,
+,,,,,,,,,,,,,"In PowerShell, start the Alarm Manager service. Refresh the page. Click 'Alarm'. Find the 2 rows.",docker compose start alarm-manager,"Objective 3: Both rows read 'Active', and no alarm is left in a falsely resolved or dismissed state.",,
+,[GLASS-AM-051] Status transition: changes from two sessions,Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.
+
+From the setup test: Door 1.
+
+Also needed:
+- A second browser profile (separate from the first, for example a second Chrome profile) is open at https://app.localhost/ui and signed in as operator / Firewall1 (not an administrator; Settings is not available to this user). Both sessions have the 'Alarm' activity open. Session A is the administrator (glass); session B is the operator.","Objectives:
+1. A status change in session A shows in session B without refreshing the page.
+2. After session B makes a different change, both sessions show the same status, and neither keeps a stale status as if it were current.",/Glass/Alarm Manager,High,,Risk-Based,,,,,"Simulate Door 1 forced open on the System Simulator 'Live' tab. In both sessions, click 'Alarm' and click the first row titled 'AM Alarm High'.",System Simulator: https://app.localhost/systemsimulator/,"Setup step: Both sessions show the same alarm, 'Active'.",,
+,,,,,,,,,,,,,"In session A, click 'Resolve' in the detail heading.",,Objective 1: Session A shows 'Resolved'. Session B shows 'Resolved' for the same row without refreshing the page.,,
+,,,,,,,,,,,,,"In session B, open the State menu of the row and click 'Dismissed'. Look at both sessions.",,Objective 2: Both sessions show 'Dismissed'. Record whether session B's change was rejected with a message or applied on top of session A's.,,
+,[GLASS-AM-052] Notes: add a note and edit your own; both kept after a page refresh,Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.
+
+From the setup test: Door 1.","Objectives:
+1. The section is headed 'Notes', the box reads 'Add a note…  (Ctrl+Enter to submit)', and 'Add Note' is dimmed while the box is empty or holds only spaces.
+2. 'Add Note' or Ctrl+Enter adds the note, and it shows the author, the time and the text.
+3. Hovering your own note shows an 'Edit note' button; after an edit and 'Save' the note shows the new text and 'edited <time>'.
+4. The notes and the edit are kept after refreshing the page.",/Glass/Alarm Manager,High,,Positive,,,,,Simulate Door 1 forced open on the System Simulator 'Live' tab. Click 'Alarm'. Click the first new 'AM Alarm High' row. Click 'Details'. Read the section heading and the box with nothing typed. Type spaces only.,System Simulator: https://app.localhost/systemsimulator/,"Objective 1: The heading reads 'Notes' and the box reads 'Add a note…  (Ctrl+Enter to submit)'. 'Add Note' is dimmed, and stays dimmed with spaces only.",,
+,,,,,,,,,,,,,Clear the box. Type the first note. Click 'Add Note'.,Note: QA note 1,"Objective 2: The note is listed with the author 'glass', the time and the text 'QA note 1'. The box is empty.",,
+,,,,,,,,,,,,,Type the second note. Press Ctrl+Enter.,Note: QA note 2 by keyboard,"Objective 2: The note is listed without clicking the button, with the author 'glass', the time and the text, below the first note.",,
+,,,,,,,,,,,,,Hover 'QA note 1'. Click 'Edit note'. Change the text. Click 'Save'.,Text: QA note 1 - edited,Objective 3: An 'Edit note' button appears on hover. After 'Save' the note reads 'QA note 1 - edited' and 'edited <time>' is shown beside the time.,,
+,,,,,,,,,,,,,Refresh the page. Click 'Alarm'. Click the same alarm. Click 'Details'.,,"Objective 4: Both notes are listed with the same authors, times and text, and the first one reads 'QA note 1 - edited' with 'edited <time>'.",,
+,[GLASS-AM-053] Notes: the counter and the 2000-character limit,Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.
+
+From the setup test: Door 1.","Objectives:
+1. The counter under the box shows the length of the text without leading and trailing spaces.
+2. A note of exactly 2000 characters is added, its counter reads '2000 / 2000' in the normal color and the box is cleared.
+3. Pasting 2001 characters keeps the whole text, shows '2001 / 2000' in red and leaves 'Add Note' enabled.
+4. 'Add Note' or Ctrl+Enter with 2001 characters shows 'Note is too long. The maximum length is 2000 characters.' under the box, keeps the text and adds no note.
+5. Deleting one character removes the message and the counter reads '2000 / 2000'.
+6. Editing a note to 2001 characters shows the counter in red and the same message, and the note stays in edit mode.
+7. After Escape and a page refresh only the 2000-character note exists, unchanged.",/Glass/Alarm Manager,High,,Edge_Case,,,,,Simulate Door 1 forced open on the System Simulator 'Live' tab. Click 'Alarm'. Click the first new 'AM Alarm Low' row. Click 'Details'. Type the text into the note box and read the counter.,"System Simulator: https://app.localhost/systemsimulator/
+Text: any 10 characters with 3 spaces before and 3 after them",Objective 1: The counter reads '10 / 2000'; the spaces are not counted.,,
+,,,,,,,,,,,,,Replace the text with the data and click 'Add Note'.,"Text: the letter a, 2000 times",Objective 2: The counter reads '2000 / 2000' in the normal color before the click. The note is added and the box is cleared.,,
+,,,,,,,,,,,,,Paste the text into the box.,"Text: the letter b, 2001 times",Objective 3: The whole text is kept. The counter reads '2001 / 2000' in red. 'Add Note' is enabled.,,
+,,,,,,,,,,,,,Click 'Add Note'. Click in the box and press Ctrl+Enter.,,Objective 4: 'Note is too long. The maximum length is 2000 characters.' shows under the box both times. The text is kept and no note is added.,,
+,,,,,,,,,,,,,Delete one character.,,Objective 5: The message is gone and the counter reads '2000 / 2000'.,,
+,,,,,,,,,,,,,"Clear the box. Hover the note added in step 2, click 'Edit note', type one more character and click 'Save'.",Text: one extra character at the end,Objective 6: Under the edit box the counter reads '2001 / 2000' in red and 'Note is too long. The maximum length is 2000 characters.' shows. The note stays in edit mode.,,
+,,,,,,,,,,,,,Press Escape. Refresh the page. Click 'Alarm'. Click the same alarm. Click 'Details'.,,"Objective 7: Only the 2000-character note is listed, unchanged.",,
+,"[GLASS-AM-054] Notes: a note shows in another session without a refresh, with its author",Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.
+
+From the setup test: Door 1.
+
+Also needed:
+- A second browser profile (separate from the first, for example a second Chrome profile) is open at https://app.localhost/ui and signed in as operator / Firewall1 (not an administrator; Settings is not available to this user). Both sessions have the 'Alarm' activity open. Session A is the administrator (glass); session B is the operator.","Objectives:
+1. A note added in one session shows in the other session, with its author, without refreshing the page.
+2. Both sessions list both notes, oldest first, with the authors 'glass' and 'operator'.
+3. An edit made in one session shows in the other session with the new text and 'edited <time>', without refreshing the page.
+4. After refreshing the page of both sessions, both notes show the same authors, times and edited text.",/Glass/Alarm Manager,High,,Positive,,,,,"Simulate Door 1 forced open on the System Simulator 'Live' tab. In both sessions, click 'Alarm', click the first new 'AM Alarm High' row and click 'Details'.",System Simulator: https://app.localhost/systemsimulator/,Setup step: Both sessions show the same alarm with the Notes section.,,
+,,,,,,,,,,,,,"In session A, add a note.",Note: QA note from session A,"Objective 1: Session A shows the note with the author 'glass'. Session B shows the same note with the author 'glass', without refreshing the page.",,
+,,,,,,,,,,,,,"In session B, add a note.",Note: QA note from session B,"Objective 2: Both sessions list both notes, oldest first. The session B note shows the author 'operator'.",,
+,,,,,,,,,,,,,"In session A, edit the session A note and click 'Save'.",Text: QA note from session A - edited,Objective 3: Session B shows the edited text and 'edited <time>' without refreshing the page.,,
+,,,,,,,,,,,,,Refresh both sessions. Click 'Alarm'. Click the same alarm. Click 'Details'.,,"Objective 4: Both sessions show both notes with the same authors, times, edited text and 'edited <time>'.",,
+,[GLASS-AM-055] Notes: a user cannot edit another user's note,Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.
+
+From the setup test: Door 1.
+
+Also needed:
+- A second browser profile (separate from the first, for example a second Chrome profile) is open at https://app.localhost/ui and signed in as operator / Firewall1 (not an administrator; Settings is not available to this user). Both sessions have the 'Alarm' activity open. Session A is the administrator (glass); session B is the operator.","Objectives:
+1. A note added by another user shows no 'Edit note' button, on hover or on keyboard focus.
+2. A user's own note shows 'Edit note', and an administrator cannot edit another user's note either.",/Glass/Alarm Manager,High,,Negative,,,,,"Simulate Door 1 forced open on the System Simulator 'Live' tab. In both sessions, click 'Alarm', click the first new 'AM Alarm High' row and click 'Details'. In session A, add a note.","System Simulator: https://app.localhost/systemsimulator/
+Note: QA note by glass",Setup step: Session B shows 'QA note by glass' with the author 'glass'.,,
+,,,,,,,,,,,,,"In session B, hover the glass note, then press Tab through the Notes section.",,"Objective 1: No 'Edit note' button appears on the glass note, on hover or on keyboard focus.",,
+,,,,,,,,,,,,,"In session B, add a note, then hover it.",Note: QA note by operator,Objective 2: An 'Edit note' button appears on the operator's own note.,,
+,,,,,,,,,,,,,"In session A, hover the operator's note.",,Objective 2: No 'Edit note' button appears: an administrator cannot edit another user's note.,,
+,[GLASS-AM-056] Notes: a stale edit does not overwrite a newer edit of the same note,Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.
+
+From the setup test: Door 1.
+
+Also needed:
+- A second browser profile (separate from the first, for example a second Chrome profile) is open at https://app.localhost/ui and signed in as operator / Firewall1 (not an administrator; Settings is not available to this user). Both sessions have the 'Alarm' activity open. Session A is the administrator (glass); session B is the operator.","Objectives:
+1. While a note is being edited, the note box says 'Finish editing the note above to add a new one…' and cannot be used.
+2. When another session has saved a newer edit of the same note, saving the older edit shows 'This note was changed by someone else. The latest version is now shown — edit again if needed.', leaves edit mode and shows the newer text.
+3. The older edit's text is not saved, and after refreshing the page the note shows the newer text in both sessions.",/Glass/Alarm Manager,High,,Risk-Based,,,,,"In session B, sign out and sign in as glass / Firewall1. Simulate Door 1 forced open on the System Simulator 'Live' tab. In both sessions, click 'Alarm', click the first new 'AM Alarm High' row and click 'Details'. In session A, add a note.","System Simulator: https://app.localhost/systemsimulator/
+Note: QA note to edit",Setup step: Both sessions are signed in as glass and show 'QA note to edit'.,,
+,,,,,,,,,,,,,"In session A, hover the note, click 'Edit note' and change the text. Do not save.",Text: edit from session A,Objective 1: Session A is in edit mode and the note box reads 'Finish editing the note above to add a new one…' and cannot be used.,,
+,,,,,,,,,,,,,"In session B, edit the same note and click 'Save'.",Text: edit from session B,Setup step: Session B shows 'edit from session B' and 'edited <time>'.,,
+,,,,,,,,,,,,,"In session A, click 'Save'.",,Objective 2: Session A leaves edit mode and shows 'edit from session B'. The message 'This note was changed by someone else. The latest version is now shown — edit again if needed.' shows.,,
+,,,,,,,,,,,,,Refresh both sessions. Click 'Alarm'. Click the same alarm. Click 'Details'.,,Objective 3: The note reads 'edit from session B' in both sessions. The text typed in session A is not saved.,,
+,,,,,,,,,,,,,"In session B, sign out and sign in as operator / Firewall1.",,Setup step: Session B is signed in as operator.,,
+,[GLASS-AM-057] Notes: the Alarm Manager service is down while adding or loading notes,Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.
+
+From the setup test: Door 1.
+
+Also needed:
+- A PowerShell window is open on the Glass host, in the Glass folder that holds docker-compose.yml and devcompose.ps1. If Glass was started with devcompose.ps1, use '.\devcompose.ps1 stop <service>' and '.\devcompose.ps1 start <service>' in place of 'docker compose stop <service>' and 'docker compose start <service>'.","Objectives:
+1. A note that cannot be saved shows 'Unable to save the note. Please try again.', keeps the typed text and adds no note.
+2. Selecting another alarm while the service is stopped shows 'Unable to load notes.' in the Notes section, with no note box and no 'Add Note' button.
+3. After the service starts, the note is added once and, after refreshing the page, is listed once.",/Glass/Alarm Manager,High,,Error_Handling,,,,,Simulate Door 1 forced open on the System Simulator 'Live' tab. Click 'Alarm'. Click the first new 'AM Alarm High' row. Click 'Details'. Wait until the Notes section shows its box.,System Simulator: https://app.localhost/systemsimulator/,Setup step: The Notes section shows the note box for the alarm.,,
+,,,,,,,,,,,,,"In PowerShell, stop the Alarm Manager service. Type the note and click 'Add Note'.","docker compose stop alarm-manager (start it again in step 4)
+Note: QA note during outage","Objective 1: 'Unable to save the note. Please try again.' shows, the typed text stays in the box and no note is added.",,
+,,,,,,,,,,,,,Click the first new 'AM Alarm Low' row.,,"Objective 2: The Notes section shows only 'Unable to load notes.', with no note box and no 'Add Note' button.
+If no way to try again is offered other than selecting the alarm again, record a user-confusion issue.",,
+,,,,,,,,,,,,,"In PowerShell, start the Alarm Manager service. Click the first new 'AM Alarm High' row. Type the note again and click 'Add Note'. Refresh the page. Click 'Alarm'. Click the same alarm.","docker compose start alarm-manager
+Note: QA note during outage",Objective 3: The note is added once. After refreshing the page it is listed once.,,
+,"[GLASS-AM-060] UI preferences: filters, layout, columns, sort, selection kept per user",Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.
+
+Also needed:
+- A second browser profile (separate from the first, for example a second Chrome profile) is open at https://app.localhost/ui and signed in as operator / Firewall1 (not an administrator; Settings is not available to this user). Both sessions have the 'Alarm' activity open. Session A is the administrator (glass); session B is the operator.","Objectives:
+1. After refreshing the page, the severity filters, the sort, the hidden column, the selected alarm and the detail layout are as they were left.
+2. Signing in as the same user in another browser profile restores them.
+3. Another user sees their own preferences, not the first user's.",/Glass/Alarm Manager,High,,Positive,,,,,"In session A, click 'Alarm'. Set the values in the data. Record them. Refresh the page. Click 'Alarm'.","Severity filters: Critical and High
+Sort: click 'State' once
+Hidden column: Source
+Selected alarm: the first row
+Layout: the details panel on the right","Objective 1: 'Critical' and 'High' are highlighted, the rows are sorted by 'State', the 'Source' column is hidden, the first row is selected and the detail panel is on the right.",,
+,,,,,,,,,,,,,"In session B, sign out and sign in as glass / Firewall1. Click 'Alarm'.",A separate browser profile has no saved browser data of session A.,"Objective 2: Session B shows the same filters, sort, hidden column, selected alarm and layout as step 1.",,
+,,,,,,,,,,,,,"In session B, sign out and sign in as operator / Firewall1. Click 'Alarm'.",,"Objective 3: 'Critical' and 'High' are not highlighted, all 7 columns are shown and no alarm is selected.",,
+,,,,,,,,,,,,,"In session A, click 'Critical' and 'High' to clear them, click 'Date/Time' until its arrow points down, show 'Source', click the details layout button to return to the bottom and close the detail panel.",,Setup step: The Alarm activity is back to its defaults for glass.,,
+,[GLASS-AM-061] UI preferences: a failed read does not overwrite the saved preferences,Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.","Objectives:
+1. When the saved preferences cannot be read, the Alarm activity still opens, and opening it does not change the saved preferences.
+2. After the read works again and the page is refreshed, the saved filter and hidden column come back.",/Glass/Alarm Manager,Normal,,Error_Handling,,,,,Click 'Alarm'. Click 'Critical'. Hide the 'Source' column. Refresh the page. Click 'Alarm'.,,Setup step: 'Critical' is highlighted and the 'Source' column is hidden after refreshing the page.,,
+,,,,,,,,,,,,,"Open a new browser tab. Open developer tools in a separate window, 'Network', and add a blocking pattern for the preference read. Open Glass in the tab and click 'Alarm'.","Blocking pattern: *StateKeys=AlarmActivity%3A%3AUIPreferences*
+Only the read is blocked; the save is a different request.",Objective 1: The Alarm activity opens. It may show the default filters and columns.,,
+,,,,,,,,,,,,,Wait 5 seconds. Remove the blocking pattern. Refresh the tab. Click 'Alarm'.,,"Objective 2: 'Critical' is highlighted and the 'Source' column is hidden.
+If the filter is cleared and the column is shown again, record a defect (silent failure): the failed read was saved over the stored preferences.",,
+,,,,,,,,,,,,,Click 'Critical' to clear it. Show the 'Source' column.,,Setup step: No filter is active and all 7 columns are shown.,,
+,[GLASS-AM-062] Download Report: an Investigation Report opens for printing,Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.
+
+From the setup test: Door 1.","Objectives:
+1. 'Download Report' in the detail heading of a closed alarm opens an 'Investigation Report' in a new window and starts the print pop-up window.
+2. The report lists Alarm ID, Title, Severity, Status, Source, Triggered and Description, matching the alarm, and ends with 'Glass Alarm Manager · Confidential'.
+3. The 'Download investigation report' icon in the alarm list opens the same report.
+4. With pop-ups blocked, the report is downloaded as alarm-report-<number>.html.",/Glass/Alarm Manager,Normal,,Positive,,,,,"Simulate Door 1 forced open on the System Simulator 'Live' tab. Click 'Alarm'. Open the State menu of the first new 'AM Alarm High' row, click 'Resolve', and click the row. Record its number, Date/Time and Source.",System Simulator: https://app.localhost/systemsimulator/,Setup step: The alarm is 'Resolved' and the header shows 'Download Report'.,,
+,,,,,,,,,,,,,Click 'Download Report' in the detail heading.,,"Objective 1: A new window titled 'Investigation Report' opens and the browser's print pop-up window starts.
+Objective 2: The report lists Alarm ID '#<number>', Title 'AM Alarm High', Severity 'High', Status 'Resolved', Source (Door 1's name), Triggered (the recorded time) and Description 'AM description High', and ends with 'Glass Alarm Manager · Confidential'.",,
+,,,,,,,,,,,,,Close the print pop-up window and the report window. Click the 'Download investigation report' icon next to the row's State.,,Objective 3: The same report opens in a new window.,,
+,,,,,,,,,,,,,Close the report window. Block pop-ups for the site in the browser settings. Click 'Download Report' again.,Chrome: Settings > Privacy and security > Site settings > Pop-ups and redirects > Don't allow,Objective 4: No window opens and the browser downloads a file named 'alarm-report-<number>.html'.,,
+,,,,,,,,,,,,,Allow pop-ups for the site again in the browser settings.,,Setup step: Pop-ups are allowed for the site.,,
+,[GLASS-AM-063] Hide details / Show details: toggle by Close; kept after a page refresh,Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.
+
+From the setup test: Door 1 and the cameras.
+
+Also needed:
+- The two XProtect A cameras of 'AM Context' show live video, and the first camera has a recording that covers 15 seconds before to 15 seconds after the time of every alarm raised in the test.
+- Window width matters in this test: window at least 1280 pixels wide unless a step changes it. To read a window width, open developer tools in a separate window (Dock side: undock), open 'Elements' and hover the 'html' element. Widths in steps are approximate.","Objectives:
+1. In the bottom layout, the toggle next to Close has the tooltip 'Hide details'; clicking it collapses the tab pane so the cameras fill the space, and the tooltip then reads 'Show details'.
+2. In the right layout, clicking the toggle collapses the details section and the resize handle disappears.
+3. The toggle comes back in the state it was left in after refreshing the page.",/Glass/Alarm Manager,Normal,,Positive,,,,,Simulate Door 1 forced open on the System Simulator 'Live' tab. Click 'Alarm'. Click the first row titled 'AM Alarm High'. Hover the toggle next to 'Close alarm detail view'.,System Simulator: https://app.localhost/systemsimulator/,Objective 1: The tooltip reads 'Hide details'.,,
+,,,,,,,,,,,,,Click the toggle in the bottom layout.,,Objective 1: The tab pane collapses and the camera tiles fill the space. The tooltip now reads 'Show details'.,,
+,,,,,,,,,,,,,Click the toggle again. Click the details layout button to move the panel to the right. Click the toggle.,,Objective 2: The details section collapses and the resize handle disappears.,,
+,,,,,,,,,,,,,Refresh the page. Click 'Alarm'.,,Objective 3: The details section is still collapsed and the toggle reads 'Show details'.,,
+,,,,,,,,,,,,,Click the toggle to show the details. Click the details layout button to return to the bottom layout. Click 'Close alarm detail view'.,,Setup step: No alarm is selected.,,
+,[GLASS-AM-064] Focus this camera: one camera fills the pane; Exit focus mode returns,Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.
+
+From the setup test: Door 1 and the 2 cameras.
+
+Also needed:
+- The two XProtect A cameras of 'AM Context' show live video, and the first camera has a recording that covers 15 seconds before to 15 seconds after the time of every alarm raised in the test.","Objectives:
+1. Hovering a camera tile shows 'Focus this camera' with the tooltip 'Double-click or click to focus'; clicking it shows that camera alone.
+2. 'Exit focus mode' has the tooltip 'Double-click or click to exit focus' and returns the camera grid.
+3. Double-clicking a tile focuses it as well.",/Glass/Alarm Manager,Normal,,Positive,,,,,Simulate Door 1 forced open on the System Simulator 'Live' tab. Click 'Alarm'. Click the first row titled 'AM Alarm High'. Hover the first camera's player and hover the 'Focus this camera' button.,System Simulator: https://app.localhost/systemsimulator/,Objective 1: The button 'Focus this camera' appears with the tooltip 'Double-click or click to focus'.,,
+,,,,,,,,,,,,,Click 'Focus this camera'.,,"Objective 1: Only that camera's player is shown, filling the Alarm activity.",,
+,,,,,,,,,,,,,Hover 'Exit focus mode'. Click it.,,Objective 2: The tooltip reads 'Double-click or click to exit focus'. The camera rows with both cameras return.,,
+,,,,,,,,,,,,,Double-click the second camera's player.,,"Objective 3: The second camera is focused, alone.",,
+,,,,,,,,,,,,,Double-click the focused player.,,Objective 2: The camera rows return.,,
+,[GLASS-AM-065] Focus this camera: keyboard in and out; one pane at a time; focus returns,Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.
+
+From the setup test: Door 1 and the 2 cameras.
+
+Also needed:
+- The two XProtect A cameras of 'AM Context' show live video, and the first camera has a recording that covers 15 seconds before to 15 seconds after the time of every alarm raised in the test.","Objectives:
+1. Tab reaches the first player's 'Focus this camera' button, which becomes visible with a focus ring; Enter shows only that player on LIVE, covering the whole Alarm activity, with 'Exit focus mode' focused.
+2. Enter on 'Exit focus mode' returns the camera rows with keyboard focus on the same 'Focus this camera' button.
+3. The pane's 'Focus this camera' button shows only the pane, on the view it had in the row, with 'Synopsis' and 'Loop' and 'Exit focus mode' focused; the choice made there is kept after the exit.
+4. Double-clicking a player focuses it alone and double-clicking the focused player returns the rows.
+5. After refreshing the page with a camera focused, the same camera is still focused.",/Glass/Alarm Manager,Normal,,Positive,,,,,Simulate Door 1 forced open on the System Simulator 'Live' tab. Click 'Alarm'. Click the first row titled 'AM Alarm High'. Use only the keyboard from step 2 to step 6.,System Simulator: https://app.localhost/systemsimulator/,Setup step: The detail panel shows the 2 camera rows.,,
+,,,,,,,,,,,,,Press Tab until the first player's 'Focus this camera' button has keyboard focus.,,"Objective 1: The button becomes visible in the bottom-right corner of the player, with a focus ring.",,
+,,,,,,,,,,,,,Press Enter.,,"Objective 1: Only that player is shown, on LIVE video, covering the whole Alarm activity including its toolbar. The 'Synopsis'/'Loop' pane is not shown. 'Exit focus mode' is visible and has keyboard focus.",,
+,,,,,,,,,,,,,Press Enter.,,Objective 2: The camera rows return and keyboard focus is on the same 'Focus this camera' button.,,
+,,,,,,,,,,,,,Press Tab until the 'Focus this camera' button of the pane beside that player has keyboard focus. Press Enter.,,"Objective 3: Only the pane is shown, filling the Alarm activity, on 'Loop' with its 'Synopsis' and 'Loop' buttons. 'Exit focus mode' has keyboard focus.",,
+,,,,,,,,,,,,,Press Tab to 'Synopsis' and press Enter. Press Tab to 'Exit focus mode' and press Enter.,,"Objective 3: The focus view shows 'NO SYNOPSIS'. After the exit, the row's pane is on 'Synopsis' and keyboard focus is on the pane's 'Focus this camera' button.",,
+,,,,,,,,,,,,,"With the mouse, double-click the second camera's player, then double-click the focused player.",,Objective 4: The first double-click shows that player alone. The second returns the camera rows.,,
+,,,,,,,,,,,,,Focus the first camera's pane again. Refresh the page. Click 'Alarm'.,,"Objective 5: The first camera is still focused and shows its player, not the pane.",,
+,,,,,,,,,,,,,Click 'Exit focus mode'.,,Setup step: The camera rows are shown.,,
+,"[GLASS-AM-066] Alarm Manager settings: processors from translators; enable, reorder, save",Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.
+
+From the setup test: Door 1 and the processor names.","Objectives:
+1. Settings > Alarms shows an 'Automated Resolution' section above an 'Alarm Processors' section, each with its own 'Save' button, and the processors come from the registered translator services.
+2. Each processor has an 'Enabled' box; enabled processors show 'Step 1', 'Step 2' and so on in the order shown, and a processor can be dragged to a new place.
+3. After 'Save' the sequence is used: a new alarm's Verification tooltip lists the processors in that order.
+4. 'Search processors…' filters the list, and a search with no match shows 'No processors match your search'.
+5. With no processor enabled and saved, a banner reads 'No alarm processors enabled'.",/Glass/Alarm Manager,Normal,,Positive,,,,,Go to Settings > Alarms. Read the page.,No fixed data: the processors listed come from the registered translator services.,Objective 1: 'Automated Resolution' is above 'Alarm Processors'. Each section has a 'Save' button. The processors listed include the System Simulator processors recorded in the setup test. Record the names.,,
+,,,,,,,,,,,,,Tick 'Enabled' on 'System Simulator Processor (Always Not Applicable)' and on 'System Simulator Processor (Always Verified)'. Drag 'Always Verified' above 'Always Not Applicable'.,Drag the grip at the left of the processor entry.,Objective 2: The two entries show 'Step 1' ('Always Verified') and 'Step 2' ('Always Not Applicable'). Unticked processors show no step number. 'Save' is enabled.,,
+,,,,,,,,,,,,,Click 'Save' under 'Alarm Processors'. Simulate Door 1 forced open on the System Simulator 'Live' tab. Click 'Alarm'. Click 'Verifying' on. Click the first new 'AM Alarm High' row. Hover its Verification cell.,System Simulator: https://app.localhost/systemsimulator/,Objective 3: The tooltip lists 'System Simulator Processor (Always Verified)' first and 'System Simulator Processor (Always Not Applicable)' second.,,
+,,,,,,,,,,,,,"Go to Settings > Alarms. Type the search text, then another.","Search texts: Verified, then zzzz-no-match","Objective 4: 'Verified' lists the matching processor entries. 'zzzz-no-match' shows 'No processors match your search' and 'No results for ""zzzz-no-match""'.",,
+,,,,,,,,,,,,,Clear the search. Untick 'Enabled' on every processor. Click 'Save' under 'Alarm Processors'.,,"Objective 5: The banner 'No alarm processors enabled' shows with the text ""Incoming alarms won't be analyzed until you enable at least one processor and save.""",,
+,,,,,,,,,,,,,"In the Alarm activity, switch 'Verifying' off.",,Setup step: 'Verifying' is off.,,
+,[GLASS-AM-067] Alarm Manager settings: the Automated Resolution switch and its Save,Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.
+
+Also needed:
+- A PowerShell window is open on the Glass host, in the Glass folder that holds docker-compose.yml and devcompose.ps1. If Glass was started with devcompose.ps1, use '.\devcompose.ps1 stop <service>' and '.\devcompose.ps1 start <service>' in place of 'docker compose stop <service>' and 'docker compose start <service>'.","Objectives:
+1. The switch reads 'Automatically resolve alarms confirmed as false by verification' with a description of what it does.
+2. 'Save' is enabled only after the switch is changed, and after 'Save' and a page refresh the switch keeps its state.
+3. If the save fails, the screen says so.",/Glass/Alarm Manager,Normal,,Positive,,,,,Go to Settings > Alarms. Read the 'Automated Resolution' section.,,"Objective 1: The switch reads 'Automatically resolve alarms confirmed as false by verification'. The text below says that the first processor to return a 'False Alarm' verdict cancels the remaining processors and resolves the alarm, and that the alarm is marked as auto-resolved. 'Save' is dimmed.",,
+,,,,,,,,,,,,,Switch it on. Click 'Save' under 'Automated Resolution'. Refresh the page. Go to Settings > Alarms.,,Objective 2: 'Save' is enabled after the change and dimmed after the click. After refreshing the page the switch is on.,,
+,,,,,,,,,,,,,"In PowerShell, stop the Alarm Manager service. Switch it off. Click 'Save' under 'Automated Resolution'.",docker compose stop alarm-manager (start it again in step 4),"Objective 3: A message says the setting could not be saved.
+If nothing on screen says so, record a defect (silent failure).",,
+,,,,,,,,,,,,,"In PowerShell, start the Alarm Manager service. Refresh the page. Go to Settings > Alarms. Switch it off. Click 'Save'. Refresh the page and check.",docker compose start alarm-manager,Objective 2: After refreshing the page the switch is off.,,
+,[GLASS-AM-068] Alarm Manager settings: a processor whose sub-system is not added,Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.","Objectives:
+1. A processor whose sub-system is not added shows 'Requires a configured <sub-system>. Add one in Sub-Systems settings to enable this.' and cannot be enabled.
+2. An enabled processor whose sub-system was removed shows 'Will be skipped: <sub-system> is no longer configured. Disable it, or add the sub-system back.' and can still be disabled.
+3. In the Verification tab of an alarm that ran it, that processor reads 'Skipped' with the text 'no sub-system configured'.",/Glass/Alarm Manager,Normal,,Negative,,,,,Go to Settings > Alarms. Find the processor whose sub-system is not added.,Setup method needed: a translator service that publishes an alarm processor and has no sub-system added. Removing 'Simulator A' would break the other tests. Record the processor and its sub-system.,Objective 1: The entry shows 'Requires a configured <sub-system>. Add one in Sub-Systems settings to enable this.' and its 'Enabled' box cannot be ticked.,,
+,,,,,,,,,,,,,Add the sub-system of that processor. Tick 'Enabled' on the processor and click 'Save'. Remove the sub-system again. Go to Settings > Alarms.,Setup method needed: the connection of that sub-system (Data needed),"Objective 2: The entry shows 'Will be skipped: <sub-system> is no longer configured. Disable it, or add the sub-system back.' and 'Enabled' can be unticked.",,
+,,,,,,,,,,,,,Simulate Door 1 forced open on the System Simulator 'Live' tab. Click 'Alarm'. Click 'Verifying' on. Click the first new 'AM Alarm High' row. Click 'Verification'.,System Simulator: https://app.localhost/systemsimulator/,Objective 3: The processor reads 'Skipped' and the tooltip in the Verification cell ends with 'no sub-system configured'.,,
+,,,,,,,,,,,,,"Untick 'Enabled' on every processor and click 'Save'. In the Alarm activity, switch 'Verifying' off.",,Setup step: No processor is enabled and 'Verifying' is off.,,
+,"[GLASS-AM-069] Verification tab: live progress; Verified, False alarm, Processing error",Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.
+
+From the setup test: Door 1.","Objectives:
+1. The Verification tab updates live, without refreshing the page, while an alarm is processed: steps before the current one read completed, the current one reads in progress, later ones read pending.
+2. When processing finishes, every step reads completed and the processor reports its verdict: a true alarm reads 'Verified', a false alarm reads 'False alarm'.
+3. A processor that fails reads 'Processing error'.",/Glass/Alarm Manager,High,,Positive,,,,,Go to Settings > Alarms. Tick 'Enabled' on the processor in the data and click 'Save'.,Processor: System Simulator Processor (Always Verified) only,Setup step: 'Always Verified' shows 'Step 1'.,,
+,,,,,,,,,,,,,Click 'Alarm'. Click 'Verifying' on. Simulate Door 1 forced open on the System Simulator 'Live' tab. Click the first new 'AM Alarm High' row. Click 'Verification'. Watch without refreshing the page.,"System Simulator: https://app.localhost/systemsimulator/
+The processor takes a few seconds: act at once.","Objective 1: The tab changes while you watch. Steps before the current one show as completed, the current step shows as in progress and the next steps show as pending.",,
+,,,,,,,,,,,,,Wait until processing finishes.,,Objective 2: Every step reads completed and the processor reads 'Verified'.,,
+,,,,,,,,,,,,,"Go to Settings > Alarms. Untick 'Always Verified', tick 'Always False Alarm' and click 'Save'. Simulate Door 1 forced open again. Click 'Alarm'. Click the first new 'AM Alarm High' row. Click 'Verification'. Wait until processing finishes.",Processor: System Simulator Processor (Always False Alarm) only,Objective 2: The processor reads 'False alarm'.,,
+,,,,,,,,,,,,,"Go to Settings > Alarms. Untick 'Always False Alarm', tick 'Always Failure' and click 'Save'. Simulate Door 1 forced open again. Click 'Alarm'. Click the first new 'AM Alarm High' row. Click 'Verification'. Wait until processing finishes.",Processor: System Simulator Processor (Always Failure) only,Objective 3: The processor reads 'Processing error'.,,
+,,,,,,,,,,,,,"Go to Settings > Alarms. Untick 'Enabled' on every processor and click 'Save'. In the Alarm activity, switch 'Verifying' off.",,Setup step: No processor is enabled and 'Verifying' is off.,,
+,[GLASS-AM-070] Verification tab: Unknown and Not applicable results,Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.
+
+From the setup test: Door 1.","Objectives:
+1. 'Unknown' shows an amber question mark and 'Not applicable' a muted dash; neither stops the processors behind it, and the alarm settles as 'Verified' when a later processor verifies it.
+2. An alarm whose only processor returns 'Unknown' settles as 'Not verified', and one whose only processor returns 'Not applicable' settles as 'Not verified'.",/Glass/Alarm Manager,High,,Positive,,,,,"Go to Settings > Alarms. Tick 'Enabled' on the processors in the data, in that order, and click 'Save'.","Processor sequence: 1 System Simulator Processor (Always Unknown), 2 System Simulator Processor (Always Not Applicable), 3 System Simulator Processor (Always Verified)","Setup step: The 3 processors show 'Step 1', 'Step 2' and 'Step 3'.",,
+,,,,,,,,,,,,,Click 'Alarm'. Click 'Verifying' on. Simulate Door 1 forced open on the System Simulator 'Live' tab. Click the first new 'AM Alarm High' row. Click 'Verification'. Wait until processing finishes.,System Simulator: https://app.localhost/systemsimulator/,"Objective 1: 'Always Unknown' shows an amber question mark and reads 'Unknown'. 'Always Not Applicable' shows a muted dash and reads 'Not applicable'. 'Always Verified' still ran and reads 'Verified'. The Verification cell shows 'Verified'.
+If the 'Not applicable' dash looks the same as the 'Skipped' dash, record a user-confusion issue: two different outcomes look identical.",,
+,,,,,,,,,,,,,"Go to Settings > Alarms. Untick all, tick only 'Always Unknown' and click 'Save'. Simulate Door 1 forced open. Click 'Alarm'. Click the first new 'AM Alarm High' row and wait until it settles.",Processor: System Simulator Processor (Always Unknown) only,Objective 2: The Verification cell shows 'Not verified'.,,
+,,,,,,,,,,,,,"Go to Settings > Alarms. Untick 'Always Unknown', tick only 'Always Not Applicable' and click 'Save'. Simulate Door 1 forced open. Click 'Alarm'. Click the first new 'AM Alarm High' row and wait until it settles.",Processor: System Simulator Processor (Always Not Applicable) only,Objective 2: The Verification cell shows 'Not verified'.,,
+,,,,,,,,,,,,,"Go to Settings > Alarms. Untick 'Enabled' on every processor and click 'Save'. In the Alarm activity, switch 'Verifying' off.",,Setup step: No processor is enabled and 'Verifying' is off.,,
+,[GLASS-AM-071] Verification: a processor whose translator stops mid-run is not left stuck,Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.
+
+From the setup test: Door 1.
+
+Also needed:
+- A PowerShell window is open on the Glass host, in the Glass folder that holds docker-compose.yml and devcompose.ps1. If Glass was started with devcompose.ps1, use '.\devcompose.ps1 stop <service>' and '.\devcompose.ps1 start <service>' in place of 'docker compose stop <service>' and 'docker compose start <service>'.","Objectives:
+1. While the translator is stopped, the running processor reads 'Processing' and the processors behind it read 'Not started'.
+2. After a bounded time the stalled run ends as failed, and the alarm leaves verification with 'Processing error', so it is listed with 'Verifying' off.
+3. After the translator starts again, the alarm settles on a verdict.",/Glass/Alarm Manager,High,,Error_Handling,,,,,"Go to Settings > Alarms. Tick 'Enabled' on the processors in the data, in that order, and click 'Save'. Click 'Alarm'. Click 'Verifying' on.","Processor sequence: 1 System Simulator Processor (Always Verified), 2 System Simulator Processor (Always Unknown), 3 System Simulator Processor (Always Not Applicable)",Setup step: The 3 processors show 'Step 1' to 'Step 3' and 'Verifying' is on.,,
+,,,,,,,,,,,,,"Simulate Door 1 forced open on the System Simulator 'Live' tab. As soon as the first new 'AM Alarm High' row shows a spinning icon, stop the translator in PowerShell. Record which processor was running.","System Simulator: https://app.localhost/systemsimulator/
+docker compose stop translator-systemsimulator (start it again in step 5)
+Each processor takes a few seconds: act at once.",Objective 1: The row is listed and its Verification cell shows 3 icons.,,
+,,,,,,,,,,,,,Hover the Verification cell and open the Verification tab.,,Objective 1: The processor that was running reads 'Processing' with 'Step <n>: <step name>'. The processors behind it read 'Not started'.,,
+,,,,,,,,,,,,,Leave the translator stopped. Watch the alarm for 10 minutes and record how long it was watched. Then switch 'Verifying' off.,No time-out value is defined in the product: record how long the alarm was watched.,"Objective 2: The alarm leaves verification with 'Processing error' and is listed with 'Verifying' off.
+If the run stays 'Processing' for as long as the translator is down and the alarm is not listed with 'Verifying' off, record a defect (silent failure).",,
+,,,,,,,,,,,,,"In PowerShell, start the translator. Switch 'Verifying' on. Keep watching the alarm.",docker compose start translator-systemsimulator,"Objective 3: The alarm settles on a verdict.
+If the run stays 'Processing', the processors behind it stay 'Not started' and the alarm stays hidden behind 'Verifying', record a defect (silent failure).",,
+,,,,,,,,,,,,,"Go to Settings > Alarms. Untick 'Enabled' on every processor and click 'Save'. In the Alarm activity, switch 'Verifying' off.",,Setup step: No processor is enabled and 'Verifying' is off.,,
+,[GLASS-AM-072] Verification: Unknown blocks auto-resolve; Not applicable does not,Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.
+
+From the setup test: Door 1.","Objectives:
+1. With Automated Resolution on, 'Unknown' then 'False alarm' gives the verdict 'False alarm' and the alarm stays 'Active' and is not auto-resolved.
+2. 'Not applicable' then 'False alarm' auto-resolves the alarm, and 'False alarm' alone auto-resolves it.
+3. 'Processing error' then 'False alarm' still runs the second processor, but the verdict reads 'Processing error' and the alarm stays 'Active'.",/Glass/Alarm Manager,High,,Risk-Based,,,,,Go to Settings > Alarms. Switch on 'Automatically resolve alarms confirmed as false by verification' and click 'Save' under 'Automated Resolution'. Click 'Alarm'. Click 'Verifying' on.,,Setup step: The switch is on and 'Verifying' is on.,,
+,,,,,,,,,,,,,Set the processors in the data and click 'Save'. Simulate Door 1 forced open on the System Simulator 'Live' tab. Wait until the first new 'AM Alarm High' row settles.,"Processor sequence: 1 System Simulator Processor (Always Unknown), 2 System Simulator Processor (Always False Alarm)
+System Simulator: https://app.localhost/systemsimulator/",Objective 1: The Verification cell shows 'False alarm'. The state label reads 'Active'.,,
+,,,,,,,,,,,,,Set the processors in the data and click 'Save'. Simulate Door 1 forced open. Wait until the first new 'AM Alarm High' row settles.,"Processor sequence: 1 System Simulator Processor (Always Not Applicable), 2 System Simulator Processor (Always False Alarm)",Objective 2: The Verification cell shows 'False alarm' and the state label reads 'Auto-resolved'.,,
+,,,,,,,,,,,,,Set the processor in the data and click 'Save'. Simulate Door 1 forced open. Wait until the first new 'AM Alarm High' row settles.,Processor: System Simulator Processor (Always False Alarm) only,Objective 2: The Verification cell shows 'False alarm' and the state label reads 'Auto-resolved'.,,
+,,,,,,,,,,,,,Set the processors in the data and click 'Save'. Simulate Door 1 forced open. Wait until the first new 'AM Alarm High' row settles. Open its Verification tab.,"Processor sequence: 1 System Simulator Processor (Always Failure), 2 System Simulator Processor (Always False Alarm)",Objective 3: 'Always Failure' reads 'Processing error' and 'Always False Alarm' reads 'False alarm'. The Verification cell shows 'Processing error' and the state label reads 'Active'.,,
+,,,,,,,,,,,,,"Go to Settings > Alarms. Untick 'Enabled' on every processor and click 'Save' under 'Alarm Processors'. Switch the Automated Resolution switch off and click 'Save'. In the Alarm activity, switch 'Verifying' off.",,"Setup step: No processor is enabled, the switch is off and 'Verifying' is off.",,
+,[GLASS-AM-073] Verification: a status the operator sets meanwhile is not overridden,Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.
+
+From the setup test: Door 1.","Objectives:
+1. With Automated Resolution on and the processors ending with 'False alarm', an untouched alarm is auto-resolved: 'Auto-resolved', verdict 'False alarm', History 'Auto-resolved'.
+2. An alarm snoozed by the operator while the processors run stays 'Snoozed', and its verdict reads 'False alarm'.
+3. A dismissed alarm stays 'Dismissed' with History 'Dismissed by glass', and a resolved alarm stays 'Resolved' with History 'Manually resolved by glass', not 'Auto-resolved'; both verdicts read 'False alarm'.",/Glass/Alarm Manager,High,,Risk-Based,,,,,"Go to Settings > Alarms. Switch on 'Automatically resolve alarms confirmed as false by verification' and click 'Save' under 'Automated Resolution'. Tick 'Enabled' on the processors in the data, in that order, and click 'Save' under 'Alarm Processors'. Click 'Alarm'. Click 'Verifying' on.","Processor sequence: 1 System Simulator Processor (Always Verified), 2 System Simulator Processor (Always Not Applicable), 3 System Simulator Processor (Always False Alarm)","Setup step: The 3 processors show 'Step 1' to 'Step 3', the switch is on and 'Verifying' is on.",,
+,,,,,,,,,,,,,Simulate Door 1 forced open on the System Simulator 'Live' tab. Wait until the first new 'AM Alarm High' row settles. Click it. Click 'History'.,System Simulator: https://app.localhost/systemsimulator/,"Objective 1: The state label reads 'Auto-resolved', the Verification cell shows 'False alarm' and History reads 'Auto-resolved'.",,
+,,,,,,,,,,,,,"Simulate Door 1 forced open. While the first new 'AM Alarm High' row still shows processor icons, open its State menu and click 'Snoozed'. Wait until the Verification cell shows a verdict.",The 3 processors take several seconds in total: act while the processor icons are shown.,"Objective 2: The state label reads 'Snoozed' at once, and still reads 'Snoozed' after verification. The Verification cell shows 'False alarm'.",,
+,,,,,,,,,,,,,"Repeat step 3, choosing 'Dismissed' instead. Click the row. Click 'History'.",,Objective 3: The state label reads 'Dismissed' and History reads 'Dismissed by glass'. The Verification cell shows 'False alarm'.,,
+,,,,,,,,,,,,,"Repeat step 3, choosing 'Resolve' instead. Click the row. Click 'History'.",,Objective 3: The state label reads 'Resolved' and History reads 'Manually resolved by glass'. The Verification cell shows 'False alarm'.,,
+,,,,,,,,,,,,,"Go to Settings > Alarms. Untick 'Enabled' on every processor and click 'Save' under 'Alarm Processors'. Switch the Automated Resolution switch off and click 'Save'. In the Alarm activity, switch 'Verifying' off.",,"Setup step: No processor is enabled, the switch is off and 'Verifying' is off.",,
+,[GLASS-AM-074] Verification tab: processor and step details expand on demand,Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.
+
+From the setup test: Door 1.","Objectives:
+1. A processor that reported run details shows a 'Details' toggle, collapsed by default, and it expands to the details text.
+2. The step 'Upload synopsis' expands to its upload result.
+3. A failed processor's 'Step 1: Initialize' shows a red cross and expands to its failure text, and the processor's error text is shown.
+4. A toggle left open stays open while live updates arrive.",/Glass/Alarm Manager,Normal,,Positive,,,,,"Go to Settings > Alarms. Tick 'Enabled' on 'System Simulator Processor (Always Verified)' and click 'Save'. Click 'Alarm'. Click 'Verifying' on. Simulate Door 1 forced open on the System Simulator 'Live' tab. Click the first new 'AM Alarm High' row, click 'Verification' and wait until processing finishes.",System Simulator: https://app.localhost/systemsimulator/,Setup step: The tab lists 'System Simulator Processor (Always Verified)' as completed.,,
+,,,,,,,,,,,,,Look at the processor's 'Details' toggle. Click it.,,"Objective 1: The toggle is collapsed at first. After the click it reads ""The outcome is fixed by this simulator instance's configuration.""",,
+,,,,,,,,,,,,,Click 'Step 3: Upload synopsis'.,,"Objective 2: It reads 'Uploaded N of N synopses.' with '<device>: uploaded' for each camera, or 'No synopsis uploaded: ...' with its reason. Record which.",,
+,,,,,,,,,,,,,"Go to Settings > Alarms. Untick 'Always Verified', tick 'Always Failure' and click 'Save'. Simulate Door 1 forced open. Click 'Alarm'. Click the first new 'AM Alarm High' row. Click 'Verification'. Wait until processing finishes. Click 'Step 1: Initialize'.",Processor: System Simulator Processor (Always Failure) only,Objective 3: 'Step 1: Initialize' shows a red cross and expands to 'Simulated initialization failure: this simulator instance always fails by design.' The error text reads 'Simulated failure — this processor always fails by design (failure-path test artifact).',,
+,,,,,,,,,,,,,Leave the 'Step 1: Initialize' toggle open. Simulate Door 1 forced open on the System Simulator 'Live' tab and watch the tab for 30 seconds.,,Objective 4: The toggle stays open while the list updates.,,
+,,,,,,,,,,,,,"Go to Settings > Alarms. Untick 'Enabled' on every processor and click 'Save'. In the Alarm activity, switch 'Verifying' off.",,Setup step: No processor is enabled and 'Verifying' is off.,,
+,[GLASS-AM-075] Verification: an Alarm Manager restart while a camera export is outstanding,Draft,"The setup test [GLASS-AM-001] 'Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)' has been run once. Glass cannot remove an alarm, so the alarm list keeps every alarm raised so far: counts are read from the screen, never assumed.
+
+From the setup test: Door 1 and the cameras.
+
+Also needed:
+- A PowerShell window is open on the Glass host, in the Glass folder that holds docker-compose.yml and devcompose.ps1. If Glass was started with devcompose.ps1, use '.\devcompose.ps1 stop <service>' and '.\devcompose.ps1 start <service>' in place of 'docker compose stop <service>' and 'docker compose start <service>'.
+- The two XProtect A cameras of 'AM Context' show live video, and the first camera has a recording that covers 15 seconds before to 15 seconds after the time of every alarm raised in the test.","Objectives:
+1. While the XProtect translator is stopped, the alarm stays in verification and its first processor reads 'Not started'; after the translator starts, the alarm settles on 'Verified'.
+2. After an Alarm Manager restart during the outstanding export, the alarm still settles on 'Verified' once the translator is back.",/Glass/Alarm Manager,High,,Error_Handling,,,,,Go to Settings > Alarms. Tick 'Enabled' on 'System Simulator Processor (Always Verified)' and click 'Save'. Click 'Alarm'. Click 'Verifying' on.,,Setup step: 'Always Verified' shows 'Step 1' and 'Verifying' is on.,,
+,,,,,,,,,,,,,"In PowerShell, stop the XProtect translator. Simulate Door 1 forced open on the System Simulator 'Live' tab. Hover the Verification cell of the first new 'AM Alarm High' row. Then start the translator. Record how long the export took.","docker compose stop translator-xprotect; then docker compose start translator-xprotect
+System Simulator: https://app.localhost/systemsimulator/","Objective 1: While the translator is stopped, the row stays listed and the tooltip reads 'System Simulator Processor (Always Verified): Not started'. After the translator starts, the alarm settles on 'Verified'.",,
+,,,,,,,,,,,,,"In PowerShell, stop the XProtect translator. Simulate Door 1 forced open. When the new 'AM Alarm High' row is listed, stop the Alarm Manager, start it, then start the translator. Refresh the page. Click 'Alarm'. Click 'Verifying' on.",docker compose stop translator-xprotect; docker compose stop alarm-manager; docker compose start alarm-manager; docker compose start translator-xprotect,"Objective 2: The alarm settles on 'Verified'.
+If the processor stays 'Not started' and the alarm stays in verification, and is not listed with 'Verifying' off, record a defect (silent failure): the Alarm Manager keeps outstanding exports only in memory.",,
+,,,,,,,,,,,,,"Go to Settings > Alarms. Untick 'Enabled' on every processor and click 'Save'. In the Alarm activity, switch 'Verifying' off.",,Setup step: No processor is enabled and 'Verifying' is off.,,

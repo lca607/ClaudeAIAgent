@@ -1,0 +1,54 @@
+{
+  "generated": "2026-12-04T14:58:58",
+  "branch": "Updates_2898",
+  "head": "6d428260698b4aaff7829291e5d410d594b3e127",
+  "base_ref": "origin/main",
+  "warnings": [
+    "Checked out 'Updates_2898', not main."
+  ],
+  "areas": {
+    "Applications/glass-react/src": {
+      "changed_on_main": [],
+      "changed_on_branch": []
+    },
+    "Services": {
+      "changed_on_main": [],
+      "changed_on_branch": []
+    },
+    "Translators": {
+      "changed_on_main": [],
+      "changed_on_branch": []
+    },
+    "Libraries": {
+      "changed_on_main": [],
+      "changed_on_branch": []
+    },
+    "SharedComponents": {
+      "changed_on_main": [],
+      "changed_on_branch": []
+    },
+    "qa/glass-manual-test-plan": {
+      "changed_on_main": [],
+      "changed_on_branch": []
+    }
+  },
+  "base_sha": "6d428260698b4aaff7829291e5d410d594b3e127",
+  "merge_base": "6d428260698b4aaff7829291e5d410d594b3e127",
+  "ahead": 0,
+  "behind": 0,
+  "local_main_vs_origin": {
+    "ahead": 0,
+    "behind": 0
+  },
+  "last_fetch": "2026-12-04T14:57",
+  "last_fetch_age_days": 0,
+  "uncommitted": {
+    "total": 0,
+    "in_manual_test_plan": []
+  },
+  "workbook": {
+    "path": "qa/glass-manual-test-plan/Glass Application Directory.xlsx",
+    "differs_from_main_in_commits": false,
+    "has_uncommitted_changes": false
+  }
+}

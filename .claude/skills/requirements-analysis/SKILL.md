@@ -1,11 +1,9 @@
 ---
 name: requirements-analysis
-description: >
-  Analyze requirements for clarity, completeness, consistency, feasibility,
-  testability, dependencies, and traceability.
+description: Analyze requirements for clarity, completeness, consistency, feasibility, testability, dependencies, and traceability.
 ---
 
-# Requirements Analysis
+# Requirements analysis
 
 For each requirement:
 
@@ -28,18 +26,9 @@ For each requirement:
 
 Never convert inferred behavior into an approved requirement.
 
-Never modify source code.
+## Implementation discovery
 
-# Implementation Discovery
-
-In addition to analyzing documented requirements, inspect the relevant
-application implementation for observable behavior that may represent
-undocumented requirements.
-
-Treat the implementation as evidence of current product behavior,
-not automatically as an authoritative requirement source.
-
-Compare implementation behavior against the documented requirements.
+Also inspect the implementation for observable behavior that may represent undocumented requirements, and compare it with the documented requirements. Treat it as evidence of current behavior, not as an authoritative requirement source.
 
 Look for:
 
@@ -59,91 +48,54 @@ Look for:
 - API behavior
 - Logging or audit behavior when relevant to product requirements
 
-# Requirement Classification
+## Requirement classification
 
 Every discovered behavior must be classified as one of:
 
-DOCUMENTED REQUIREMENT
-The behavior is supported by an existing requirement.
+- **DOCUMENTED REQUIREMENT:** The behavior is supported by an existing requirement.
+- **PARTIALLY DOCUMENTED:** The requirement exists but the implementation contains additional behavior, constraints, or rules not documented by the requirement.
+- **CANDIDATE REQUIREMENT:** The implementation contains observable product behavior for which no corresponding documented requirement was found.
+- **IMPLEMENTATION DETAIL:** The behavior appears to be an internal technical implementation detail rather than a product requirement.
+- **DISCREPANCY:** The implementation appears to conflict with a documented requirement.
+- **UNCERTAIN:** There is not enough evidence to confidently classify the behavior.
 
-PARTIALLY DOCUMENTED
-The requirement exists but the implementation contains additional
-behavior, constraints, or rules not documented by the requirement.
+## Candidate requirement approval
 
-CANDIDATE REQUIREMENT
-The implementation contains observable product behavior for which no
-corresponding documented requirement was found.
+Never add a Candidate Requirement to the requirements document automatically. Present it in the report below and wait for an explicit decision:
 
-IMPLEMENTATION DETAIL
-The behavior appears to be an internal technical implementation detail
-rather than a product requirement.
+- **APPROVE:** the candidate, as worded in the current report, may be added to the requirements document.
+- **REJECT:** do not add it.
+- **REVISE:** update the wording and present it again.
+- **DEFER:** keep it in the candidate report; do not change the requirements document.
 
-DISCREPANCY
-The implementation appears to conflict with a documented requirement.
+## Candidate requirement report
 
-UNCERTAIN
-There is not enough evidence to confidently classify the behavior.
+Write each candidate requirement as a row of the Glass Application Directory, in its eight columns and wording style:
 
-# Candidate Requirement Approval
+```
+## CR-[number]
 
-Never automatically add a Candidate Requirement to an authoritative
-requirements document.
+- Change: New row / Add to <tab>|<row> / Change <tab>|<row>
+- UI Area:
+- Area Section:
+- Item:
+- Secondary Item:
+- PreCondition:
+- Action:
+- Secondary Action:
+- Requirements: [one short declarative line per requirement]
+- Wording it replaces: [for a change, the current text]
+- Reason: [why this is product behavior, and what it means for testing]
+- Code evidence: [file:line]
+- Tests: [affected test IDs]
+- Confidence: H / M / L
+- Decision required: APPROVE / REJECT / REVISE / DEFER
+```
 
-When a Candidate Requirement is discovered:
+For an addition to an existing row, copy that row's other seven columns unchanged. When the behavior needs a product decision, give option A and option B Requirements. Write discrepancy rewording options the same way.
 
-1. Record the behavior observed in the implementation.
-2. Record the source file or other implementation evidence.
-3. Explain why it may represent a product requirement.
-4. Explain the quality or testing implications.
-5. Draft a proposed requirement statement.
-6. Present the candidate requirement to the user for review.
-7. Wait for an explicit user decision.
+## Requirements suggestions
 
-Allowed user decisions:
-
-APPROVE
-The identified candidate as written in the current report may be added to the requirements document.
-
-REJECT
-Do not add the identified candidate to the requirements document.
-
-REVISE
-Update the proposed wording and present it again.
-
-DEFER
-Keep the identified candidate in the discrepancy/candidate report and do not
-modify the requirements document.
-
-Until explicit APPROVE is received, the authoritative requirements
-document must remain unchanged.
-
-# Candidate Requirement Report
-
-Present each candidate requirement as:
-
-## Candidate Requirement: CR-[number]
-
-### Proposed Requirement
-[Proposed requirement wording]
-
-### Implementation Evidence
-File:
-[relative source path]
-
-Behavior:
-[what the implementation appears to do]
-
-### Existing Requirement
-[related requirement ID, or NONE FOUND]
-
-### Reason for Candidate
-[why this appears to represent missing documented product behavior]
-
-### QA Impact
-[what testing or coverage this affects]
-
-### Confidence
-High / Medium / Low
-
-### Decision Required
-APPROVE / REJECT / REVISE / DEFER
+- Record every requirement suggestion in `glass/qa/glass-manual-test-plan/TestPlan/_requirements_suggestions_log.json` (draft first, copied after approval), with the next free RQ-<nnn> ID, in the eight Glass Application Directory columns: the change, the wording it replaces, the evidence, the decision, and "Added <date>" when it is applied to the Glass Application Directory.
+- A candidate requirement keeps its CR-n ID. Only once its wording has been added to the Glass Application Directory does it also get the next free RQ-<nnn> ID and a log entry; both IDs are kept.
+- The Test Plan's Requirements Suggestions tab is rebuilt from that log on every build.

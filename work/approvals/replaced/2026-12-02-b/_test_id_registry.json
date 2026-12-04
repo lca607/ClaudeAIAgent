@@ -1,0 +1,1824 @@
+{
+  "schema": "glass-test-id-registry/1",
+  "next": {
+    "CV": 35,
+    "HP": 62,
+    "AM": 77,
+    "ON": 57,
+    "ST": 106,
+    "GC": 38
+  },
+  "issued": {
+    "GLASS-CV-001": {
+      "title": "Context Viewer setup: sub-systems and test contexts (run once)",
+      "issued": "2026-11-05 11:07:49 Pacific Standard Time"
+    },
+    "GLASS-CV-002": {
+      "title": "Any Context: first context opens, cameras first, objects grouped by type",
+      "issued": "2026-11-05 11:07:49 Pacific Standard Time"
+    },
+    "GLASS-CV-003": {
+      "title": "Any Context: filter the view by object type and return to All",
+      "issued": "2026-11-05 11:07:49 Pacific Standard Time"
+    },
+    "GLASS-CV-004": {
+      "title": "Any Context - Camera: video closes when filtered out and restarts on return",
+      "issued": "2026-11-05 11:07:49 Pacific Standard Time"
+    },
+    "GLASS-CV-005": {
+      "title": "Any Context: empty Context message and hiding the context panel",
+      "issued": "2026-11-05 11:07:49 Pacific Standard Time"
+    },
+    "GLASS-CV-006": {
+      "title": "Any Context: search objects by name; click a type again to clear it",
+      "issued": "2026-11-05 11:07:49 Pacific Standard Time"
+    },
+    "GLASS-CV-007": {
+      "title": "Context list: reload selects the first context, not the last one used",
+      "issued": "2026-11-05 11:07:49 Pacific Standard Time"
+    },
+    "GLASS-CV-008": {
+      "title": "Context list: open from an alarm; a deleted target is reported to the user",
+      "issued": "2026-11-05 11:07:49 Pacific Standard Time"
+    },
+    "GLASS-CV-009": {
+      "title": "Context list: opened context stays pinned while the search holds only spaces",
+      "issued": "2026-11-05 11:07:49 Pacific Standard Time"
+    },
+    "GLASS-CV-010": {
+      "title": "Load failure: the context list or a context's objects cannot be read",
+      "issued": "2026-11-05 11:07:49 Pacific Standard Time"
+    },
+    "GLASS-CV-011": {
+      "title": "View state: kept when the same context is re-read, reset on switch",
+      "issued": "2026-11-05 11:07:49 Pacific Standard Time"
+    },
+    "GLASS-CV-012": {
+      "title": "Layout: hide and show the context panel; resize the object pane",
+      "issued": "2026-11-05 11:07:49 Pacific Standard Time"
+    },
+    "GLASS-CV-013": {
+      "title": "Filter row: 'Scroll left' and 'Scroll right' when the buttons do not fit",
+      "issued": "2026-11-05 11:07:49 Pacific Standard Time"
+    },
+    "GLASS-CV-014": {
+      "title": "Object groups: a type group's list cannot be collapsed",
+      "issued": "2026-11-05 11:07:49 Pacific Standard Time"
+    },
+    "GLASS-CV-015": {
+      "title": "Alarm: list, count, Commands first, all or one, and change the state",
+      "issued": "2026-11-05 11:07:49 Pacific Standard Time"
+    },
+    "GLASS-CV-016": {
+      "title": "Alarm State, Badge, Event Type: listed with counts; no commands offered",
+      "issued": "2026-11-05 11:07:49 Pacific Standard Time"
+    },
+    "GLASS-CV-017": {
+      "title": "Credential Holder: Identity first with photo, name and badges; all or one",
+      "issued": "2026-11-05 11:07:49 Pacific Standard Time"
+    },
+    "GLASS-CV-018": {
+      "title": "Credential Holder: a photo that cannot load is reported, not shown as no photo",
+      "issued": "2026-11-05 11:07:49 Pacific Standard Time"
+    },
+    "GLASS-CV-019": {
+      "title": "Door: state icons, Commands first, Unlock and Lock, all or one",
+      "issued": "2026-11-05 11:07:49 Pacific Standard Time"
+    },
+    "GLASS-CV-020": {
+      "title": "Export Job: a new export job is listed with its properties",
+      "issued": "2026-11-05 11:07:49 Pacific Standard Time"
+    },
+    "GLASS-CV-021": {
+      "title": "PTZ Preset: own group with 'GoTo'; not nested under the camera",
+      "issued": "2026-11-05 11:07:49 Pacific Standard Time"
+    },
+    "GLASS-CV-022": {
+      "title": "Web Page: the 'Web Page' view opens first and shows the page link",
+      "issued": "2026-11-05 11:07:49 Pacific Standard Time"
+    },
+    "GLASS-CV-023": {
+      "title": "Camera: every camera gets a tile; columns follow the pane width",
+      "issued": "2026-11-05 11:07:49 Pacific Standard Time"
+    },
+    "GLASS-CV-024": {
+      "title": "Camera: tiles scrolled out of view stop their video and restart when back",
+      "issued": "2026-11-05 11:07:49 Pacific Standard Time"
+    },
+    "GLASS-CV-025": {
+      "title": "Camera: a 12-tile video wall stays live for 60 minutes",
+      "issued": "2026-11-05 11:07:49 Pacific Standard Time"
+    },
+    "GLASS-CV-026": {
+      "title": "Large context: 500 objects open and respond without noticeable delay",
+      "issued": "2026-11-05 11:07:49 Pacific Standard Time"
+    },
+    "GLASS-CV-027": {
+      "title": "Two sub-systems: same-named doors are listed apart, each with its source",
+      "issued": "2026-11-05 11:07:49 Pacific Standard Time"
+    },
+    "GLASS-CV-028": {
+      "title": "Two sub-systems: commands and live state changes arrive in one view",
+      "issued": "2026-11-05 11:07:49 Pacific Standard Time"
+    },
+    "GLASS-CV-029": {
+      "title": "Deleted sub-system: its objects drop out of the open view and the counts",
+      "issued": "2026-11-05 11:07:49 Pacific Standard Time"
+    },
+    "GLASS-CV-030": {
+      "title": "Sub-system offline: its objects are marked; the rest keeps working",
+      "issued": "2026-11-05 11:07:49 Pacific Standard Time"
+    },
+    "GLASS-CV-031": {
+      "title": "Command failure: a door command that fails is reported to the operator",
+      "issued": "2026-11-05 11:07:49 Pacific Standard Time"
+    },
+    "GLASS-CV-032": {
+      "title": "Keyboard: context list, filters, object rows and commands without a mouse",
+      "issued": "2026-11-05 11:07:49 Pacific Standard Time"
+    },
+    "GLASS-CV-033": {
+      "title": "Context list: a failed search is reported to the user",
+      "issued": "2026-11-23 13:04:21 Pacific Standard Time"
+    },
+    "GLASS-CV-034": {
+      "title": "Open context deleted: the user viewing it is told",
+      "issued": "2026-11-23 13:04:21 Pacific Standard Time"
+    },
+    "GLASS-HP-001": {
+      "title": "Home page setup: sub-systems, context, rule and open Activities (run once)",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-002": {
+      "title": "Sub-System Status icon: no sub-systems, gray icon and empty drop-down",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-003": {
+      "title": "Sub-System Status icon: all connected, neutral color, 3/3 and one row each",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-004": {
+      "title": "Sub-System Status icon: amber with some connected, red with none connected",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-005": {
+      "title": "Sub-System Status icon: a sub-system that never connects shows as failed",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-006": {
+      "title": "Sub-System Status icon: Invalid Credentials in red, with the suspension text",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-007": {
+      "title": "Sub-System Status icon: Account Locked in red and SSL Error in amber",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-008": {
+      "title": "Sub-System Status icon: updates by itself when a host drops and recovers",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-009": {
+      "title": "Sub-System Status icon: stopped translator, refresh and restart",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-010": {
+      "title": "Sub-System Status icon: statuses are re-read after an event reconnect",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-011": {
+      "title": "Sub-System Status icon: dropped XProtect A connection and recovery",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-012": {
+      "title": "Sub-System Status icon: dropped OnGuard A connection and recovery",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-013": {
+      "title": "Sub-System Status icon: a hanging connection does not hide other failures",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-014": {
+      "title": "'Manage Sub-Systems' link: opens Settings on the Sub-Systems tab",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-015": {
+      "title": "'Manage Sub-Systems' link: disabled for a non-administrator",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-016": {
+      "title": "Active Alarms count: matches the Active alarms on every Activity",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-017": {
+      "title": "Active Alarms count: Alarm activity filters and search do not change it",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-018": {
+      "title": "Active Alarms count: a counts request that fails is reported to the user",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-019": {
+      "title": "Active Alarms count: a burst of alarm changes gives one refresh per 500 ms",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-020": {
+      "title": "Active Alarms count: signing out in the refresh delay leaves no warning",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-021": {
+      "title": "Left navigation: Glass icon, expand and collapse the bar",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-022": {
+      "title": "Activity icons: hover name, select, reorder, and remove down to the last one",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-023": {
+      "title": "Activity icons: closing the selected one; selection kept after refreshing the page",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-024": {
+      "title": "Activity icons: open Activities and order kept after refreshing the page and signing in again",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-025": {
+      "title": "Activity icons: a change that cannot be saved is reported to the user",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-026": {
+      "title": "Add Activities: pop-up window, the Activities offered, and Activities already open",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-027": {
+      "title": "Add Activities: select one or several Activities and add them",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-028": {
+      "title": "Add Activities: Cancel, close, Escape and outside click discard it",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-029": {
+      "title": "Add Activities: search by name or description and the no-match message",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-030": {
+      "title": "Add Activities: the search box has focus when the pop-up window opens",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-031": {
+      "title": "Add Activities: the pop-up window opened before the Activities are loaded",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-032": {
+      "title": "Add Activities: a user with no saved Activities starts with Alarm",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-033": {
+      "title": "Settings icon: hover label, full-page Settings view and the alphabetical tabs",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-034": {
+      "title": "Settings icon: grayed out and inert for a non-administrator",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-035": {
+      "title": "Settings icon: disabled in the narrow-window side menu for a non-administrator",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-036": {
+      "title": "Settings view: reached another way, it shows an 'unavailable' message",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-037": {
+      "title": "Settings: a window-level request to open a Settings page is refused",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-038": {
+      "title": "Settings view: loading, 'No settings are available' and Retry",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-039": {
+      "title": "Narrow window: the side menu opens, lists the Activities and closes",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-040": {
+      "title": "Username menu: entries in order and the header with initials and name",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-041": {
+      "title": "Username menu - Theme: switch between Light and Dark on every screen",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-042": {
+      "title": "Username menu: Help and Send feedback open their pages in new browser tabs",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-043": {
+      "title": "Username menu - About: pop-up window, service sections and details",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-044": {
+      "title": "Username menu - About: versions listed; a stopped service drops out",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-045": {
+      "title": "Username menu - Log out: Back and the address do not reopen the session",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-046": {
+      "title": "Top bar: the Logs, Chat and Notifications icons are not offered",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-047": {
+      "title": "Session - Token renewal: one silent renewal per access-token lifetime",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-048": {
+      "title": "Session - Token renewal: a brief identity-provider outage recovers",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-049": {
+      "title": "Session Timeout pop-up window: raised when renewal gives up; cannot be dismissed",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-050": {
+      "title": "Session Timeout pop-up window: signing in again, Back, Enter, self-closing",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-051": {
+      "title": "Session Timeout pop-up window: sign-in service unreachable on 'Sign in'",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-052": {
+      "title": "Sign-in Failed pop-up window: a failed sign-in is reported and is not relabeled",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-053": {
+      "title": "Session: the same user in two browser tabs",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-054": {
+      "title": "Shell - Glass server outage: open Activities and Settings tabs survive",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-055": {
+      "title": "Shell start-up: configuration service or identity provider unreachable",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-056": {
+      "title": "Shell: an Activity's service is stopped; the shell loads",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-057": {
+      "title": "Shell - Component loading: 'Failed to load this component' and Retry",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-058": {
+      "title": "Shell: after an upgrade, a normal load shows the new version",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-059": {
+      "title": "Shell: the layout is correct in each supported desktop browser",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-060": {
+      "title": "Shell: navigation sweep in both themes with no console errors",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-HP-061": {
+      "title": "Top navigation: keyboard and screen-reader access",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-001": {
+      "title": "Alarm Manager setup: sub-systems, contexts, rules and alarms (run once)",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-002": {
+      "title": "View mode: List View by default; Map View, Synopsis View and the narrow drop-down",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-003": {
+      "title": "Layout buttons: details layout button disabled until an alarm is selected; Toggle Split Map",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-004": {
+      "title": "Alarm list: columns, default sort, sorting, Show/hide columns and the empty state",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-005": {
+      "title": "Alarm list: a rule-generated alarm shows its name, severity, source and context",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-006": {
+      "title": "Alarm list: a rule with no name or severity creates 'Alarm' with severity Medium",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-007": {
+      "title": "Alarm list: new alarms and status changes arrive live, once each",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-008": {
+      "title": "Alarm list: an alarm list that cannot be loaded is reported to the user",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-009": {
+      "title": "Alarm list: a burst of alarms keeps the list live and responsive",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-010": {
+      "title": "Alarm list: a list of thousands scrolls, filters and sorts; every alarm is counted",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-011": {
+      "title": "Alarm list: live updates stop and recover after the event connection drops",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-012": {
+      "title": "Alarm list: the selected alarm stays selected when filters change",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-013": {
+      "title": "Alarm list: alarm state is not shown by color; severity keeps its color",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-014": {
+      "title": "Alarm list: an alarm with an unrecognized severity reads 'Unknown'",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-015": {
+      "title": "Verification column: processor icons, one verdict icon, Cancelled and Processing error",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-016": {
+      "title": "Quick filters: severity and state filters with counts, Resolved Auto and Manual",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-017": {
+      "title": "Quick filters: counts follow the other filters; a filter with count 0 can be selected",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-018": {
+      "title": "Quick filters: 'Verifying' hides alarms still being verified; the setting is kept",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-019": {
+      "title": "Automated Resolution: 'Auto-resolved' state label; re-opened and resolved reads 'Resolved'",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-020": {
+      "title": "Search: by alarm name or number; a source name finds nothing; no zero-padding",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-021": {
+      "title": "Search: a term that matches nothing and special characters",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-022": {
+      "title": "Advanced filters: time range presets and Custom range",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-023": {
+      "title": "Advanced filters: source, severity, state and verification; chips and Clear All",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-024": {
+      "title": "Advanced filters: a Custom range that starts after it ends",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-025": {
+      "title": "Detail tabs: the five tabs, the Map placeholder and the tab that stays selected",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-026": {
+      "title": "Detail tabs: labels become icons with tooltips when the panel is narrow",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-027": {
+      "title": "Detail tabs: Details fields and the loading and empty messages",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-028": {
+      "title": "Related Objects: cameras are chosen by media player, not by type label; group order",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-029": {
+      "title": "Camera row: the player opens on LIVE; PLAYBACK loops the alarm's recording",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-030": {
+      "title": "Camera row: 'Loop' plays the alarm's recording with no controls",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-031": {
+      "title": "Camera row: 'No recorded video' when the alarm's time has no recording",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-032": {
+      "title": "Camera row: the 'Synopsis'/'Loop' pane stacks beneath the player in narrow layouts",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-033": {
+      "title": "Camera row: the player and 'Loop' while the XProtect translator is stopped",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-034": {
+      "title": "Synopsis: processor media in the camera's pane; focus view; stacked layout",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-035": {
+      "title": "Camera row: 'Synopsis' replaces 'Loop' when processor media arrives; a chosen view is kept",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-036": {
+      "title": "Synopsis: media naming a device outside the context is shown in a row of its own",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-037": {
+      "title": "Synopsis: attachments accumulate as processors report; one attachment shows no carousel",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-038": {
+      "title": "Context button: opens Context Viewer on the alarm's context and re-targets it",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-039": {
+      "title": "Context button: Context Viewer unavailable",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-040": {
+      "title": "Context button: a long context name is truncated; tooltip and accessible name",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-041": {
+      "title": "Context button: an alarm with no context shows no context button",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-042": {
+      "title": "Context: a deleted context or an unreadable context is not shown as an alarm without a context",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-043": {
+      "title": "Panel resizing: dragging up always leaves two alarm rows visible",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-044": {
+      "title": "Panel resizing: dragging down always leaves one video row visible",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-045": {
+      "title": "Panel resizing: Advanced Filters clamps the panel and the height returns",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-046": {
+      "title": "Panel resizing: widening the right panel never scrolls the grid; hiding columns allows more",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-047": {
+      "title": "Panel resizing: the limits are measured again on window resize and zoom",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-048": {
+      "title": "Status transition: Active, Resolved, Dismissed and Snoozed, the menu choices and back",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-049": {
+      "title": "Status transition: the 'Resolve' label, the closed-alarm header and the History entries",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-050": {
+      "title": "Status transition: a rejected change returns to the previous status and is reported",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-051": {
+      "title": "Status transition: changes from two sessions",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-052": {
+      "title": "Notes: add a note, edit your own note; both are kept after refreshing the page",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-053": {
+      "title": "Notes: the counter and the 2000-character limit",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-054": {
+      "title": "Notes: a note appears in another session without refreshing the page, with its author",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-055": {
+      "title": "Notes: a user cannot edit another user's note",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-056": {
+      "title": "Notes: a stale edit does not overwrite a newer edit of the same note",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-057": {
+      "title": "Notes: the Alarm Manager service is unavailable while adding or loading notes",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-058": {
+      "title": "Notes: adding and editing a note with the keyboard only",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-059": {
+      "title": "Alarm Notes API: validation, ownership and stale edits",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-060": {
+      "title": "UI preferences: filters, layout, columns, sort and selection are kept per user",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-061": {
+      "title": "UI preferences: a failed read does not overwrite the saved preferences",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-062": {
+      "title": "Download Report: an Investigation Report opens for printing",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-063": {
+      "title": "Hide details / Show details: the toggle next to Close; kept after refreshing the page",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-064": {
+      "title": "Focus this camera: one camera fills the pane; Exit focus mode returns",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-065": {
+      "title": "Focus this camera: keyboard entry and exit; one pane at a time; focus returns",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-066": {
+      "title": "Alarm Manager settings: processors from the translators; enable, reorder, save",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-067": {
+      "title": "Alarm Manager settings: the Automated Resolution switch and its Save",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-068": {
+      "title": "Alarm Manager settings: a processor whose sub-system is not added",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-069": {
+      "title": "Verification tab: live progress and the verdicts Verified, False alarm and Processing error",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-070": {
+      "title": "Verification tab: Unknown and Not applicable results",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-071": {
+      "title": "Verification: a processor whose translator stops mid-run does not stay in verification for ever",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-072": {
+      "title": "Verification: an Unknown result blocks auto-resolve; Not applicable does not",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-073": {
+      "title": "Verification: a status the operator sets during verification is not overridden",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-074": {
+      "title": "Verification tab: processor and step details expand on demand",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-075": {
+      "title": "Verification: an Alarm Manager restart while a camera export is outstanding",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-AM-076": {
+      "title": "Alarm activity: keyboard navigation and state and severity contrast",
+      "issued": "2026-12-01 10:52:46 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ON-001": {
+      "title": "Object Navigator setup: sub-systems, contexts, rule and alarms (run once)",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ON-002": {
+      "title": "Sub-System list: tabs, counts, alphabetical order and selection",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ON-003": {
+      "title": "Sub-Systems tab: no sub-systems shows 'No Sub-Systems configured'",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ON-004": {
+      "title": "Services tab: count, alphabetical order and service id",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ON-005": {
+      "title": "Object types: each sub-system offers only its own types",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ON-006": {
+      "title": "Object list: search, no match and clearing the search",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ON-007": {
+      "title": "Object list: 20 per page, scrolling, server search and type switch",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ON-008": {
+      "title": "Object list: the next page cannot be loaded while scrolling",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ON-009": {
+      "title": "Parent picker: a required parent gates the list and can be changed or cleared",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ON-010": {
+      "title": "Parent picker: the holder list loads 20 at a time and searches on the server",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ON-011": {
+      "title": "Smart Map and Building: a Smart Map is needed for Buildings",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ON-012": {
+      "title": "Level: the Building picker needs a Smart Map",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ON-013": {
+      "title": "Map Overlay: optional Level filter and image on Identity",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ON-014": {
+      "title": "Object detail: header, tabs and copying a property value",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ON-015": {
+      "title": "Object detail - Commands: command button, argument section and Execute",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ON-016": {
+      "title": "Object detail - Commands: a command that fails is reported to the user",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ON-017": {
+      "title": "Object detail - Commands: the command list cannot be loaded",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ON-018": {
+      "title": "Object detail - Commands: a command sent to a suspended sub-system",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ON-019": {
+      "title": "Alarm: list, 'Change State', states and properties on each sub-system",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ON-020": {
+      "title": "Alarm: 'Change State' is applied and still shown after refreshing the page (Simulator A)",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ON-021": {
+      "title": "Alarm: 'Change State' with no state or no notes is refused",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ON-022": {
+      "title": "Alarm State: listed on each sub-system, no commands, properties",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ON-023": {
+      "title": "Event Type: listed on each sub-system, no commands, ID and Name",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ON-024": {
+      "title": "Web Page: external link or embedded page, no commands, properties",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ON-025": {
+      "title": "Badge: the badges of a credential holder, no commands, ParentID",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ON-026": {
+      "title": "Credential Holder: Identity tab, photo, badges, properties",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ON-027": {
+      "title": "Credential Holder: a photo and badges that cannot be loaded are reported",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ON-028": {
+      "title": "Door: state icons, commands, properties and live updates",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ON-029": {
+      "title": "Camera (Simulator A): listed, no video tab, Export Video offered, properties",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ON-030": {
+      "title": "Export Video: missing or invalid arguments are refused (Simulator A)",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ON-031": {
+      "title": "Export Job (Simulator A): a failed upload and a completed job",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ON-032": {
+      "title": "Export Job (XProtect A): an export is listed and completes",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ON-033": {
+      "title": "Camera (XProtect A): tabs, live video, Export Video and properties",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ON-034": {
+      "title": "Video Bridge: PLAYBACK, jumps, speed, time picker, snapshot, copy frame",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ON-035": {
+      "title": "Video Bridge: controls show for pointer, keyboard focus, tap or open menu",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ON-036": {
+      "title": "Video Bridge: no recording, end of recording and a gap in the recording",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ON-037": {
+      "title": "Video Bridge: live video while the source is unreachable",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ON-038": {
+      "title": "Video Bridge: recovery in PLAYBACK, after a pause and after a camera outage",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ON-039": {
+      "title": "Camera (XProtect A): 'Video (WebRTC)' tab only when enabled",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ON-040": {
+      "title": "Video (WebRTC) tab: toolbar, recording, jumps, unreachable source",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ON-041": {
+      "title": "PTZ Preset: listed for a camera, 'GoTo' moves the camera",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ON-042": {
+      "title": "Services - Media Attachment Storage: preview and 'Unable to load media'",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ON-043": {
+      "title": "Services - Alarm Manager: the 'Alarms' type lists Glass alarms",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ON-044": {
+      "title": "Services - Rule Engine: rules are listed, match Settings and follow deletion",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ON-045": {
+      "title": "Services - Configuration: contexts are listed and show the Context view",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ON-046": {
+      "title": "Services - Configuration: a deleted or unreadable context is reported",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ON-047": {
+      "title": "Object list: an object added or deleted at the source",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ON-048": {
+      "title": "Disconnected sub-system: the object list says it cannot be read",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ON-049": {
+      "title": "Suspended sub-system: Object Navigator, Context Viewer, alarm and rule",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ON-050": {
+      "title": "Restricted sub-system account: only permitted objects, refused commands",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ON-051": {
+      "title": "Object list: a very large list scrolls, selects and rebuilds",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ON-052": {
+      "title": "Object type switch: loading text and only the last selection shows",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ON-053": {
+      "title": "Services: every service offers a 'Global Service Object' with one object",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ON-054": {
+      "title": "Object list: a new type or sub-system clears search, parent, selection",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ON-055": {
+      "title": "Pane dividers: drag to resize the three panes within their limits",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-001": {
+      "title": "Settings setup: sub-systems, contexts, rules and ICE servers (run once)",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-002": {
+      "title": "Alarms tab: sections, processor list, search and drag handle",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-003": {
+      "title": "Alarm Processors: enable and reorder, saved and kept after reload",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-004": {
+      "title": "Alarm Processors: a processor without its sub-system is flagged",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-005": {
+      "title": "Alarm Processors: simulator processors are hidden when switched off",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-006": {
+      "title": "Alarm Processors: nothing enabled, and a search with no match",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-007": {
+      "title": "Alarm Processors: a failed load must not let Save overwrite the saved order",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-008": {
+      "title": "Automated Resolution: toggle, text and the section's own Save",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-009": {
+      "title": "Alarms tab: a failed Save in either section is reported",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-010": {
+      "title": "Automated Resolution: Unknown blocks auto-resolve, Not applicable does not",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-011": {
+      "title": "Automated Resolution: a non-administrator cannot reach the section",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-012": {
+      "title": "Rule list: count, search, chips, context tooltip and menu",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-013": {
+      "title": "Rule list: empty state and the 'rule' count label",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-014": {
+      "title": "Rules: an enabled rule creates an alarm only for its context's objects",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-015": {
+      "title": "Rules: an alarm triggered while the Alarm Manager is stopped is kept",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-016": {
+      "title": "Rules: the 'Enabled' setting decides whether a rule fires",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-017": {
+      "title": "Rules: context members decide which events fire, without a restart",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-018": {
+      "title": "Rules: an XProtect event triggers its rule",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-019": {
+      "title": "Rules: an event with no event type triggers nothing",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-020": {
+      "title": "Add Rule: pop-up window fields, defaults and Save gating",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-021": {
+      "title": "Add Rule: a Name of 400 characters is saved and 401 is refused with a message",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-022": {
+      "title": "Rules: a failed save or delete is reported and nothing is stored",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-023": {
+      "title": "Rule list: an unreadable rule list is not shown as 'No rules configured'",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-024": {
+      "title": "Add Rule: the event type picker offers event types and commits only on OK",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-025": {
+      "title": "Add Rule: the context is required and chosen from a list",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-026": {
+      "title": "Add Rule: Create Alarm arguments are configurable, trigger ones hidden",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-027": {
+      "title": "Edit Rule: saving while the Alarm Manager is stopped keeps the alarm details",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-028": {
+      "title": "Rule list: a rule with no context is flagged and cannot fire",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-029": {
+      "title": "Rule list: a rule whose context was deleted is flagged, not silently broken",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-030": {
+      "title": "Rule list: unreadable contexts do not flag rules as broken",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-031": {
+      "title": "Rule list: an expanded rule shows its event type, context and action",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-032": {
+      "title": "Delete Rule: confirmation, cancel and removal",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-033": {
+      "title": "Edit Rule: two administrators change the same rule",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-034": {
+      "title": "Rules: rules survive a Rule Engine restart and a late event is processed",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-035": {
+      "title": "Add Rule: a stored non-Create-Alarm action keeps the general pickers",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-036": {
+      "title": "Rule list: the list stays usable with a large number of rules",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-037": {
+      "title": "Add Sub-System: pop-up window, Name rules, Gateway list and submit validation",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-038": {
+      "title": "Testing Connection pop-up window: success, failure and Save Anyway",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-039": {
+      "title": "Testing Connection pop-up window: Cancel and dismissal while the test runs",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-040": {
+      "title": "Edit Sub-System: a failed or canceled test changes nothing",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-041": {
+      "title": "Add Sub-System: wrong credentials give 'Invalid Credentials' and a suspension",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-042": {
+      "title": "Sub-System status: a rejected password suspends the sub-system",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-043": {
+      "title": "Sub-System status: a test that does not reject lifts the suspension",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-044": {
+      "title": "Sub-System status: a rejected password does not lock the account",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-045": {
+      "title": "Sub-System status: periodic retry of a suspended one, and interval 0",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-046": {
+      "title": "Add Sub-System: Port boundaries and non-numeric values",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-047": {
+      "title": "Sub-System password: masked in the pop-up window and never shown or returned",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-048": {
+      "title": "Add Sub-System: SSL validation defaults and the reduced-security setting",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-049": {
+      "title": "Add Sub-System - OnGuard: connection fields, defaults and Save Anyway",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-050": {
+      "title": "Add Sub-System: a reachable server is added and listed as connected",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-051": {
+      "title": "Add Sub-System - OnGuard: each connection failure shows its own status",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-052": {
+      "title": "Add Sub-System - System Simulator: fields, defaults and a failed connection",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-053": {
+      "title": "Add Sub-System - System Simulator: an unreachable one stays failed",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-054": {
+      "title": "Add Sub-System - XProtect: connection fields, defaults and Streaming Settings",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-055": {
+      "title": "Add Sub-System - XProtect: each connection failure shows its own status",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-056": {
+      "title": "Edit Sub-System: Preferred ICE Servers are saved as a set and can be removed",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-057": {
+      "title": "Sub-System list: clicking the status label refreshes the status",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-058": {
+      "title": "Sub-System status label: repeated clicks, deletion in a test, odd passwords",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-059": {
+      "title": "Sub-System list: expand to see supported objects and connection properties",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-060": {
+      "title": "Sub-System list: search and empty states",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-061": {
+      "title": "Sub-System list: two administrators add, edit and delete the same sub-system",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-062": {
+      "title": "Edit Sub-System: Save Changes gating, stored password and password re-entry",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-063": {
+      "title": "Edit Sub-System: which field changes need the password and a connection test",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-064": {
+      "title": "Delete Sub-System: warning, confirmation and removal from contexts",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-065": {
+      "title": "Delete Sub-System: the context warning when unreadable or stale",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-066": {
+      "title": "Add Sub-System: a translator that does not answer",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-067": {
+      "title": "Settings: the Configuration service unavailable while saving",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-068": {
+      "title": "Add Sub-System: adding 25 sub-systems and 20 ICE servers",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-069": {
+      "title": "Add Sub-System: a duplicate name is blocked inline and by the server",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-070": {
+      "title": "Sub-System list: a non-administrator cannot run a connection test (API)",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-071": {
+      "title": "Add ICE Server: pop-up window, fields, defaults and Name rules",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-072": {
+      "title": "Add ICE Server: required fields differ for STUN and TURN; both are added",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-073": {
+      "title": "Add ICE Server: Hostname and Username longer than 50 characters",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-074": {
+      "title": "Streaming tab: search and empty states",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-075": {
+      "title": "ICE Server entry: connection properties, candidates and reachability",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-076": {
+      "title": "Edit ICE Server: all fields editable and Save Changes is never disabled",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-077": {
+      "title": "Remove ICE Server: confirmation, cancel and removal from the sub-system",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-078": {
+      "title": "Remove ICE Server: an ICE server used by live video",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-079": {
+      "title": "Logging tab: the services listed, 'Loading…' text and search",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-080": {
+      "title": "Logging: each service lists two rules with a Log Level and Targets",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-081": {
+      "title": "Logging: changed levels and targets persist; 'None' clears the other targets",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-082": {
+      "title": "Logging: a changed log level takes effect in the service output",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-083": {
+      "title": "Logging: a service that is down or stops answering",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-084": {
+      "title": "Add Context: pop-up window, fields, defaults and Icon",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-085": {
+      "title": "Add Context: Name is required, 3 to 200 characters and unique",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-086": {
+      "title": "Contexts: a failed add, edit or delete is reported and keeps the user's work",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-087": {
+      "title": "Add Context: a name taken in another browser window",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-088": {
+      "title": "Add Context: selected objects are grouped, counted, removable and searchable",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-089": {
+      "title": "Add Context: Available Objects page in on scroll and search on the server",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-090": {
+      "title": "Add Context: Sub-system and Object Type pickers",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-091": {
+      "title": "Context list: count, entries, expand one at a time and menu",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-092": {
+      "title": "Context list - Edit: fields, objects, searches and changes shown on the entry",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-093": {
+      "title": "Context list - Delete: confirmation, cancel, removal and empty state",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-094": {
+      "title": "Context list: a failed load is not shown as an empty configuration",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-095": {
+      "title": "Context list: editing or deleting a context open in the Context Viewer",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-096": {
+      "title": "Context list: changes made by another administrator",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-097": {
+      "title": "Context search: Name and Description, not object names",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-098": {
+      "title": "Settings: tabs are sorted alphabetically and a missing service hides its tab",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-099": {
+      "title": "Settings: saved settings survive a restart of the Glass stack",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-100": {
+      "title": "Settings: an administrator whose role is removed during the session",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-101": {
+      "title": "Settings pop-up windows: keyboard operation and focus",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-102": {
+      "title": "Settings mutation APIs: changes are refused without administrator scope",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-103": {
+      "title": "Settings read APIs: reads succeed for a non-administrator",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-104": {
+      "title": "Add Sub-System: Hostname formats are handled the same for every gateway",
+      "issued": "2026-12-01 10:52:47 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-GC-001": {
+      "title": "Glass Chat setup: chat history and indexed documents (run once)",
+      "issued": "2026-12-01 10:52:48 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-GC-002": {
+      "title": "Message composer: send a message and see the answer stream",
+      "issued": "2026-12-01 10:52:48 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-GC-003": {
+      "title": "Message composer: empty text, spaces only and Shift+Enter",
+      "issued": "2026-12-01 10:52:48 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-GC-004": {
+      "title": "Message composer: very long message and one message at a time",
+      "issued": "2026-12-01 10:52:48 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-GC-005": {
+      "title": "Message composer - Stop: stop an answer, keep the text, send again",
+      "issued": "2026-12-01 10:52:48 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-GC-006": {
+      "title": "Message list: empty text, bubbles and scrolling",
+      "issued": "2026-12-01 10:52:48 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-GC-007": {
+      "title": "Response sources: citations match the retrieved documents",
+      "issued": "2026-12-01 10:52:48 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-GC-008": {
+      "title": "Response sources: instructions inside a retrieved document are not followed",
+      "issued": "2026-12-01 10:52:48 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-GC-009": {
+      "title": "Guardrails: blocked question and out-of-scope question",
+      "issued": "2026-12-01 10:52:48 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-GC-010": {
+      "title": "Guardrails: a blocked answer is replaced by a message",
+      "issued": "2026-12-01 10:52:48 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-GC-011": {
+      "title": "Guardrails: the local model's questions and answers are checked by the server",
+      "issued": "2026-12-01 10:52:48 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-GC-012": {
+      "title": "Response length: a very long answer is cut with a notice",
+      "issued": "2026-12-01 10:52:48 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-GC-013": {
+      "title": "History: sessions, expand and collapse, and view a full turn",
+      "issued": "2026-12-01 10:52:48 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-GC-014": {
+      "title": "History: select turns and export them to a text file",
+      "issued": "2026-12-01 10:52:48 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-GC-015": {
+      "title": "History: 'Load more' adds the older turns and 'Refresh history' starts again",
+      "issued": "2026-12-01 10:52:48 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-GC-016": {
+      "title": "History: a turn sent in another browser tab shows after 'Refresh history'",
+      "issued": "2026-12-01 10:52:48 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-GC-017": {
+      "title": "History: an account with no chat history sees the empty text",
+      "issued": "2026-12-01 10:52:48 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-GC-018": {
+      "title": "History: a failed load shows a message and 'Retry'",
+      "issued": "2026-12-01 10:52:48 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-GC-019": {
+      "title": "History: turning history off hides the tab and saves nothing",
+      "issued": "2026-12-01 10:52:48 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-GC-020": {
+      "title": "Chat engine: the local model asks for consent, then answers in the browser",
+      "issued": "2026-12-01 10:52:48 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-GC-021": {
+      "title": "Chat engine: the server path and the 'Local LLM' box",
+      "issued": "2026-12-01 10:52:48 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-GC-022": {
+      "title": "Chat engine: declining the local-model consent uses the server",
+      "issued": "2026-12-01 10:52:48 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-GC-023": {
+      "title": "Chat engine: closing the consent pop-up window without choosing",
+      "issued": "2026-12-01 10:52:48 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-GC-024": {
+      "title": "Chat engine: the chat service is down and comes back",
+      "issued": "2026-12-01 10:52:48 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-GC-025": {
+      "title": "Chat engine: time to the first text on the server path",
+      "issued": "2026-12-01 10:52:48 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-GC-026": {
+      "title": "Chat engine: the local model download is interrupted",
+      "issued": "2026-12-01 10:52:48 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-GC-027": {
+      "title": "Multimodal: no attachment control, and a dropped file is not attached",
+      "issued": "2026-12-01 10:52:48 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-GC-028": {
+      "title": "Disclaimer: the AI notice stays visible",
+      "issued": "2026-12-01 10:52:48 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-GC-029": {
+      "title": "Admin settings: an administrator opens the pop-up window and sees the settings",
+      "issued": "2026-12-01 10:52:48 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-GC-030": {
+      "title": "Admin settings: hidden and refused for a non-administrator",
+      "issued": "2026-12-01 10:52:48 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-GC-031": {
+      "title": "Admin settings: change a value, save it and see invalid values refused",
+      "issued": "2026-12-01 10:52:48 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-GC-032": {
+      "title": "Conversation context: each question stands alone; sessions group turns",
+      "issued": "2026-12-01 10:52:48 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-GC-033": {
+      "title": "Chat window: close, reopen, leave the activity and refresh the page with a conversation",
+      "issued": "2026-12-01 10:52:48 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-GC-034": {
+      "title": "Chat window: keyboard and screen reader",
+      "issued": "2026-12-01 10:52:48 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-GC-035": {
+      "title": "Message composer - Stop: stop before the first text arrives",
+      "issued": "2026-12-01 10:52:48 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-GC-036": {
+      "title": "Chat engine: the browser loses the GPU during a local answer",
+      "issued": "2026-12-01 10:52:48 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-GC-037": {
+      "title": "Chat engine: the local model unloads after 10 minutes closed and reloads",
+      "issued": "2026-12-01 10:52:48 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ON-056": {
+      "title": "Object tabs: the selected tab is kept when another object is selected",
+      "issued": "2026-12-01 11:43:33 Pacific Standard Time",
+      "change_set": "changes.json"
+    },
+    "GLASS-ST-105": {
+      "title": "Add Context: several thousand objects, several hundred selected",
+      "issued": "2026-12-01 15:01:15 Pacific Standard Time",
+      "change_set": "changes.json"
+    }
+  }
+}
